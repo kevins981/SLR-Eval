@@ -43,14 +43,26 @@ cat runs/canonical_runs/gpt-6-astra-high/evaluation/standard/scores/summary.json
 ## Task archives
 
 Each task runs in a workspace extracted from a prebuilt archive (about 69 GB in
-total; the Linux tasks are 2.5–9 GB each). Download them from:
+total; the Linux tasks are 2.5–9 GB each). The archives are hosted on Hugging
+Face at [kevinsong981/SLR-Eval-envs](https://huggingface.co/datasets/kevinsong981/SLR-Eval-envs)
+in the layout the scripts expect, `envs/<domain>/<domain>_<task_id>.tar.gz`.
+Download with the Hugging Face CLI (`pip install huggingface_hub`):
 
-> **TODO: archive download link**
+```bash
+# All tasks
+hf download kevinsong981/SLR-Eval-envs --type dataset --local-dir envs
+# One domain, or one task
+hf download kevinsong981/SLR-Eval-envs --type dataset --local-dir envs --include "react/*"
+hf download kevinsong981/SLR-Eval-envs --type dataset --local-dir envs --include "vllm/vllm_2614.tar.gz"
+```
 
-and place them at:
+To try the pipeline on one small task with Claude Code:
 
-```text
-envs/<domain>/<domain>_<task_id>.tar.gz      e.g. envs/react/react_6.tar.gz
+```bash
+python run_predictions.py dataset/tasks.json --domain vllm --task-id 2614 \
+  --agent claude --model claude-haiku-5-5 --reasoning-effort low --output-name smoke
+python run_evaluation.py --predictions-dir runs/<timestamp>_smoke \
+  --task vllm_2614 --judges claude --trials 1
 ```
 
 Each archive contains one `<domain>_<task_id>/` folder holding the project
