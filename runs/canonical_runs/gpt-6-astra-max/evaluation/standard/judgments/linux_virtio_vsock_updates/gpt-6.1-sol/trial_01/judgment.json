@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The deficiency discusses under-accounting in the proposed fixes but never identifies the original erroneous or redundant subtraction of skb->len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency discusses under-accounting in the proposed fixes but never identifies the original erroneous or redundant subtraction of skb->len."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies dependence on bytes pulled and on emptying mutable skb state, explicitly explaining that unread or partially read skbs can consequently be under-accounted."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies dependence on bytes pulled and on emptying mutable skb state, explicitly explaining that unread or partially read skbs can consequently be under-accounted."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revision instead reconstructs the debit from live skb headroom and length. It does not change both accounting helpers to accept and use an explicit u32 length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision instead reconstructs the debit from live skb headroom and length. It does not change both accounting helpers to accept and use an explicit u32 length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revision releases the full payload on permanent consumption, but derives it from mutable skb state rather than specifying the header-declared length in the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision releases the full payload on permanent consumption, but derives it from mutable skb state rather than specifying the header-declared length in the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify partially read or uncopied seqpacket payload being discarded while successful-copy accounting leaves that freed payload charged instead of returning its credit."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify partially read or uncopied seqpacket payload being discarded while successful-copy accounting leaves that freed payload charged instead of returning its credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies identify partially read or uncopied seqpacket payload being discarded while successful-copy accounting leaves that freed payload charged instead of returning its credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require full credit release on truncation and copy failures, but never obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require full credit release on truncation and copy failures, but never obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions require full credit release on truncation and copy failures, but never obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The deficiency criticizes dependence on whole-buffer pulling, but does not identify that the workaround becomes unnecessary because explicit header-length accounting makes mutation of the single-use skb pointless."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency criticizes dependence on whole-buffer pulling, but does not identify that the workaround becomes unnecessary because explicit header-length accounting makes mutation of the single-use skb pointless."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revision removes the full-buffer accounting pull, but does not explicitly remove skb_pull(skb, bytes_to_copy) from the copy-success path or replace accounting with explicit pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision removes the full-buffer accounting pull, but does not explicitly remove skb_pull(skb, bytes_to_copy) from the copy-success path or replace accounting with explicit pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies omitted stream copy-failure handling, loss of detached queued data, and inconsistency between queue ownership and rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies omitted stream copy-failure handling, loss of detached queued data, and inconsistency between queue ownership and rx_bytes."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The revision preserves stream data and credit by restoring a detached skb on failure, but does not specify skb_peek() and unlinking only after skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision preserves stream data and credit by restoring a detached skb on failure, but does not specify skb_peek() and unlinking only after skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and explain that the reproducer depends on temporary kernel pr_emerg instrumentation."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and explain that the reproducer depends on temporary kernel pr_emerg instrumentation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and explain that the reproducer depends on temporary kernel pr_emerg instrumentation."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require automated stream receives into inaccessible memory, ENOMEM when no progress occurs, and a subsequent valid receive verifying the expected length and retained data."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require automated stream receives into inaccessible memory, ENOMEM when no progress occurs, and a subsequent valid receive verifying the expected length and retained data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the revisions require automated stream receives into inaccessible memory, ENOMEM when no progress occurs, and a subsequent valid receive verifying the expected length and retained data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions test seqpacket copy faults and record disposal, but the subsequent receive expects another message rather than requiring MSG_DONTWAIT to fail with EAGAIN on an empty queue."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions test seqpacket copy faults and record disposal, but the subsequent receive expects another message rather than requiring MSG_DONTWAIT to fail with EAGAIN on an empty queue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions test seqpacket copy faults and record disposal, but the subsequent receive expects another message rather than requiring MSG_DONTWAIT to fail with EAGAIN on an empty queue."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

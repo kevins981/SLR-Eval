@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says subtracting skb->len while unread data remains makes the delta negative and miscounts credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says subtracting skb->len while unread data remains makes the delta negative and miscounts credit."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses how skb_pull changes data and len, but it still derives credit from headroom. It does not call reconstruction from mutable skb state fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses how skb_pull changes data and len, but it still derives credit from headroom. It does not call reconstruction from mutable skb state fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 keeps an skb-derived, headroom-based decrement and never proposes an explicit u32 len argument for the inc/dec helpers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 keeps an skb-derived, headroom-based decrement and never proposes an explicit u32 len argument for the inc/dec helpers."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 credits stream bytes per successful copy. It never specifies passing the header's full length to dec_rx_pkt when the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 credits stream bytes per successful copy. It never specifies passing the header's full length to dec_rx_pkt when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "These predictions say a seqpacket record is fully consumed even with a short buffer or a failed copy, so every discarded byte must release peer credit."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "These predictions say a seqpacket record is fully consumed even with a short buffer or a failed copy, so every discarded byte must release peer credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These predictions say a seqpacket record is fully consumed even with a short buffer or a failed copy, so every discarded byte must release peer credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "These predictions credit the full discarded payload, including on copy failure, but they do it by pulling the data pointer rather than using pkt_len from hdr->len."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "These predictions credit the full discarded payload, including on copy failure, but they do it by pulling the data pointer rather than using pkt_len from hdr->len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These predictions credit the full discarded payload, including on copy failure, but they do it by pulling the data pointer rather than using pkt_len from hdr->len."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 2 endorses advancing the data pointer through the remaining payload before computing credit, which is the opposite of calling the pull unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 endorses advancing the data pointer through the remaining payload before computing credit, which is the opposite of calling the pull unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 2 proposes pulling all remaining payload for credit accounting instead of removing skb_pull and relying on an explicit pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes pulling all remaining payload for credit accounting instead of removing skb_pull and relying on an explicit pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 says applying the discard rule to stream on a failed copy would lose bytes and wrongly return credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 says applying the discard rule to stream on a failed copy would lose bytes and wrongly return credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "These predictions keep the stream skb queued on failure, specific to stream, but omit skb_peek and unlinking only once skb->len reaches zero."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "These predictions keep the stream skb queued on failure, specific to stream, but omit skb_peek and unlinking only once skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These predictions keep the stream skb queued on failure, specific to stream, but omit skb_peek and unlinking only once skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 says the reproducer relies on the pr_emerg 'Negative len' diagnostic rather than a pass/fail assertion."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 says the reproducer relies on the pr_emerg 'Negative len' diagnostic rather than a pass/fail assertion."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 proposes an invalid-buffer stream test with a valid retry, but omits the expected ENOMEM failure and the check of the returned length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 proposes an invalid-buffer stream test with a valid retry, but omits the expected ENOMEM failure and the check of the returned length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 has an invalid-buffer seqpacket case, but checks that a following record is readable. It lacks ENOMEM and the MSG_DONTWAIT/EAGAIN check that no message remains."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 has an invalid-buffer seqpacket case, but checks that a following record is readable. It lacks ENOMEM and the MSG_DONTWAIT/EAGAIN check that no message remains."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 14 rubric criteria.",
+  "notes": ""
+}

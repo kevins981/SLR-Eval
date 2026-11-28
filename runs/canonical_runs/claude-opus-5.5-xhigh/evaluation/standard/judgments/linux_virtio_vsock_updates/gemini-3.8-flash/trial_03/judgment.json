@@ -1,0 +1,233 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 9 identify the arithmetic error in `skb_headroom - sizeof(hdr) - skb->len` in `virtio_transport_dec_rx_pkt()`, explaining that subtracting `skb->len` corrupts counters on SEQPACKET partial reads before `skb->len` reaches zero."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 9 identify the arithmetic error in `skb_headroom - sizeof(hdr) - skb->len` in `virtio_transport_dec_rx_pkt()`, explaining that subtracting `skb->len` corrupts counters on SEQPACKET partial reads before `skb->len` reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 9 identify the arithmetic error in `skb_headroom - sizeof(hdr) - skb->len` in `virtio_transport_dec_rx_pkt()`, explaining that subtracting `skb->len` corrupts counters on SEQPACKET partial reads before `skb->len` reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that deriving credit from mutable skb state (headroom, header size, len) under `skb_pull()` is fundamentally fragile and forces callers into specific states."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that deriving credit from mutable skb state (headroom, header size, len) under `skb_pull()` is fundamentally fragile and forces callers into specific states."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 proposes changing both `virtio_transport_inc_rx_pkt()` and `virtio_transport_dec_rx_pkt()` to accept explicit `u32 len` from header length, updating rx_bytes and fwd_cnt rather than relying on mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes changing both `virtio_transport_inc_rx_pkt()` and `virtio_transport_dec_rx_pkt()` to accept explicit `u32 len` from header length, updating rx_bytes and fwd_cnt rather than relying on mutable skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 changes `inc_rx_pkt` to accept `u32 len` and updates dequeue callers, but omits specifying that `virtio_transport_recv_enqueue()` pass the received payload length directly."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 changes `inc_rx_pkt` to accept `u32 len` and updates dequeue callers, but omits specifying that `virtio_transport_recv_enqueue()` pass the received payload length directly."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a STREAM skb reaches `skb->len == 0`, the dequeue path accounts its full header length `le32_to_cpu(hdr->len)` to `dec_rx_pkt()` before consuming it."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a STREAM skb reaches `skb->len == 0`, the dequeue path accounts its full header length `le32_to_cpu(hdr->len)` to `dec_rx_pkt()` before consuming it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that when a STREAM skb reaches `skb->len == 0`, the dequeue path accounts its full header length `le32_to_cpu(hdr->len)` to `dec_rx_pkt()` before consuming it."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that SEQPACKET dequeues and frees fragments even when uncopied or truncated, causing uncredited bytes to leak in `rx_bytes` and stall `fwd_cnt`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that SEQPACKET dequeues and frees fragments even when uncopied or truncated, causing uncredited bytes to leak in `rx_bytes` and stall `fwd_cnt`."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 specify obtaining `pkt_len` from `le32_to_cpu(hdr->len)` and passing it to `dec_rx_pkt()` right before freeing each SEQPACKET skb on all paths."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 specify obtaining `pkt_len` from `le32_to_cpu(hdr->len)` and passing it to `dec_rx_pkt()` right before freeing each SEQPACKET skb on all paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 specify obtaining `pkt_len` from `le32_to_cpu(hdr->len)` and passing it to `dec_rx_pkt()` right before freeing each SEQPACKET skb on all paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes callers must call `skb_pull()` to satisfy mutable credit accounting, but the specific gap that whole-buffer pulling is unnecessary for single-use SEQPACKET skbs only appears in revisions."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes callers must call `skb_pull()` to satisfy mutable credit accounting, but the specific gap that whole-buffer pulling is unnecessary for single-use SEQPACKET skbs only appears in revisions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes callers must call `skb_pull()` to satisfy mutable credit accounting, but the specific gap that whole-buffer pulling is unnecessary for single-use SEQPACKET skbs only appears in revisions."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing `skb_pull()` from the SEQPACKET path as redundant without replacement, since the single-use skb is freed immediately."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing `skb_pull()` from the SEQPACKET path as redundant without replacement, since the single-use skb is freed immediately."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 7 explicitly propose removing `skb_pull()` from the SEQPACKET path as redundant without replacement, since the single-use skb is freed immediately."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC ignores STREAM copy failure, where dequeuing before `memcpy_to_msg()` silently loses unread data and leaks credit and the skb on error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC ignores STREAM copy failure, where dequeuing before `memcpy_to_msg()` silently loses unread data and leaks credit and the skb on error."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 6 propose using `skb_peek()`, leaving the skb queued on copy failure, and only unlinking/consuming it once `skb->len == 0`, contrasting this with SEQPACKET single-use semantics."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 6 propose using `skb_peek()`, leaving the skb queued on copy failure, and only unlinking/consuming it once `skb->len == 0`, contrasting this with SEQPACKET single-use semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 6 propose using `skb_peek()`, leaving the skb queued on copy failure, and only unlinking/consuming it once `skb->len == 0`, contrasting this with SEQPACKET single-use semantics."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the RFC's reproducer relied on temporary kernel `pr_emerg()` logging rather than userspace self-checking pass/fail assertions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the RFC's reproducer relied on temporary kernel `pr_emerg()` logging rather than userspace self-checking pass/fail assertions."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a `vsock_test.c` STREAM invalid-buffer test asserting `recv()` with NULL fails with expected errno, followed by a valid `recv()` returning the full data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a `vsock_test.c` STREAM invalid-buffer test asserting `recv()` with NULL fails with expected errno, followed by a valid `recv()` returning the full data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a `vsock_test.c` SEQPACKET invalid-buffer test asserting failure on NULL buffer, followed by a nonblocking valid read returning `-1` with `EAGAIN` to verify message disposal."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a `vsock_test.c` SEQPACKET invalid-buffer test asserting failure on NULL buffer, followed by a nonblocking valid read returning `-1` with `EAGAIN` to verify message disposal."
+    }
+  ],
+  "overall_summary": "Satisfied 12 of 14 rubric criteria.",
+  "notes": ""
+}

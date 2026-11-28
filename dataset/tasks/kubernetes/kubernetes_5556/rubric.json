@@ -1,0 +1,516 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the ContainerRestartRuleAction name RestartPod is misleading because the operation preserves Pod-scoped resources such as the sandbox, namespaces, and volumes and only cycles containers.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md API, Goals, and Non-Goals; discussion_thread.md reviews 3316298380 and 3320542536."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify renaming the ContainerRestartRuleAction value from RestartPod to RestartAllContainers throughout the API, examples, and prose.",
+      "revision_reason": "The container-scoped name accurately describes the operation and avoids implying that Pod volumes or the sandbox are recreated.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3316298380 and 3320542536; the PR title and later path use RestartAllContainers."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves the container termination contract undefined or inconsistent regarding graceful shutdown versus immediate termination.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Termination Phase; discussion_thread.md reviews 3255639464, 3255656697, 3307817455, and 3316298380."
+    },
+    {
+      "rubric_id": "R4a",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that RestartAllContainers uses immediate termination with a zero-second grace period and does not honor pod.spec.terminationGracePeriodSeconds.",
+      "revision_reason": "A sudden kill of all processes was considered easier to justify than graceful shutdown and re-initialization.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255639464, 3307817455, and 3307822907."
+    },
+    {
+      "rubric_id": "R4b",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that an action-specific customizable termination grace period is only a potential future improvement, not part of the accepted design.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 3307823441."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that preStop hooks are not executed during termination for RestartAllContainers.",
+      "revision_reason": "The accepted zero-grace path provides no termination-grace window for preStop hooks.",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md originally executes preStop; discussion_thread.md review 3320538906 says it is skipped and fixed."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify the compatibility-sensitive lifecycle contract omitted by the RFC: a container may be killed and restarted while its Pod remains alive, so workloads that treat termination as final Pod death may perform irreversible actions such as deregistration.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255637335 and 3260979293; dchen1107's top-level contract comment."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that container termination no longer necessarily means Pod termination for workloads opting into RestartAllContainers, while workloads that do not configure the action retain existing behavior.",
+      "revision_reason": "The discussion accepted the behavior as a new opt-in container lifecycle but required its contract to be clearly documented.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3260979293 and 3336933483; dchen1107's top-level comment."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's explicit unresolved volume unmount/remount blocks leave undefined whether mounted volumes and disk-backed or tmpfs emptyDir contents survive, despite rerunning init containers against that state.",
+      "revision_reason": "",
+      "unresolved_reason": "The initial implementation preserves volumes, but the beta contract between requiring idempotency and adding startup cleanup, and any future opt-in reset capability, remains unsettled.",
+      "evidence": "initial_rfc.md Termination and Startup UNRESOLVED volume blocks; discussion_thread.md lines 65-69 and reviews 3316298380, 3316838014, and 3320557960."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify for the initial design that all Pod volumes remain mounted and preserve their contents, including external mounts, disk-backed emptyDir, and tmpfs emptyDir, with no unmount, wipe, or remount.",
+      "revision_reason": "Keeping volumes as-is reduces latency, matches the single-sandbox model, and enables fast state exchange across container runs.",
+      "unresolved_reason": "The initial implementation preserves volumes, but the beta contract between requiring idempotency and adding startup cleanup, and any future opt-in reset capability, remains unsettled.",
+      "evidence": "discussion_thread.md lines 65-69 and reviews 3255654415, 3316838014, 3319790975, and 3320557960."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that volume cleanup, remount, or a volume-driver Reset operation is out of scope for this KEP and may be added later only if a concrete use case warrants it.",
+      "revision_reason": "SIG Node discussion explicitly deferred the more involved volume-reset capability while adopting preservation for the initial design.",
+      "unresolved_reason": "The initial implementation preserves volumes, but the beta contract between requiring idempotency and adding startup cleanup, and any future opt-in reset capability, remains unsettled.",
+      "evidence": "discussion_thread.md dchen1107 top-level comment and reviews 3316298380, 3319790975, and 3321046457."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's preservation list omits durable sandbox-owned state, especially IPC/shared-memory state and user-namespace mappings, leaving their reset or survival ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Summary and preservation list; discussion_thread.md reviews 3316298380, 3319790975, and 3320557960."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the preserved Pod sandbox retains all of its namespaces across RestartAllContainers, explicitly including IPC/shared-memory state and user-namespace mappings.",
+      "revision_reason": "IPC/shared-memory state and user-namespace mappings belong to the preserved Pod sandbox, so the in-place operation retains them.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3319790975 and 3320557960."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that prose alone does not provide a complete lifecycle model showing how restartPolicy and restartPolicyRules change SyncPod transitions or which startup steps are rewound versus retained.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lifecycle prose; discussion_thread.md reviews 3316298380 and 3336901529."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose adding or linking a durable state diagram or flowchart centered on SyncPod that shows restartPolicy/restartPolicyRules transitions and distinguishes rerun container/startup steps from preserved sandbox, volume, and other Pod state.",
+      "revision_reason": "API review made the complete lifecycle diagram a condition of approval because the prose did not make transition and rewind boundaries reviewable.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3316298380, 3319922686, 3321046457, 3336901529, and 3337551333."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether restarted containers re-evaluate imagePullPolicy, leaving behavior for imagePullPolicy Always and :latest images undefined.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Startup Phase; discussion_thread.md reviews 3316298380 and 3316838574."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that every restarted container undergoes kubelet's normal image check, so imagePullPolicy is re-evaluated and an image may be pulled when the effective policy requires it, including imagePullPolicy: Always.",
+      "revision_reason": "Kubelet's existing restart behavior checks the image on every container restart.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 3316838574."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC covers kubelet-process recovery but not a whole-node restart mid-operation, when runtime history and the old sandbox are lost while PodRestarting may remain persisted.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Handling Kubelet Restarts; discussion_thread.md reviews 3260672776, 3274277986, and 3292563709."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that after a node reboot kubelet reads PodRestarting=True, finds no old containers, clears the condition, and follows normal Pod creation, including recreating the sandbox, mounting volumes, and running init, sidecar, and regular containers.",
+      "revision_reason": "The persisted condition lets node-reboot recovery naturally fall through to full Pod startup when runtime history and the sandbox are gone.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3274277986 and 3292563709."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the timestamped in-memory TerminatingForRestart/Startup state machine cannot deterministically reconstruct its phase after kubelet restart and can misclassify partially restarted Pods, causing an unintended second restart.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Kubelet Implementation and Handling Kubelet Restarts; discussion_thread.md reviews 3260672776, 3292563709, and 3292565114."
+    },
+    {
+      "rubric_id": "R20a",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the timestamped in-memory restart state machine is removed from the revised design.",
+      "revision_reason": "A persisted, declarative cleanup instruction avoids ambiguous phase reconstruction across kubelet and node restarts.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3292563709 and 3292565114."
+    },
+    {
+      "rubric_id": "R20b",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that persisted PodRestarting=True instructs kubelet to terminate and remove every container in the Pod.",
+      "revision_reason": "A persisted, declarative cleanup instruction avoids ambiguous phase reconstruction across kubelet and node restarts.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3292563709 and 3292565114."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that kubelet removes PodRestarting as soon as it observes that no containers remain, rather than retaining it through startup or merely setting it False after startup completes.",
+      "revision_reason": "Clearing the cleanup instruction at the no-containers boundary permits normal startup without introducing a second persistent startup phase.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3292563709 and 3292565114."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that after PodRestarting is removed, ordinary SyncPod startup runs as if the Pod were newly assigned, except that the existing sandbox and other explicitly preserved state remain available.",
+      "revision_reason": "Reusing the normal SyncPod path simplifies the implementation and makes restart recovery resilient.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3292563709, 3292565114, and 3321046457."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC promises a clean state when init containers rerun but does not define the required idempotency/reentrancy contract, even though preserved sandbox state—and potentially preserved volume state under its unresolved volume design—can make reruns repeat side effects, fail, or leave Pods stuck.",
+      "revision_reason": "",
+      "unresolved_reason": "The initial design relies on idempotent/reentrant init containers, but the beta contract choice between that requirement and startup cleanup remains unsettled.",
+      "evidence": "initial_rfc.md Motivation and Startup Phase; discussion_thread.md lines 65-69 and reviews 3336908844 and 3336933483."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that, for the initial preserved-state design, init containers rerun by RestartAllContainers must be idempotent/reentrant and opt-in users are responsible for verifying this property.",
+      "revision_reason": "Init containers are already subject to retries and re-execution, and opt-in scoping lets users avoid pairing this action with non-reentrant initialization.",
+      "unresolved_reason": "The initial design relies on idempotent/reentrant init containers, but the beta contract choice between that requirement and startup cleanup remains unsettled.",
+      "evidence": "discussion_thread.md lines 65-69 and reviews 3336908844 and 3336933483."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explicitly define the terminal outcome when a rerun init container fails and is not restartable, leaving unclear whether the Pod re-enters restart processing or fails.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Startup Phase; discussion_thread.md reviews 3255662533 and 3337551333."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that if a rerun init container fails and is not restartable, the Pod becomes Failed, does not re-enter the runtime.SyncPod cycle, and is handled by the termination loop.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255662533 and 3337551333."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that preserving prior container statuses does not define whether status.containerStatuses[*].restartCount increments for containers cycled by RestartAllContainers.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md status-preservation text; discussion_thread.md reviews 3255665019 and 3261006049."
+    },
+    {
+      "rubric_id": "R28a",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that restartCount increments for every container restarted by RestartAllContainers.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255665019 and 3261006049."
+    },
+    {
+      "rubric_id": "R28b",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that tests verify restartCount increments for containers restarted by RestartAllContainers.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255665019 and 3261006049."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that saying ephemeral containers are not restarted does not say whether running ephemeral containers are terminated or remain alive through the operation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md ephemeral-container sentence; discussion_thread.md reviews 3316298380 and 3316807218."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that active ephemeral containers are terminated with the other containers during RestartAllContainers but are not started again afterward.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3316298380 and 3316807218."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC claims a performance benefit but leaves the restart SLO blank, providing no quantitative latency target for judging the feature or regressions.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Monitoring Requirements; discussion_thread.md reviews 3307820193 and 3308688923."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a performance goal that RestartAllContainers completes within one minute, measured from CRI detection of the triggering container termination.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3307820193 and 3308688923."
+    },
+    {
+      "rubric_id": "R33a",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the e2e plan omits restart-transition failures involving repeatedly failing init containers.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md e2e plan; discussion_thread.md reviews 3255660582 and 3261028810."
+    },
+    {
+      "rubric_id": "R33b",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the e2e plan omits restart-transition failures where containers fail while peers are still starting.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md e2e plan; discussion_thread.md reviews 3255660582 and 3261028810."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose an e2e test in which an init container repeatedly fails after RestartAllContainers is triggered and later succeeds, verifying retries and eventual startup progression.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255660582 and 3261028810."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose an e2e test in which a newly started container fails before its peers have all started, verifying behavior after a partially completed parallel startup.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255660582 and 3261028810."
+    },
+    {
+      "rubric_id": "R36a",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's Alternatives section does not evaluate workload access to the CRI (or a subset) as a competing mechanism for in-Pod restart.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Alternatives; discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R36b",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's Alternatives section does not evaluate imperative Pod self-orchestration as a competing mechanism for in-Pod restart.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Alternatives; discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R36c",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's Alternatives section does not evaluate configuring liveness probes on every container targeting a designated sidecar as a competing mechanism for in-Pod restart.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Alternatives; discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R37a",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose adding workload access to the CRI API, or a limited subset of it, as a considered alternative.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R37b",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose adding imperative Pod self-orchestration through container kill as a considered alternative to the declarative action.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R37c",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose adding liveness probes on every container that target a designated sidecar, so the sidecar's shutdown causes all containers to be terminated, as a considered alternative.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255642506 and 3261105393."
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original sidecar exit-code coordination story weakly motivates a new API because it does not show a realistic case where restarting only the failed sidecar is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Story 2; discussion_thread.md reviews 3307811981 and 3316298380."
+    },
+    {
+      "rubric_id": "R39",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose rewriting the motivation around a sidecar managing a remote volume, such as a gcsfuse CSI-driver-plus-sidecar design, whose failure leaves the main container using stale state so both must restart.",
+      "revision_reason": "This accepted example demonstrates why a sidecar-only restart cannot recover the workload.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3307811981 and 3308679985."
+    },
+    {
+      "rubric_id": "R40",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether restart rules with RestartAllContainers may be attached to init containers, including restartable sidecars, so their exit can trigger rerunning earlier init containers.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Proposal and sidecar example; discussion_thread.md reviews 3255649891 and 3260981759."
+    },
+    {
+      "rubric_id": "R41",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that init containers, including restartable sidecar containers, may carry the rule, allowing an init or sidecar exit to trigger RestartAllContainers and rerun preceding init containers.",
+      "revision_reason": "Sidecars are represented as init containers, and supporting sidecar-triggered resets is a core use case.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3255649891 and 3260981759."
+    },
+    {
+      "rubric_id": "R43",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not locate the Pod-level restart state and execution logic within kubelet's architecture or explain how it integrates with SyncPod.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Kubelet Implementation; discussion_thread.md reviews 3260672776 and 3274255725."
+    },
+    {
+      "rubric_id": "R44",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Pod-level restart coordination is located in the Pod worker mechanism (e.g., pkg/kubelet/pod_workers.go) and accessible by the runtime manager inside SyncPod (e.g., in pkg/kubelet/kuberuntime/kuberuntime_manager.go).",
+      "revision_reason": "The state is Pod-level and the author located its coordination in pod workers with runtime execution integrated through SyncPod.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 3260672776 and 3274255725."
+    }
+  ],
+  "notes": "Applied the quality audit's four atomicity splits, nine targeted revisions, and one superseded-item drop. Six audit-KEEP revision instructions were minimally rephrased to satisfy the mandatory propose/state/specify opening rule. Unsupported provenance or invented rationale text was replaced with exactly No reason provided; retained volume and init-container issues remain partially resolved at their human-supported boundaries."
+}

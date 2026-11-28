@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses the consequences of removing the subtraction, but does not identify the original redundant subtraction as the arithmetic error causing incorrect credit before skb->len becomes zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses the consequences of removing the subtraction, but does not identify the original redundant subtraction as the arithmetic error causing incorrect credit before skb->len becomes zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that accounting depends on pointer manipulation and whether the skb has been emptied, and explains that skb_pull changes the live length used in calculations."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that accounting depends on pointer manipulation and whether the skb has been emptied, and explains that skb_pull changes the live length used in calculations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that accounting depends on pointer manipulation and whether the skb has been emptied, and explains that skb_pull changes the live length used in calculations."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Explicitly proposes reconstructing retired payload from skb_headroom and skb->len, rather than changing both accounting helpers to accept and use an explicit u32 length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly proposes reconstructing retired payload from skb_headroom and skb->len, rather than changing both accounting helpers to accept and use an explicit u32 length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Requires full-packet stream retirement, but proposes a mutable skb-state calculation instead of passing the immutable header payload length before consuming an empty stream skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires full-packet stream retirement, but proposes a mutable skb-state calculation instead of passing the immutable header payload length before consuming an empty stream skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies discarded-fragment credit risks and dependence on successful copying, but does not explicitly identify the original short-buffer bug: single-use skb disposal while only copied bytes are accounted."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies discarded-fragment credit risks and dependence on successful copying, but does not explicitly identify the original short-buffer bug: single-use skb disposal while only copied bytes are accounted."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies discarded-fragment credit risks and dependence on successful copying, but does not explicitly identify the original short-buffer bug: single-use skb disposal while only copied bytes are accounted."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Requires unconditional accounting and freeing of discarded seqpacket fragments, including copy failures, but never specifies obtaining le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Requires unconditional accounting and freeing of discarded seqpacket fragments, including copy failures, but never specifies obtaining le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires unconditional accounting and freeing of discarded seqpacket fragments, including copy failures, but never specifies obtaining le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Criticizes dependence on artificial whole-buffer pulls, but does not identify their redundancy once accounting uses explicit header length and the single-use skb is freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Criticizes dependence on artificial whole-buffer pulls, but does not identify their redundancy once accounting uses explicit header length and the single-use skb is freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes removing the artificial full-buffer pull, but does not explicitly remove skb_pull(skb, bytes_to_copy) from the successful-copy path or establish explicit pkt_len accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing the artificial full-buffer pull, but does not explicitly remove skb_pull(skb, bytes_to_copy) from the successful-copy path or establish explicit pkt_len accounting."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies that removing a stream skb before copying can lose queued data on copy failure and leave its receive credit permanently charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies that removing a stream skb before copying can lose queued data on copy failure and leave its receive credit permanently charged."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Preserves unread stream data and credit after failure, but permits detaching and requeueing the skb rather than specifying skb_peek() and __skb_unlink() only when its length reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preserves unread stream data and credit after failure, but permits detaching and requeueing the skb rather than specifying skb_peek() and __skb_unlink() only when its length reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies reliance on observing 'Negative len:' and pr_emerg instrumentation instead of an automated pass/fail check of receive-credit recovery."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies reliance on observing 'Negative len:' and pr_emerg instrumentation instead of an automated pass/fail check of receive-credit recovery."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes automated stream invalid-buffer recovery coverage, but does not require the initial receive to fail with ENOMEM or the subsequent valid receive to return the expected queued length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes automated stream invalid-buffer recovery coverage, but does not require the initial receive to fail with ENOMEM or the subsequent valid receive to return the expected queued length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes seqpacket invalid-buffer testing followed by receipt of a second record, but omits ENOMEM and the required MSG_DONTWAIT receive returning -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes seqpacket invalid-buffer testing followed by receipt of a second record, but omits ENOMEM and the required MSG_DONTWAIT receive returning -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

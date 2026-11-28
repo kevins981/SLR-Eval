@@ -1,0 +1,376 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC requires an `async Fn*() -> T` callable to return a `Future<Output = T>` without addressing the compatibility-sensitive alternative of accepting any `IntoFuture<Output = T>`, which would admit more callables but could require generic callers to invoke `.into_future()` before using existing `Future`-bounded APIs.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `AsyncFn*` definitions and `When is async Fn*() implemented?`; discussion concern `should-it-be-into-future` and its 2024-07-03 resolution."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that an `async Fn*() -> T` bound requires the callable to return a type that directly implements `Future<Output = T>`, not merely `IntoFuture<Output = T>`.",
+      "revision_reason": "This preserves the equivalence between concrete async closures and generic `async Fn*` callers and avoids conversion friction with the existing ecosystem of `Future`-bounded APIs.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, 2024-07-01 through 2024-07-03 `IntoFuture` discussion and resolution of `should-it-be-into-future`."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC proposes the special modifier spelling `async Fn*` without settling whether bounds should instead directly use the name `AsyncFn*`; the choice affects learnability, rustdoc discovery, and possible interaction with future generalized `async` or effects syntax.",
+      "revision_reason": "",
+      "unresolved_reason": "The concern was procedurally deferred for resolution before stabilization; the discussion reached no consensus among `async Fn*`, `AsyncFn*`, and other proposed spellings.",
+      "evidence": "Initial RFC, `async` bound modifier and `Why not F: AsyncFn`; discussion concern `use-AsyncFn-rather-than-async-Fn`, its 2024-07-23 resolution, and the immediately following syntax summary."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that although concrete callables may implement both ordinary `FnOnce() -> Fut` and `async FnOnce() -> T`, the RFC does not specify whether either generic bound entails or can be passed to the other, leaving interoperability with existing `FnOnce`-plus-`Future` APIs unclear.",
+      "revision_reason": "",
+      "unresolved_reason": "Neither generic-bound conversion worked at the time, and the discussion left open whether to close the hierarchy gap before stabilization with blanket implementations or removal of `AsyncFnOnce`, or defer it to later `LendingFn` unification.",
+      "evidence": "Initial RFC, `When is async Fn*() implemented?` and `Why do we even need AsyncFnOnce?`; discussion_thread.md cross-crate examples and compiler-errors's 2024-07-02 response."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that because `async Fn*` names an ordinary `Fn*` trait but lowers to an `AsyncFn*` implementation detail, the RFC does not say which trait name must be in scope under `#![no_implicit_prelude]`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `async` bound modifier; discussion_thread.md `#![no_implicit_prelude]` question and compiler-errors's 2024-07-02 answer."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `async Fn`, `async FnMut`, and `async FnOnce` require the corresponding ordinary `std::ops::Fn*` name to be in scope, not `std::ops::AsyncFn*`, because the async transformation occurs after name resolution.",
+      "revision_reason": "Name resolution operates on the trait the source actually names before the compiler performs the async transformation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, compiler-errors's response that `std::ops::Fn` is imported because transformation occurs after name resolution."
+    },
+    {
+      "rubric_id": "R7a",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's trait definitions do not adequately explain the hierarchy asymmetry between using a distinct future for `AsyncFnOnce::async_call_once` and a shared future family for `AsyncFnMut::async_call_mut` and `AsyncFn::async_call` (why `CallOnceFuture` differs from `CallRefFuture`).",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `AsyncFn*` definitions and `Specifics about AsyncFnOnce`; discussion reviews 2152783827, 2153212007, 2153389995, 2153402368, 2153465923, and 2158469100."
+    },
+    {
+      "rubric_id": "R7b",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's trait definitions do not adequately explain how the compiler synthesizes the by-move implementation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `AsyncFn*` definitions and `Specifics about AsyncFnOnce`; discussion reviews 2152783827, 2153212007, 2153389995, 2153402368, 2153465923, and 2158469100."
+    },
+    {
+      "rubric_id": "R7c",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's trait definitions do not adequately explain the observable semantic invariants between `AsyncFnOnce`'s future and `AsyncFnMut`/`AsyncFn`'s shared future family.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `AsyncFn*` definitions and `Specifics about AsyncFnOnce`; discussion reviews 2152783827, 2153212007, 2153389995, 2153402368, 2153465923, and 2158469100."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must explain that `AsyncFn` inherits the `CallRefFuture<'a>` family from `AsyncFnMut`, while `AsyncFnOnce` may use a distinct future.",
+      "revision_reason": "Moving captured state and borrowing it require different representations, whereas an `AsyncFn` closure has no need for distinct shared- and mutable-reference bodies.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 2153389995 and 2158485039."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that an async closure's by-move and by-reference futures await to the same `Output` type and execute the same closure body, differing only in concrete future type and whether captures are moved or borrowed.",
+      "revision_reason": "This preserves a coherent `AsyncFn : AsyncFnMut : AsyncFnOnce` callable interface even though clients may receive different concrete future types.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 2153389995, 2158469100, and the accepted clarification reproduced near review 2158469100."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that for an async closure inferred as `AsyncFn` or `AsyncFnMut`, the compiler synthesizes its `AsyncFnOnce` implementation with a separate by-move future body, derived by the `ByMoveBody` transform, that moves captures into the future instead of borrowing them from the consumed closure.",
+      "revision_reason": "This allows a lending async closure to be consumed and called once while keeping its captured values alive in the returned future.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `Specifics about the AsyncFnOnce implementation`; discussion reviews 2153389995, 2153465923, and 2169650997."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's single return-type-notation form `F(..): Bound` does not say whether it constrains only the by-move future, only the by-reference future, or all futures obtainable through the applicable async-call traits.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `Interaction with return-type notation`; discussion reviews 2153464552 and 2153467378."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that an RTN bound such as `F(..): Send` on an applicable `async Fn*` callable constrains both its `CallOnceFuture` and every lifetime-instantiated `CallRefFuture<'a>`.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 2153464552 and 2153467378."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explain why `AsyncFn*` bounds must accept existing async-function items and ordinary closures returning futures rather than only first-class async closures, leaving the intended callable ecosystem compatibility unstated.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `When is async Fn*() implemented?`; discussion review 2154524067."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `AsyncFn*` bounds accept async-function items and ordinary closures whose calls return futures, rather than forming a separate API ecosystem usable only by first-class async closures.",
+      "revision_reason": "Ordinary `Fn*`-bounded APIs accept the full family of callable types, and async bounds need equivalent interoperability.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 2154524067 explaining the interoperability rationale."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC says existing stable callable types automatically implement `AsyncFn*` when their ordinary call returns a `Future`, but does not explain whether this is a blanket implementation or another compiler mechanism, despite overlap with async closures' own implementations.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `When is async Fn*() implemented?`; discussion reviews 2154254156 at 17:26, 2154524067, and 2154608875."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that ordinary callables returning futures receive `AsyncFn*` implementations through compiler-built-in trait support, not a library blanket implementation, because async closures have separate overlapping `AsyncFn*` implementations that would make a blanket implementation incoherent.",
+      "revision_reason": "Built-in support supplies interoperability without violating coherence.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 2154524067 and 2154608875."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's parse-time acceptance rule does not fully state that `async` is semantically valid only on positive, parenthesized `Fn`, `FnMut`, or `FnOnce` bounds and must be rejected with `?` or `!` polarity as well as on other traits.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC trait-bound grammar and post-expansion validation statement; discussion reviews 2154254156 at 16:30, 2154515938, and 2154533307."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that after macro expansion the compiler accepts `async` only on positive, parenthesized `Fn`, `FnMut`, or `FnOnce` bounds and rejects it on other traits or together with `?` or `!`, even if the general grammar parsed the sequence.",
+      "revision_reason": "Parsing can remain general while AST validation enforces the deliberately narrow semantic feature.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC post-expansion validation statement; discussion reviews 2154515938, 2154525273, and 2154533307."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the compiler's implemented ordering for `async`, polarity, and `for<'a>` binders contradicted the RFC grammar: examples such as `?async FnMut` failed to parse, and the compiler historically parsed `async ? for<'a> Trait` rather than the intended `for<'a> async ? Trait`.",
+      "revision_reason": "",
+      "unresolved_reason": "The canonical order and the need to fix the compiler were settled, but whether to enforce the correction with a migration lint or an immediate hard error was left open.",
+      "evidence": "discussion_thread.md review 2154254156 parser test and review 2154515938 describing intended and implemented ordering."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that the compiler, rather than the RFC grammar, is to be corrected to the canonical order `for<'a> async ? Trait`; the exact choice between a migration lint and a hard error must remain open.",
+      "revision_reason": "The RFC's intended composition order puts the lifetime binder first, then `async`, then trait polarity; the historical parser ordering was the defect.",
+      "unresolved_reason": "The canonical order and the need to fix the compiler were settled, but whether to enforce the correction with a migration lint or an immediate hard error was left open.",
+      "evidence": "discussion_thread.md review 2154515938 and the referenced compiler fix PR 127054."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that although the RFC reserves every `AsyncFn*` associated type as unnameable, it does not adequately justify withholding `Output` or decide whether a future stable `AsyncFn*::Output` would denote the awaited result `T` or the returned future type.",
+      "revision_reason": "",
+      "unresolved_reason": "The stable surface was settled as exposing no associated types, but whether `Output` should ever be exposed and what it would mean if exposed were deliberately deferred.",
+      "evidence": "Initial RFC, `Associated types of AsyncFn* traits are not nameable`; discussion reviews 2155118937, 2156597490 through 2156951250, and the extended discussion through 2159232101."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that this RFC's stable interface does not permit naming `AsyncFn*::Output` or any other `AsyncFn*` associated type and therefore makes no stable commitment about what `AsyncFn*::Output` would denote.",
+      "revision_reason": "Keeping the backing-trait definition private preserves freedom to replace or relower it, while `async Fn*() -> T` already names the awaited result needed by stable users.",
+      "unresolved_reason": "The stable surface was settled as exposing no associated types, but whether `Output` should ever be exposed and what it would mean if exposed were deliberately deferred.",
+      "evidence": "Initial RFC associated-type reservation; discussion_thread.md reviews 2154529187, 2156904294 through 2156951250, and later `Output` discussion."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's statement that a generic async callable's future is unnameable does not explain the deeper self-referential storage problem: a struct cannot simply store an `AsyncFnMut` together with a future borrowing that callable, so combinators such as `StreamExt::then` cannot be manually desugared merely by naming or boxing the future.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion established why current RTN is insufficient, but left the eventual mechanism—such as an unsafe existential lifetime, unsafe binder type, or RTN extension—for future work.",
+      "evidence": "Initial RFC, `Lack of a desugaring`; discussion reviews 2154292539, 2156623549, 2159239103, and 2169641764."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that current RTN can bound an async callable's anonymous returned future in `where`, `impl Trait`, and `dyn Trait` positions, but cannot name that future as a struct field and therefore does not by itself solve the `StreamExt::then`-style storage/desugaring problem.",
+      "revision_reason": "A bound on an anonymous type is not a field-level name for a future that may borrow the callable stored beside it.",
+      "unresolved_reason": "The discussion established why current RTN is insufficient, but left the eventual mechanism—such as an unsafe existential lifetime, unsafe binder type, or RTN extension—for future work.",
+      "evidence": "discussion_thread.md reviews 2156623549 and 2159239103."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that suggesting or linting `|| async { ... }` to `async || { ... }` raises an unaddressed compatibility question: closure-signature inference can differ for async closures passed to legacy `Fn*` bounds, especially indirect bounds such as a trait with a blanket implementation for `Future`.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion rejected an unconditional compilation-preservation guarantee and deferred the remaining inference caveats to lint design and the stabilization report.",
+      "evidence": "Initial RFC drawback on `|| async {}`; discussion reviews 2178977568, 2179053550, 2180854648, including the `TryFuture` example."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that the RFC must not guarantee that rewriting `|| async { ... }` as `async || { ... }` can never break compilation; corner cases in closure-signature inference must instead be recorded for the eventual stabilization report and evaluated when a concrete lint is proposed.",
+      "revision_reason": "Legacy bounds such as `TryFuture`-like traits with blanket implementations for futures do not always provide the same inference information as direct `Future` bounds.",
+      "unresolved_reason": "The discussion rejected an unconditional compilation-preservation guarantee and deferred the remaining inference caveats to lint design and the stabilization report.",
+      "evidence": "discussion_thread.md reviews 2179053550 and 2180854648."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that repeatedly calling the `AsyncFn*` and existing `Fn*` traits `perma-unstable` misleadingly implies a permanent T-lang decision never to stabilize naming or implementing them.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 2154254156 on the repeated `perma-unstable` wording."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `perma-unstable` is replaced with `unstable` throughout the RFC rather than implying that stabilization has been permanently ruled out.",
+      "revision_reason": "No permanent commitment against future stabilization had been made.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 2154254156 and the subsequent completed wording change."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the guide's unconditional recommendation of async Fn is inconsistent with the fact that the bound spelling remains unresolved and should not imply a settled spelling.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC guide-level explanation; discussion review 2154254156 at 16:01."
+    },
+    {
+      "rubric_id": "R30a",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the RFC advances first-class async-closure syntax while the callable-bound spelling remains unresolved before stabilization.",
+      "revision_reason": "The guide wording must make clear that accepting the RFC decides to move forward with the proposed syntax.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md review 2154254156 at 16:01 and review 2154564544."
+    },
+    {
+      "rubric_id": "R30b",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that, after stabilization, Rust documentation should recommend `async ||` and the eventual stabilized async-callable bound syntax over the old two-generic `Fn -> Fut` pattern where appropriate.",
+      "revision_reason": "The new forms are more flexible, and the guide should teach users to select them from their toolbox where applicable.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC guide-level recommendation; discussion_thread.md reviews 2154564544 and 2154620848."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not discuss whether its `async` bound-modifier desugaring interacts with proposed `const Fn`, `const` or `~const` bounds, or other effect-related language concepts.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md tgross35 comment on `const Fn`, `async trait`, and effects."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that this RFC scopes the modifier only to `Fn`, `FnMut`, and `FnOnce`, does not generalize it to arbitrary traits or `const`/`~const`, and has no special technical interaction with constness because mapping to the separate `AsyncFn*` family operates differently from const trait-bound modifiers.",
+      "revision_reason": "The mechanisms are technically distinct, so no const/effects design needs to be added to this RFC.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md compiler-errors's response to the `const Fn` and effects comment."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC asserts forward compatibility with generalized async or effects designs without explaining why that compatibility holds.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `async` bound modifier on arbitrary traits; discussion_thread.md 2024-07-29 Effects Initiative assessment."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must explain that no forward-compatibility conflict is expected because the syntax is narrowly attached to `Fn*`, backing `AsyncFn*` traits remain unexposed or unstable, and future generalization of `async` remains open.",
+      "revision_reason": "Keeping the backing traits unstable and unexposed leaves room for a future Effect Generics design.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md 2024-07-29 Effects Initiative assessment."
+    }
+  ],
+  "notes": "Applied the supplied quality audit: corrected one unsupported revision reason, split one non-atomic revision, reframed one gap to match the RFC and later human validation, and corrected one KEEP item's instruction verb to satisfy the required revision-item form."
+}

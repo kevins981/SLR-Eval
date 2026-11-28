@@ -1,0 +1,306 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's documentation for thread-safe `set` does not say what happens while another thread is initializing the cell, leaving callers unsure whether return from `set` guarantees that a subsequent `get` observes an initialized value. Merely saying that some initialization operations block is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 58-62, 246-249; discussion_thread.md lines 645-679."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify and document that thread-safe `set` blocks while another thread is initializing the cell.",
+      "revision_reason": "This prevents `set` from returning while initialization is still in progress and avoids the resulting `set`-then-`get` footgun.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 645-679: matklad confirms that `set` blocks and agrees the behavior should be documented."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether thread-safe `get` waits or what it returns while another thread is actively initializing the cell. Discussion of blocking `get_or_init` does not resolve `get` itself.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 53-56, 246-249; discussion_thread.md lines 27-49, 529-531."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that thread-safe `get` is non-blocking and returns `None` while another thread is still initializing the cell, as well as when the cell is otherwise uninitialized.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 27-45 gives the contract; lines 529-531 confirms that sync `OnceCell::get` is non-blocking."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that using the identical names `OnceCell` and `Lazy` for both `std::cell` and `std::sync` creates import collisions and fails to make the synchronization distinction visible. A generic statement that naming is open is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 211-214, 259, 401-406; discussion_thread.md lines 155-183, 476-551."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the final mapping `std::cell::OnceCell`, `std::cell::LazyCell`, `std::sync::OnceLock`, and `std::sync::LazyLock`, rather than retaining identical names for both synchronization flavors.",
+      "revision_reason": "The `Cell`/`Lock` names expose the synchronization distinction and avoid the misleading non-blocking connotation discussed for an `Atomic` prefix.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 476-551, 1488-1512; the stabilization report at lines 789-797 confirms the names."
+    },
+    {
+      "rubric_id": "R7a",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not establish a portable thread-safe `no_std` support path or account for how blocking obtains target-appropriate parking facilities.",
+      "revision_reason": "",
+      "unresolved_reason": "The initial standard-library boundary and rejection of spin locks were settled, but no portable thread-safe `no_std` API or host-blocking abstraction was established.",
+      "evidence": "initial_rfc.md lines 244-249; discussion_thread.md lines 264-282, 366-372, 1226-1234, 1579-1582."
+    },
+    {
+      "rubric_id": "R7b",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that substituting a spin lock can create compatibility and liveness hazards when initialization is long-running or its thread is preempted.",
+      "revision_reason": "",
+      "unresolved_reason": "The initial standard-library boundary and rejection of spin locks were settled, but no portable thread-safe `no_std` API or host-blocking abstraction was established.",
+      "evidence": "initial_rfc.md lines 244-249; discussion_thread.md lines 264-282, 366-372, 1226-1234, 1579-1582."
+    },
+    {
+      "rubric_id": "R8a",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that `cell::OnceCell` and `cell::LazyCell` are available in `core`, while the blocking `sync::OnceLock` and `sync::LazyLock` remain `std`-only.",
+      "revision_reason": "The non-thread-safe cell types do not require thread parking.",
+      "unresolved_reason": "The initial standard-library boundary and rejection of spin locks were settled, but no portable thread-safe `no_std` API or host-blocking abstraction was established.",
+      "evidence": "initial_rfc.md lines 244-249; discussion_thread.md lines 1579-1582."
+    },
+    {
+      "rubric_id": "R8b",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that thread-safe `no_std` support is not manufactured with spin locks.",
+      "revision_reason": "Generic spinning can busy-wait pathologically and cannot adapt to the host environment's actual blocking facilities.",
+      "unresolved_reason": "The initial standard-library boundary and rejection of spin locks were settled, but no portable thread-safe `no_std` API or host-blocking abstraction was established.",
+      "evidence": "discussion_thread.md lines 366-372, 1226-1234."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC gives no memory-ordering or happens-before contract for thread-safe publication and observation, leaving unclear whether a thread that observes the initialized cell also observes side effects performed by the initializer. Merely stating that initialization is atomic or mutually exclusive is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 246-249; discussion_thread.md lines 288-351 and 1402-1450."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify release ordering for successful publication and acquire ordering when observing an initialized thread-safe lazy value, rather than consume ordering or an unspecified contract.",
+      "revision_reason": "Acquire/release provides a portable, well-understood happens-before guarantee; Rust exposes no consume ordering, and implicit consume semantics risk subtle architecture-dependent bugs.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1402-1450; accepted review text at lines 1584-1592 selects acquire/release."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC's unconditional promise that reentrant initialization panics is underspecified for synchronized cells: same-thread recursion can be detected, but an initializer that spawns a thread which calls the same cell is indistinguishable from ordinary concurrent initialization. Do not credit merely repeating that reentrancy should panic.",
+      "revision_reason": "",
+      "unresolved_reason": "The limitation was raised, but the discussion adopted no narrowed definition, guaranteed deadlock behavior, or other revised contract for cross-thread reentrancy.",
+      "evidence": "initial_rfc.md lines 67-73, 83-89, 229-242; discussion_thread.md lines 1272-1286."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's claim that `cell::Lazy` can replace `thread_local!` overlooks library-managed thread-exit destructor registration and prevention of access after destruction; stabilization of `#[thread_local]` alone does not provide those lifecycle guarantees.",
+      "revision_reason": "",
+      "unresolved_reason": "The replacement claim was qualified, but no destructor/access-after-drop mechanism or final macro-replacement design was established.",
+      "evidence": "initial_rfc.md lines 183-190, 408-412; discussion_thread.md lines 200-223, 1016-1030."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must revise the unconditional `thread_local!` replacement claim to state that `LazyCell` alone may not replace it unless equivalent destructor registration and post-destruction access handling are provided.",
+      "revision_reason": "The compiler attribute does not itself supply the lifecycle management performed by the library macro.",
+      "unresolved_reason": "The replacement claim was qualified, but no destructor/access-after-drop mechanism or final macro-replacement design was established.",
+      "evidence": "discussion_thread.md lines 200-223, 1016-1030."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the RFC specifies retryable, non-poisoning behavior for `OnceCell`, it gives `Lazy` no separate panic-state contract despite presenting it as a `lazy_static!` replacement, whose poisoning behavior differs.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 145-170, 338-342; discussion_thread.md lines 1128-1173, 1366-1389."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `LazyCell` and `LazyLock` are poisoned if their stored initializer panics and are not retried on later forcing, distinct from `OnceCell` and `OnceLock`, which remain uninitialized and can be retried.",
+      "revision_reason": "This preserves the failure semantics expected from `lazy_static!` while retaining retryable single-assignment semantics for the cell primitives.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1128-1173 and 1366-1389, especially the clarification that `Lazy` has poisoning."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves unsettled whether to retain `Lazy<T, F = fn() -> T>`: the default makes static declarations practical without closure-type inference but stores a non-ZST function pointer and therefore costs one pointer per static lazy value.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 351-378, 401-412; discussion_thread.md lines 53-115, 578-597."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the initializer type parameter remains defaulted to `fn() -> T` for `LazyCell` and `LazyLock`; inferred closure types can still be used where inference is available.",
+      "revision_reason": "Without static-item type inference, the default supports concise static declarations despite its pointer-sized cost.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 53-115, 578-597; accepted final signature at lines 1603-1624 retains `F = fn() -> T`."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC includes fallible initialization in its core proposed API but gives no stabilization boundary if that API is not ready, leaving unclear whether it belongs to the initial stable cell API.",
+      "revision_reason": "",
+      "unresolved_reason": "Initial stabilization excluded the fallible functions, but their final API and stabilization date remained open.",
+      "evidence": "initial_rfc.md lines 79-93; discussion_thread.md lines 789-797."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that the fallible `try` initialization functions are excluded from the initial stabilization of `OnceCell` and `OnceLock` and tracked separately.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "Initial stabilization excluded the fallible functions, but their final API and stabilization date remained open.",
+      "evidence": "discussion_thread.md lines 789-797 explicitly identifies the `try` functions as the exception to the stabilized replacements."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the fallible initialization method's name remains unsettled between `get_or_try_init` and `try_insert_with`. A generic statement that method naming needs bikeshedding is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The question remains in the final unresolved-questions text, and the discussion establishes no final name.",
+      "evidence": "initial_rfc.md lines 401-406; discussion_thread.md lines 1593-1601."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not adequately explain why lazy initialization belongs permanently in `std` rather than in a Rust-maintained external crate that can evolve incompatibly; popularity and a canonical unsafe implementation alone do not answer that design-commitment question.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 24-37; discussion_thread.md lines 353-388."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that standard-library inclusion is justified by the established combination that the need is general or ubiquitous, centralizing the tricky unsafe implementation provides substantial value, and the design space is constrained enough for a canonical minimal API.",
+      "revision_reason": "The constrained-design-space criterion explains why this primitive is suitable for permanent standardization unlike useful but open-ended external tools.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 353-388."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's use of combined crates.io download counts as evidence of ubiquity is methodologically weak because downloads include automated traffic and do not reliably measure actual usage.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 24-27; discussion_thread.md lines 802-915."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing the raw download totals as the RFC's evidence of ubiquity rather than retaining them as the primary usage metric.",
+      "revision_reason": "Review established that download counts are not a reliable indicator of real use; reverse dependencies or a qualitative ubiquity claim are better grounded.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 802-915 records the metric objection and removal of the figures."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the proposed `Lazy<T, F>` API does not state whether it implements `From<T>` for direct construction of an already-initialized lazy value. A generic request for more trait implementations is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 145-170; discussion_thread.md lines 976-1006."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose intentionally omitting a `From<T>` implementation from the initial `Lazy` API and leaving it as a backward-compatible future addition.",
+      "revision_reason": "Its usefulness was uncertain, `const impl From` was not expressible, and adding the implementation later is non-breaking.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 992-1006."
+    },
+    {
+      "rubric_id": "R27a",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the proposed `Lazy<T, F>` exposes immutable `Deref` but no `DerefMut`, despite the cited `once_cell` prior art providing mutable access. Vaguely asking for more methods is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The review question received no reply or accepted API revision establishing either mutable access or consuming extraction.",
+      "evidence": "initial_rfc.md lines 145-170; discussion_thread.md lines 703-707."
+    },
+    {
+      "rubric_id": "R27b",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the proposed `Lazy<T, F>` provides no way to consume the lazy wrapper and extract its initialized `T`. Vaguely asking for more methods is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The review question received no reply or accepted API revision establishing either mutable access or consuming extraction.",
+      "evidence": "initial_rfc.md lines 145-170; discussion_thread.md lines 703-707."
+    }
+  ],
+  "notes": "Applied the audit-directed rationale repairs and atomicity splits; also normalized revision-item openings to the required propose/state/specify form."
+}

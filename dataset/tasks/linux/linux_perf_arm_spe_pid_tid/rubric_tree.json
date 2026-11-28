@@ -1,0 +1,425 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "3a5462eaadcb381a19c6732cf9781ed98f20eb90ccede0842c835b6dd191398a",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis and revision of Arm SPE PID/TID tracking across decoder semantics, runtime task identity, recording controls, documentation, and patch attribution.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Decoder context sentinel",
+        "description": "Identification and correction of the unsigned sentinel and packet replacement semantics for decoded Arm SPE CONTEXT IDs.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R1",
+            "rubric_id": "R1",
+            "title": "Signed sentinel spelling gap",
+            "description": "Identify that the u64 context_id sentinel is initialized with signed -1 instead of an explicit (u64)-1 cast.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that arm_spe_read_record() initializes the u64 context_id field with the signed expression -1 rather than explicitly casting the sentinel value to (u64)-1.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md patch 2/3 initializes context_id to -1 and declares it u64; discussion_thread.md around lines 431-434 requests an explicit (u64)-1 spelling."
+          },
+          {
+            "node_id": "L-R2",
+            "rubric_id": "R2",
+            "title": "Unsigned context sentinel revision",
+            "description": "Initialize each record's context_id to (u64)-1 as the no-CONTEXT sentinel and replace it with an ARM_SPE_CONTEXT payload when present.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must specify that arm_spe_read_record() initialize context_id to (u64)-1 before decoding each record, with that exact all-ones value meaning that no CONTEXT packet was present and an ARM_SPE_CONTEXT packet replacing it with the packet payload.",
+            "revision_reason": "context_id is u64, so the accepted revision makes its no-packet sentinel explicitly unsigned and consistent with the decoder's validity check.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md lines 431-434; v2/v3 changelog and v2 patch 3 use decoder->record.context_id = (u64)-1."
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Runtime task identity",
+        "description": "Correct runtime use of Arm SPE CONTEXT packets and context-switch fallback across decoding modes, queue processing, warnings, and PID/TID semantics.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N3",
+            "title": "Timeless decoding separation",
+            "description": "Identification and correction of invalid hardware CONTEXT updates in per-thread timeless decoding.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Timeless update-path gap",
+                "description": "Identify that applying CONTEXT task updates during per-thread timeless decoding conflicts with its queue TID and invalid CPU -1.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC applies CONTEXT-packet task updates without excluding per-thread timeless decoding, although that mode already takes its TID from the auxtrace queue and has speq->cpu == -1, so arm_spe_set_tid() would attempt a CPU-current-thread update for CPU -1 and fail.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 479-488 and 557-570 explain that arm_spe_process_timeless_queues() already handles per-thread TID and that arm_spe_set_tid() cannot operate on CPU -1; the author acknowledges overlooking the timeless path."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Non-timeless update guard",
+                "description": "Guard CONTEXT-packet TID updates with !spe->timeless_decoding so timeless queues retain their existing TID path.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that CONTEXT-packet TID updates in arm_spe_run_decoder() are guarded by !spe->timeless_decoding, leaving per-thread timeless decoding on its existing auxtrace-queue TID path and limiting the hardware update path to timestamped CPU-wide/system-wide decoding.",
+                "revision_reason": "Per-thread decoding already has task identity and cannot use the CPU-current-thread mechanism because its CPU is -1.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 479-488 and proposed code at 579-584; v2/v3 changelog says not to consider per-thread mode in the hardware-tracing patch."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Runtime CONTEXT detection",
+            "description": "Removal of the early trace-data pre-scan and adoption of per-record CONTEXT detection with context-switch fallback and hardware priority.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5a",
+                "rubric_id": "R5a",
+                "title": "Early decoding callback gap",
+                "description": "Identify that arm_spe_process_auxtrace_info() improperly decodes trace data by calling arm_spe__update_queues() during early setup.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that calling arm_spe__update_queues() from arm_spe_process_auxtrace_info() inappropriately decodes trace data within an early-initialization setup callback.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 3/3 adds arm_spe_is_ctx_pkt_enabled() and the auxtrace-info pre-scan; discussion_thread.md lines 691-738 rejects the scan because normal queue setup/decoding can detect packets and process_auxtrace_info() is for early initialization."
+              },
+              {
+                "node_id": "L-R5b",
+                "rubric_id": "R5b",
+                "title": "First-record probe gap",
+                "description": "Identify that probing only the first available record can miss CONTEXT packets in later records or other queues.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that determining hardware CONTEXT tracking versus switch-event fallback by probing only the first available decoded queue record can miss a valid CONTEXT packet arriving in a later record or another queue.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 3/3 adds arm_spe_is_ctx_pkt_enabled() and the auxtrace-info pre-scan; discussion_thread.md lines 691-738 rejects the scan because normal queue setup/decoding can detect packets and process_auxtrace_info() is for early initialization."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Remove initialization pre-scan",
+                "description": "Keep arm_spe_process_auxtrace_info() limited to setup by removing queue decoding, the pre-scan helper, and upfront use_ctx_pkt_for_pid assignment.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that arm_spe_process_auxtrace_info() no longer invoke arm_spe__update_queues() to decode records, no longer call or retain the new arm_spe_is_ctx_pkt_enabled() pre-scan helper, and no longer assign use_ctx_pkt_for_pid up front; that callback must remain limited to session and queue setup, and retaining or merely hardening a trace-data pre-scan does not satisfy this item.",
+                "revision_reason": "The pre-scan is unnecessary once packets are detected during normal decoding and may introduce side effects in an early-initialization callback.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 691-738 and 1089-1114 contain Leo Yan's requested call-site and pre-scan removal and German Gomez's acknowledgment."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Per-record hardware TID update",
+                "description": "For every current non-timeless record with a valid context_id, install its TID before synthesizing the sample.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that arm_spe_run_decoder() inspect every current non-timeless decoded record and, when record.context_id != (u64)-1, call arm_spe_set_tid() with that record's context_id before synthesizing its sample, so the latest hardware TID is applied when it actually arrives.",
+                "revision_reason": "Per-record detection gives valid CONTEXT data priority without basing the whole session on a one-time first-record probe.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 557-584 proposes the non-timeless per-record check and update; the author accepts this runtime approach in the corresponding reply around lines 929-951."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Fallback-to-hardware transition",
+                "description": "Use switch-based identity until a valid CONTEXT record sets use_ctx_pkt_for_pid, then prevent fallback updates from replacing hardware identity.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that use_ctx_pkt_for_pid becomes true when a valid CONTEXT record is observed during decoding; before that, queues and switch records maintain task identity through the context-switch fallback, while after that hardware TID has priority and the flag suppresses arm_spe_set_pid_tid_cpu() and arm_spe_context_switch() from replacing it.",
+                "revision_reason": "The accepted runtime transition preserves switch events as fallback for traces without CONTEXT packets while giving incoming hardware task context priority.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 573-584 sets the flag on an incoming packet; lines 632-652 retain switch-event queue/event updates only while the flag is false; German Gomez prefers this over strict mutual exclusion."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Flush warning scope",
+            "description": "Identification and correction of the missing-CONTEXT warning so it applies only to non-timeless decoding.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Spurious timeless warning gap",
+                "description": "Identify that the restructured flush path wrongly warns timeless per-thread decoding about missing CONTEXT packets.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC restructures arm_spe_flush() to emit the missing-CONTEXT/TID-accuracy warning for timeless per-thread decoding as well as non-timeless decoding, even though per-thread mode gets its TID from the auxtrace queue and does not require CONTEXT packets, making that warning spurious.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 3/3 moves both flush paths through one warning site; discussion_thread.md lines 661-679 says the warning is needed only for the non-timeless case and timeless code need not change."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Non-timeless warning placement",
+                "description": "Preserve direct timeless queue flushing and warn only after non-timeless queue processing when no hardware CONTEXT was observed.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that arm_spe_flush() retain the timeless branch's direct arm_spe_process_timeless_queues() behavior and emit the missing-CONTEXT warning only after arm_spe_process_queues(spe, MAX_TIMESTAMP) on the non-timeless path when use_ctx_pkt_for_pid is false.",
+                "revision_reason": "Only timestamped CPU-wide/system-wide decoding falls back to timing-sensitive switch-event matching when hardware CONTEXT packets are absent.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 661-679 gives the requested placement; German Gomez acknowledges it in the repeated reply around lines 1032-1053."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "PID and TID source semantics",
+            "description": "Correct distinction between TID-only SPE CONTEXT packets and context-switch records that provide both PID and TID.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Fabricated PID gap",
+                "description": "Identify that passing the CONTEXT TID as both PID and TID invents an unsupported process identity.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that arm_spe_set_tid() passes the SPE CONTEXT payload as both PID and TID to machine__set_current_tid(), although the kernel's CONTEXTIDR value supplies only a TID; inventing PID == TID can create or update the thread with the wrong process identity.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 3/3 calls machine__set_current_tid(..., tid, tid); discussion_thread.md lines 1368-1391 and 1608-1684 establishes that the real PID is unknown and machine__findnew_thread() may receive a wrong PID."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Unknown hardware PID",
+                "description": "Install a CONTEXT packet with PID -1 and the packet's TID because the hardware does not provide the real PID.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the CONTEXT-packet path call machine__set_current_tid(spe->machine, speq->cpu, -1, tid), using the packet's TID but an explicit PID of -1 because the hardware packet does not provide the real PID.",
+                "revision_reason": "Marking PID unknown avoids fabricating a process association from TID-only hardware data.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 1371-1391 records Namhyung Kim's request and rationale; the later resolution around lines 1430-1483 agrees on PID -1; v3 changelog records the change."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Preserve switch PID and TID",
+                "description": "Continue installing both actual identifiers from switch records, limiting PID -1 to the TID-only SPE CONTEXT path.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify preserving the distinct context-switch path behavior: PERF_RECORD_SWITCH/PERF_RECORD_SWITCH_CPU_WIDE supplies next_prev_pid and next_prev_tid for the sample CPU, so that path continues installing both actual identifiers; PID -1 applies only to the TID-only SPE CONTEXT path.",
+                "revision_reason": "The two sources carry different information: switch records contain both identifiers, whereas an SPE CONTEXT packet contains only TID.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 1/3 arm_spe_context_switch() reads next_prev_pid and next_prev_tid; discussion_thread.md around lines 1430-1483 explicitly resolves that both are set for switch events while PID -1 is used for SPE CONTEXT."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "Recording controls and documentation",
+        "description": "Respect for switch-event recording options and alignment of public documentation with Arm SPE automatic behavior and its opt-out.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "Switch-event opt-out",
+            "description": "Identification and correction of unconditional switch-event enablement so the user's --no-switch-events choice is preserved.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Ignored opt-out gap",
+                "description": "Identify that per-CPU Arm SPE recording unconditionally enables context switches despite --no-switch-events.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that arm_spe_recording_options() unconditionally sets tracking_evsel->core.attr.context_switch = 1 for per-CPU Arm SPE recording, silently ignoring the user's established perf record --no-switch-events opt-out.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 1/3 contains the unconditional assignment; v2 patch 2 states that Arm SPE must support --no-switch-events and supplies the reviewed guard."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Guard automatic switch events",
+                "description": "Enable per-CPU Arm SPE context switches only when record_opts__no_switch_events(opts) is false.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that per-CPU Arm SPE recording set tracking_evsel->core.attr.context_switch = 1 only when !record_opts__no_switch_events(opts), so --no-switch-events suppresses automatic switch-event recording.",
+                "revision_reason": "The guard preserves the user's command-line opt-out while retaining switch-event fallback by default.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md v2 patch 2 around lines 1494-1531 contains the exact guard and Leo Yan's Reviewed-by; v3 patch 2 is also acked by Namhyung Kim."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "User-facing switch documentation",
+            "description": "Identification and correction of stale perf-record switch-event documentation for Arm SPE defaults and opt-out behavior.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Stale documentation gap",
+                "description": "Identify that switch-event documentation omits Arm SPE despite its new automatic enablement and opt-out behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC makes Arm SPE automatically enable context-switch events but leaves perf-record's public --switch-events/--no-switch-events documentation naming only Intel PT and CoreSight, so the documented default and opt-out behavior is stale.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md patch 1/3 adds automatic Arm SPE switch events without a documentation patch; v2 cover letter and patch 2 explicitly add a documentation-consistency revision."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Document Arm SPE behavior",
+                "description": "Update perf-record documentation to list Arm SPE automatic switch events and --no-switch-events suppression.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify updating the --switch-events section of tools/perf/Documentation/perf-record.txt to list Arm SPE alongside Intel PT and CoreSight as automatically enabling switch events and to state that --no-switch-events suppresses that behavior.",
+                "revision_reason": "The user-facing documentation must match Arm SPE's accepted automatic-enable and opt-out behavior.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md v2 patch 2 around lines 1506-1517 contains the accepted text 'Intel PT, CoreSight or Arm SPE' and retains the --no-switch-events suppression statement."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N10",
+        "title": "Patch attribution metadata",
+        "description": "Patch-specific identification and correction of commit authorship, sign-off chains, review credit, and acknowledgment metadata.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R18a",
+            "rubric_id": "R18a",
+            "title": "Context-switch authorship gap",
+            "description": "Identify that the context-switch patch incorrectly names German Gomez rather than Namhyung Kim as commit author.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the original context-switch patch records German Gomez as its submitted author even though it carries forward Namhyung Kim's work and the review requires Namhyung Kim to remain the commit author; Signed-off-by lines do not replace correct author metadata.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md patch 1/3 lists German Gomez as author while carrying Namhyung Kim's sign-off; discussion_thread.md lines 13-22 requires Namhyung Kim to remain the author."
+          },
+          {
+            "node_id": "L-R18b",
+            "rubric_id": "R18b",
+            "title": "Context-ID attribution gap",
+            "description": "Identify that the context-ID patch's carried-over Leo Yan and James Clark sign-offs require correction in the respun series.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the original context-ID patch carries Leo Yan and James Clark Signed-off-by attribution and requires an authorship fix in the respun series.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md patch 2/3 includes Leo Yan, James Clark, and German Gomez Signed-off-by lines; discussion_thread.md line 22 says patch 2/3 authorship will also be fixed, and v2/v3 patch 3 shows the corrected metadata."
+          },
+          {
+            "node_id": "L-R19a",
+            "rubric_id": "R19a",
+            "title": "Restore context-switch author",
+            "description": "Respin the context-switch patch with Namhyung Kim as author while retaining Namhyung Kim and German Gomez sign-offs.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that the context-switch patch be respun with From: Namhyung Kim as the commit author while retaining the Namhyung Kim and German Gomez Signed-off-by chain.",
+            "revision_reason": "The reviewer required the original author of the carried-forward context-switch work to be preserved in commit metadata.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md lines 13-22 records the request and acknowledgment; v2/v3 patch 1 uses From: Namhyung Kim and retains both Signed-off-by lines."
+          },
+          {
+            "node_id": "L-R19b",
+            "rubric_id": "R19b",
+            "title": "Correct context-ID credits",
+            "description": "Retain German Gomez's sign-off, remove inherited sign-offs, and record Leo Yan's review and Namhyung Kim's acknowledgment with their proper tags.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that the context-ID patch's respun metadata remove the carried-over Leo Yan and James Clark Signed-off-by lines, retain German Gomez's Signed-off-by, and record Leo Yan's later review and Namhyung Kim's later acknowledgment as Reviewed-by and Acked-by rather than inherited author sign-offs.",
+            "revision_reason": "The submitter committed to correct the context-ID patch's attribution in the respun series.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md line 22 acknowledges the patch 2/3 attribution fix; v2 patch 3 lines 1249-1257 and v3 patch 3 lines 2175-2184 show German Gomez's Signed-off-by, Leo Yan's Reviewed-by, and Namhyung Kim's Acked-by in the final metadata."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Four themes organize the immutable criteria; related runtime and recording issues use a fourth level, while decoder and attribution criteria remain shallower. Gap-identification and revision criteria remain separate leaves."
+}

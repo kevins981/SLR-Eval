@@ -1,0 +1,238 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 7 identify the arithmetic error in subtracting `skb->len` from headroom, explaining how `2*copied - pkt_len` yielded negative credit values in `virtio_transport_dec_rx_pkt()` before `skb->len` reaches zero."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 7 identify the arithmetic error in subtracting `skb->len` from headroom, explaining how `2*copied - pkt_len` yielded negative credit values in `virtio_transport_dec_rx_pkt()` before `skb->len` reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 7 identify the arithmetic error in subtracting `skb->len` from headroom, explaining how `2*copied - pkt_len` yielded negative credit values in `virtio_transport_dec_rx_pkt()` before `skb->len` reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that computing credit from mutable skb state (`skb_headroom`, `skb_pull`) is fundamentally fragile and depends on unverified headroom assumptions across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that computing credit from mutable skb state (`skb_headroom`, `skb_pull`) is fundamentally fragile and depends on unverified headroom assumptions across partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly proposes changing both `virtio_transport_inc_rx_pkt` and `virtio_transport_dec_rx_pkt` to take `u32 len` instead of an skb, updating rx_bytes and fwd_cnt from that explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly proposes changing both `virtio_transport_inc_rx_pkt` and `virtio_transport_dec_rx_pkt` to take `u32 len` instead of an skb, updating rx_bytes and fwd_cnt from that explicit length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 8 specify passing the immutable header packet length directly to `virtio_transport_inc_rx_pkt()` upon enqueue rather than relying on skb-derived lengths."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 8 specify passing the immutable header packet length directly to `virtio_transport_inc_rx_pkt()` upon enqueue rather than relying on skb-derived lengths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 8 specify passing the immutable header packet length directly to `virtio_transport_inc_rx_pkt()` upon enqueue rather than relying on skb-derived lengths."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a SOCK_STREAM skb's len reaches 0, dequeue unlinks it and passes the full header length to `virtio_transport_dec_rx_pkt()` before consuming it."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a SOCK_STREAM skb's len reaches 0, dequeue unlinks it and passes the full header length to `virtio_transport_dec_rx_pkt()` before consuming it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that when a SOCK_STREAM skb's len reaches 0, dequeue unlinks it and passes the full header length to `virtio_transport_dec_rx_pkt()` before consuming it."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 identify that SEQPACKET skbs are freed after a single dequeue, so crediting only copied bytes on truncated or failed reads leaves rx_bytes charged and shrinks credit."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 identify that SEQPACKET skbs are freed after a single dequeue, so crediting only copied bytes on truncated or failed reads leaves rx_bytes charged and shrinks credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 7 identify that SEQPACKET skbs are freed after a single dequeue, so crediting only copied bytes on truncated or failed reads leaves rx_bytes charged and shrinks credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 specifies that `virtio_transport_seqpacket_do_dequeue()` must pass the header `pkt_len` to `virtio_transport_dec_rx_pkt()` before freeing each skb, across success, truncation, and copy-failure paths."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 specifies that `virtio_transport_seqpacket_do_dequeue()` must pass the header `pkt_len` to `virtio_transport_dec_rx_pkt()` before freeing each skb, across success, truncation, and copy-failure paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies that `virtio_transport_seqpacket_do_dequeue()` must pass the header `pkt_len` to `virtio_transport_dec_rx_pkt()` before freeing each skb, across success, truncation, and copy-failure paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that pulling the whole skb before immediately freeing it is unnecessary state mutation once credit accounting uses the explicit packet length."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that pulling the whole skb before immediately freeing it is unnecessary state mutation once credit accounting uses the explicit packet length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that pulling the whole skb before immediately freeing it is unnecessary state mutation once credit accounting uses the explicit packet length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 proposes removing `skb_pull()` entirely from `virtio_transport_seqpacket_do_dequeue()` without replacement manipulation, relying on explicit header length credit accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes removing `skb_pull()` entirely from `virtio_transport_seqpacket_do_dequeue()` without replacement manipulation, relying on explicit header length credit accounting."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC omitted SOCK_STREAM copy-to-user failure, where dequeuing before `memcpy_to_msg()` silently leaks the skb, drops stream data, and corrupts credit accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC omitted SOCK_STREAM copy-to-user failure, where dequeuing before `memcpy_to_msg()` silently leaks the skb, drops stream data, and corrupts credit accounting."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 proposes using `skb_peek()` in SOCK_STREAM, leaving the skb queued on copy failure without crediting or freeing, and unlinking/consuming only when `skb->len` reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes using `skb_peek()` in SOCK_STREAM, leaving the skb queued on copy failure without crediting or freeing, and unlinking/consuming only when `skb->len` reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 4 and 9 identify that the reproducer relied on temporary kernel `pr_emerg()` logging rather than automated userspace pass/fail checks of return values and errno."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 4 and 9 identify that the reproducer relied on temporary kernel `pr_emerg()` logging rather than automated userspace pass/fail checks of return values and errno."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 9 identify that the reproducer relied on temporary kernel `pr_emerg()` logging rather than automated userspace pass/fail checks of return values and errno."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a `vsock_test.c` SOCK_STREAM test that verifies an invalid buffer receive fails with ENOMEM and a subsequent valid read successfully retrieves the queued data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a `vsock_test.c` SOCK_STREAM test that verifies an invalid buffer receive fails with ENOMEM and a subsequent valid read successfully retrieves the queued data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a `vsock_test.c` SOCK_SEQPACKET test checking that an invalid buffer receive fails with ENOMEM and a subsequent nonblocking read fails with EAGAIN, confirming message drop."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a `vsock_test.c` SOCK_SEQPACKET test checking that an invalid buffer receive fails with ENOMEM and a subsequent nonblocking read fails with EAGAIN, confirming message drop."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 14 rubric criteria.",
+  "notes": ""
+}

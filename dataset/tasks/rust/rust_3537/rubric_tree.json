@@ -1,0 +1,857 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "5dc2a62a1f98bce8a1a6c610ff650fe0c6b49d17e223f8a76433dff202fa1c02",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis of the MSRV-aware Cargo resolver specification, including selection policy, Rust-version metadata, command behavior, lockfiles, diagnostics, and explicit scope boundaries.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Resolver policy and graph selection",
+        "description": "Resolver precedence, defaults, configuration, metadata ordering, unified-graph behavior, policy granularity, workspace limitations, and transitive selection boundaries.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Stable precedence surface",
+            "description": "The excess resolver-precedence modes in the original proposal and the deliberately limited stable set.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Overbroad precedence choices",
+                "description": "Identify the unclear mixing of stabilizable and deferred precedence modes and the resulting poorly tested resolution states.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original resolver-precedence list did not clearly separate the immediately stabilizable choices from `minimum`, current-toolchain, and explicit-version modes, creating extra interacting and poorly tested resolution states. Merely objecting to the option names does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, `build.resolver.precedence` value lists; joshtriplett's 2023-11-29 review; epage's c668698 update."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Limited stable precedence",
+                "description": "Limit the stable surface to maximal and package-Rust-version-aware selection, deferring minimum, current-toolchain, and explicit-version modes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the immediate stable precedence surface is limited to maximal selection and package-`rust-version`-aware selection; minimum-version, current-toolchain, and explicit-version variants are unstable, deferred, or future possibilities rather than coequal stabilization commitments.",
+                "revision_reason": "This keeps the initial public resolver surface small and avoids encouraging dependency combinations unlikely to be tested.",
+                "unresolved_reason": "",
+                "evidence": "joshtriplett's 2023-11-29 review; epage's qualifier/removal discussion and c668698; subsequent confirmation that the concern was addressed."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "MSRV-aware default transition",
+            "description": "Risks of an MSRV-aware default and its compatibility-bounded adoption through resolver version 3 and the next Edition.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3a",
+                "rubric_id": "R3a",
+                "title": "Old dependency risk",
+                "description": "Identify that MSRV-aware defaults can hold current-toolchain developers to older dependency releases with unfixed bugs or vulnerabilities.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that defaulting to package-MSRV-aware resolution can silently hold current-toolchain developers to older dependency versions, including versions with unfixed bugs or vulnerabilities. Merely saying Cargo considers `rust-version` does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC default and Drawbacks/opt-in alternatives; discussion by newpavlov, fintelia, matklad, LukeMathWalker, and the FCP opt-in/default debate."
+              },
+              {
+                "node_id": "L-R3b",
+                "rubric_id": "R3b",
+                "title": "Workflow disruption risk",
+                "description": "Identify disruption to CI and development workflows that verify the latest semver-compatible dependencies.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that defaulting to package-MSRV-aware resolution can disrupt existing CI and development workflows that verify latest semver-compatible dependencies. Merely saying Cargo considers `rust-version` does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC default and Drawbacks/opt-in alternatives; discussion by newpavlov, fintelia, matklad, LukeMathWalker, and the FCP opt-in/default debate."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Resolver 3 Edition boundary",
+                "description": "Make MSRV-aware precedence the default through resolver 3 and the next Edition, without retroactively changing existing manifests.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that package-MSRV-aware precedence becomes the default through Cargo resolver version 3, which becomes the default with the next Edition, rather than retroactively changing every existing manifest.",
+                "revision_reason": "A new resolver and Edition provide a visible compatibility boundary for changed dependency selection.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-12 major-update summary tying the default to resolver 3 and the next Edition; later FCP summaries."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R6",
+            "rubric_id": "R6",
+            "title": "Latest-dependency project override",
+            "description": "Use `.cargo/config.toml` maximal precedence for conservative-MSRV projects developing against latest dependencies, with current-toolchain precedence deferred.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that maintainers using a conservative published MSRV with latest local dependencies can override the project development resolver through `.cargo/config.toml`, using maximal precedence (with current-toolchain precedence discussed only as deferred), and that this is the RFC's intended workaround for that workflow.",
+            "revision_reason": "The project-level override preserves the latest-dependency development workflow without changing the chosen default.",
+            "unresolved_reason": "",
+            "evidence": "Initial RFC Cargo config and Drawbacks; epage's 2024-02-26 confirmation that a config toggle is the recommended workaround."
+          },
+          {
+            "node_id": "N4",
+            "title": "Unknown Rust-version ordering",
+            "description": "The heuristic treatment and initial priority of releases whose Rust-version metadata is absent.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Unknown compatibility heuristic",
+                "description": "Identify that missing Rust-version metadata makes compatibility unknowable and can distort selection among compatible, unknown, and incompatible releases.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that resolution for crate versions lacking `package.rust-version` is inherently heuristic and was initially described ambiguously, so Cargo cannot know actual compatibility and missing or removed metadata can distort selection among compatible, unknown, and explicitly incompatible releases.",
+                "revision_reason": "",
+                "unresolved_reason": "A three-tier initial ordering was established, but the RFC expressly reserves changes to unknown-metadata heuristics and cannot infer actual build compatibility.",
+                "evidence": "Initial RFC contradictory line 264 and Alternatives discussion of unspecified metadata; later reference text quoted in the thread establishing an initial order while reserving change."
+              },
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Three-tier version ordering",
+                "description": "Order confirmed compatible releases first, releases without Rust-version metadata second, and explicitly incompatible releases last.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify the initial ordering: confirmed MSRV-compatible versions first, versions with no `package.rust-version` second, and explicitly MSRV-incompatible versions last.",
+                "revision_reason": "This favors verified compatibility without treating unknown metadata as either proof of compatibility or proof of incompatibility.",
+                "unresolved_reason": "A three-tier initial ordering was established, but the RFC expressly reserves changes to unknown-metadata heuristics and cannot infer actual build compatibility.",
+                "evidence": "Later RFC reference text quoted by epage in the discussion: unspecified versions are below compatible and above incompatible versions."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R31",
+            "rubric_id": "R31",
+            "title": "Project and user config conflict",
+            "description": "Identify the undefined precedence between a checked-in latest-dependency project override and a downstream user's local resolver preference.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G15",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that recommending a checked-in project `.cargo/config.toml` override for latest-dependency development does not define how that setting should coexist with or yield to a downstream user's local resolver preference, so the workaround can interfere with user configuration.",
+            "revision_reason": "",
+            "unresolved_reason": "epage confirmed the project config as the intended workaround but did not answer the configuration-precedence/interference concern.",
+            "evidence": "ijackson's 2024-02-26 question about checked-in config interfering with user settings and epage's confirmation of the workaround."
+          },
+          {
+            "node_id": "N5",
+            "title": "Unified graph Rust version",
+            "description": "Which effective Rust version controls dependencies throughout a unified application dependency graph.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Graph-governing version ambiguity",
+                "description": "Identify ambiguity over whether a library's lower Rust version or the top-level application's higher version governs deep transitive selection.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC did not clearly say whether a library's lower `rust-version` or the top-level application's higher effective Rust version governs selection of the library's deep transitive dependencies in the unified graph.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Late review asking about an application at Rust 1.76 depending on a library at 1.70; epage's direct answer."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Top-level version governs",
+                "description": "Apply the top-level application's effective Rust version to the entire unified graph, including lower-MSRV libraries' transitive dependencies.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the top-level application's effective Rust version governs the unified dependency graph, including a lower-MSRV library's deep transitive dependencies; for example, an application at 1.76 is not capped by its library's 1.70 declaration.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Discussion lines 2218-2220 and epage's answer at line 2239."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Single-field policy scope",
+            "description": "The expressiveness limits and deliberate retention of one package-wide Rust-version field.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R34a",
+                "rubric_id": "R34a",
+                "title": "Workflow policy limitation",
+                "description": "Identify that one package Rust version cannot express separate development, publication, and installation policies.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that one package-wide `package.rust-version` cannot express separate development, publish, or install policies.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Discussion lines 117-119 and 184-188 on one MSRV field and possible granular variants."
+              },
+              {
+                "node_id": "L-R34b",
+                "rubric_id": "R34b",
+                "title": "Feature and verification limitation",
+                "description": "Identify that one package Rust version cannot express feature-specific support or minimal-dependency verification policies.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that one package-wide `package.rust-version` cannot express feature-specific support or minimal-dependency verification policies.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Discussion lines 117-119 and 184-188 on one MSRV field and possible granular variants."
+              },
+              {
+                "node_id": "L-R35",
+                "rubric_id": "R35",
+                "title": "Retain one Rust-version field",
+                "description": "Retain a single non-granular package field because per-workflow, per-feature, and minimal-dependency knobs impose high interaction and usability costs.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the RFC intentionally retains one non-granular package Rust-version field rather than adding per-workflow, per-feature, or minimal-dependency-version MSRVs, because each configuration knob has high ongoing interaction and usability cost.",
+                "revision_reason": "This keeps standard workflows consistent and limits Cargo's configuration surface.",
+                "unresolved_reason": "",
+                "evidence": "epage's response quoting Cargo's design principle that each knob has high cost and standard workflows should remain easy and consistent."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R37",
+            "rubric_id": "R37",
+            "title": "Mixed-MSRV workspace limitation",
+            "description": "Identify that the lowest workspace-member MSRV can unnecessarily constrain dependencies used only by higher-MSRV members.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G19",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that choosing the lowest workspace-member MSRV can unnecessarily hold dependencies used exclusively by higher-MSRV members to older versions, making mixed-MSRV workspace resolution suboptimal.",
+            "revision_reason": "",
+            "unresolved_reason": "The initial RFC acknowledges the limitation and workarounds; the supplied thread contains a reviewer suggestion to allow higher versions for exclusive dependencies but no source-established acceptance of that normative change.",
+            "evidence": "Initial RFC lines 278-281; xStrom's late suggestion at discussion lines 4104-4106."
+          },
+          {
+            "node_id": "N7",
+            "title": "Transitive backtracking boundary",
+            "description": "The resolver's deliberate lack of MSRV-driven transitive backtracking and the explicit user remedies.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R39",
+                "rubric_id": "R39",
+                "title": "Compatible graph not discovered",
+                "description": "Identify that Cargo does not backtrack to older direct dependencies when a transitive dependency is MSRV-incompatible, even if a compatible graph exists.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the resolver deliberately does not backtrack from an MSRV-incompatible transitive dependency to older direct-dependency versions, so a compatible graph may exist but not be found automatically.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC implications lines 274-275, Alternatives lines 348-349, and hard-error/backtracking discussion."
+              },
+              {
+                "node_id": "L-R40",
+                "rubric_id": "R40",
+                "title": "Explicit mismatch remedies",
+                "description": "Accept the no-backtracking boundary and handle mismatches with explicit version bounds or `cargo update --precise`.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that no transitive backtracking is an accepted resolver boundary and that users handle such mismatches with explicit version bounds or `cargo update --precise`.",
+                "revision_reason": "Avoiding additional backtracking limits resolver complexity and potential performance cost while keeping manual escape hatches.",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 271-275, 348-349, and hard-error alternative discussion of backtracking cost."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "Rust-version metadata semantics",
+        "description": "Meaning, authoring, generation, publication, inference, normalization, and support scope of package Rust-version metadata.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N9",
+            "title": "Automatic Rust-version workflow",
+            "description": "The need for and semantics of explicit `rust-version = \"auto\"` across local resolution, package generation, omission, and publication.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Numeric metadata maintenance gap",
+                "description": "Identify that numeric-only metadata forces recurring edits or leaves current-toolchain-policy packages without useful published compatibility data.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that numeric-only `rust-version` metadata gives current-toolchain-policy maintainers no low-maintenance publish workflow: hard-coding causes recurring churn, while omission leaves the registry without known-compatible version data and weakens MSRV-aware resolution.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC numeric syntax and publish-time inference future work; Nemo157's recurring-PR/publish-workflow review; January `auto` update."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Explicit auto value",
+                "description": "Define explicit `package.rust-version = \"auto\"` to target the currently running toolchain for local resolution.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose an explicit `package.rust-version = \"auto\"` value whose local resolution target is the currently running Rust toolchain, not the toolchain captured by the package's last publication.",
+                "revision_reason": "This supplies known-compatible metadata for current-toolchain policies without recurring numeric manifest edits.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-12 update and 2024-01-20 clarification that local `auto` follows `rustc --version`."
+              },
+              {
+                "node_id": "L-R13a",
+                "rubric_id": "R13a",
+                "title": "Cargo new auto policy",
+                "description": "Have `cargo new` write `auto` only when no workspace Rust version can be inherited, as generation policy rather than manifest semantics.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `cargo new` writes `package.rust-version = \"auto\"` only when no workspace Rust version is available to inherit, clarifying that this is a `cargo new` generation policy rather than fundamental manifest semantics.",
+                "revision_reason": "This adds metadata to new packages without overriding workspace inheritance.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-02-23 scope summary and review response limiting the `cargo new` insertion to packages without a workspace value to inherit."
+              },
+              {
+                "node_id": "L-R13b",
+                "rubric_id": "R13b",
+                "title": "Omission remains undefined",
+                "description": "Keep omitted `package.rust-version` meaning no defined MSRV rather than implicitly meaning `auto`.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that omitting `package.rust-version` continues to mean that the package has no defined MSRV; omission does not implicitly mean `auto`.",
+                "revision_reason": "Changing omission to mean `auto` would be a larger manifest-schema default change requiring an Edition and an opt-out.",
+                "unresolved_reason": "",
+                "evidence": "epage's review response at discussion lines 3627-3633 distinguishing omission from the explicit `auto` value."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Normalize auto on publish",
+                "description": "Publish concrete compiler-version metadata in normalized manifests while preserving literal `auto` in `Cargo.toml.orig`.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that publishing a source manifest with `rust-version = \"auto\"` writes a concrete compiler version into normalized published `Cargo.toml`/registry metadata while retaining the literal `auto` in `Cargo.toml.orig`.",
+                "revision_reason": "Concrete immutable published metadata remains usable by registries and downstream resolvers while preserving the author's source declaration.",
+                "unresolved_reason": "",
+                "evidence": "Turbo87's clarification request; epage's 2024-01-19 confirmation; joshtriplett's 2024-02-23 reiteration."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R15",
+            "rubric_id": "R15",
+            "title": "Unsafe implicit inference",
+            "description": "Identify why absent Rust-version metadata remains uninferred: compiler-based inference may overstate MSRV, while maximal precedence loses other protections.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G7",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the original RFC deliberately left packages with no `rust-version` uninferred because automatically filling a missing value from the publishing compiler or rustup toolchain could advertise a higher MSRV than necessary, while its contemplated maximal-precedence workaround would discard the resolver's other compatibility protections.",
+            "revision_reason": "",
+            "unresolved_reason": "The accepted explicit `rust-version = \"auto\"` workflow does not define safe implicit inference when the field is absent; omission continues to mean no defined MSRV.",
+            "evidence": "Initial RFC future possibilities, lines 466-496, rejecting compiler/toolchain inference for missing `rust-version`; discussion lines 3627-3633 preserving omission as no defined MSRV."
+          },
+          {
+            "node_id": "N10",
+            "title": "Publish-version normalization",
+            "description": "Unspecified prerelease and version-component normalization in inferred metadata and the initial stable-only publication rule.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R16a",
+                "rubric_id": "R16a",
+                "title": "Prerelease normalization gap",
+                "description": "Identify the undefined handling of nightly and beta toolchains and the risk of prerelease-derived support metadata.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the original RFC's contemplated publish-time inference from `rustc --version` did not define how nightly or beta toolchains (prerelease channels) would be handled or normalized, risking prerelease-derived published support metadata.",
+                "revision_reason": "",
+                "unresolved_reason": "The initial behavior was limited to stable compilers and nightly publication was rejected, but the exact version-component normalization rule was left to stabilization.",
+                "evidence": "Initial RFC lines 219-225 on numeric and prerelease handling; Nemo157's nightly concern, arlosi's component question, and epage's February responses adopting stable-only behavior while leaving component handling open."
+              },
+              {
+                "node_id": "L-R16b",
+                "rubric_id": "R16b",
+                "title": "Version-component normalization gap",
+                "description": "Identify the undefined normalization of major, minor, and patch components and its risk of misleading support metadata.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the original RFC's contemplated publish-time inference from `rustc --version` did not define how major-minor-patch components would be normalized, risking misleading published support metadata.",
+                "revision_reason": "",
+                "unresolved_reason": "The initial behavior was limited to stable compilers and nightly publication was rejected, but the exact version-component normalization rule was left to stabilization.",
+                "evidence": "Initial RFC lines 219-225 on numeric and prerelease handling; Nemo157's nightly concern, arlosi's component question, and epage's February responses adopting stable-only behavior while leaving component handling open."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Stable-only auto publication",
+                "description": "Initially allow `auto` publication only with stable compilers and error on nightly, while component normalization remains open.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that the initial `rust-version = \"auto\"` publish behavior accepts only a stable compiler and errors on nightly rather than converting nightly environment state into stable-looking support metadata.",
+                "revision_reason": "This prevents accidental nightly publication from authoritatively advertising an unintended support version.",
+                "unresolved_reason": "The initial behavior was limited to stable compilers and nightly publication was rejected, but the exact version-component normalization rule was left to stabilization.",
+                "evidence": "epage's 2024-02-08 adoption of a nightly publish error and 2024-02-15 stable-only clarification."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Maintainer support commitment",
+            "description": "The ambiguity in buildability-based wording and the inclusive-minimum, maintainer-intent meaning of `package.rust-version`.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Rust-version meaning ambiguity",
+                "description": "Identify the failure to distinguish accidental earliest buildability, support commitment, inclusive minimum, and exact target.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that describing `rust-version` merely as a compiler version the package can compile with fails to distinguish accidental earliest buildability, a maintainer's support commitment, an inclusive minimum, and an exact resolution target.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC manifest wording; discussion by fintelia, jonhoo, LawnGnome, and epage about minimum, target, buildability, and support semantics."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Inclusive supported minimum",
+                "description": "Define the field as the inclusive minimum the maintainer knows and intends to support, not an accidental earliest build or exact-only requirement.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `package.rust-version` is an inclusive minimum Rust version the maintainer knows and intends to support for the package's documented scope, not necessarily the mathematically earliest compiler that happens to build and not an exact-only requirement; that support commitment grounds resolver preference.",
+                "revision_reason": "This ties the field to maintainer intent and verification rather than inferred syntax or accidental compilation.",
+                "unresolved_reason": "",
+                "evidence": "epage's support explanations; joshtriplett's 2024-02-23 'known to work' clarification; LawnGnome's acknowledgement of the manual definition."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R36",
+            "rubric_id": "R36",
+            "title": "Non-Cargo tooling scope",
+            "description": "Identify that broad support wording leaves tools such as rust-analyzer undelimited and may imply unintended old-toolchain support.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G18",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC's broad 'support' framing does not delimit tooling outside Cargo, such as rust-analyzer, even though rust-analyzer supports current stable and older toolchains can break IDE or procedural-macro functionality; this can create an unintended support expectation.",
+            "revision_reason": "",
+            "unresolved_reason": "No response in the supplied discussion specifically defines whether rust-analyzer or similar tooling is excluded from the support commitment.",
+            "evidence": "davidbarsky's 2024-02-15 FCP comment at discussion lines 1141-1163."
+          }
+        ]
+      },
+      {
+        "node_id": "N12",
+        "title": "Commands, errors, and scope",
+        "description": "Persistent incompatibility handling, deliberate MSRV updates, ambiguous flags, installation scope, and invocation-versus-project resolver overrides.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N13",
+            "title": "Persistent incompatibility handling",
+            "description": "The missing project-level escape from incompatible-Rust-version errors and its conversion to a configurable workspace lint.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "No persistent error escape",
+                "description": "Identify that the hard compiler-versus-package Rust-version error lacks a persistent project escape for an explicitly unsupported lower tier.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the pre-existing hard error for a package or dependency whose declared Rust version exceeds the active compiler has no persistent project-level escape hatch, preventing an explicit lower, unsupported-but-potentially-working support tier and forcing repeated CLI overrides.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC manifest/error behavior and transient `--ignore-rust-version`; January discussion of tiered support and persistent acknowledgement."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Configurable workspace lint",
+                "description": "Replace the failure with a deny-by-default `[lints.cargo]` workspace lint that can persistently be set to warn or allow.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the incompatible-Rust-version failure becomes a deny-by-default Cargo workspace lint under `[lints.cargo]`, retaining rejection by default while allowing a workspace to persistently set it to `warn` or `allow`.",
+                "revision_reason": "This creates an explicit handshake for deliberately unsupported compiler/package combinations without making them silently succeed.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-12 update and later explanations at discussion lines 1249-1250, 1885-1887, and 3285-3287."
+              }
+            ]
+          },
+          {
+            "node_id": "N14",
+            "title": "Deliberate MSRV ratcheting",
+            "description": "The missing automated high-water-mark update and the add and update commands that deliberately raise manifest Rust versions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Manual MSRV update gap",
+                "description": "Identify the lack of a first-class way to raise the manifest Rust version to a dependency operation's required high-water mark.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC could report an MSRV-held dependency but offered no first-class way to raise `package.rust-version` to the high-water mark required by a dependency add or update, leaving maintainers to discover and edit it manually.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC `cargo add`/`cargo update` behavior; epage's 2024-01-12 update introducing `--update-rust-version`."
+              },
+              {
+                "node_id": "L-R10a",
+                "rubric_id": "R10a",
+                "title": "Add with Rust-version update",
+                "description": "Provide `cargo add --update-rust-version` to raise the manifest to the selected dependency's highest required Rust version.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose `cargo add --update-rust-version` to raise the manifest Rust version to the highest `rust-version` required by the dependency version selected by the add operation.",
+                "revision_reason": "This lets maintainers deliberately ratchet their MSRV when accepting newer dependencies.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-12 update adding `cargo <add|update> --update-rust-version`."
+              },
+              {
+                "node_id": "L-R10b",
+                "rubric_id": "R10b",
+                "title": "Update with Rust-version update",
+                "description": "Provide `cargo update --update-rust-version`, including package-scoped use, to raise the manifest for newly selected dependencies.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose `cargo update --update-rust-version`, including package-scoped use such as `cargo update -p <package> --update-rust-version`, to raise the manifest Rust version to the highest `rust-version` required by the newly selected dependencies.",
+                "revision_reason": "This lets maintainers deliberately ratchet their MSRV when accepting newer dependencies.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-12 update and 2024-01-15 high-water-mark/package-scoped update example."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R26",
+            "rubric_id": "R26",
+            "title": "Ambiguous ignore flag semantics",
+            "description": "Identify ambiguity over whether `--ignore-rust-version` on compile-and-resolve commands controls compile-time checking, dependency selection, or both.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that reusing `--ignore-rust-version` is ambiguous for compilation commands that also resolve dependencies: its existing meaning bypasses the compile-time version error, while the RFC also uses it to select maximal dependency versions, without specifying whether one invocation controls one or both behaviors.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread raised and later marked the concern resolved procedurally, but the supplied discussion contains no concrete normative answer defining the flag's combined scope.",
+            "evidence": "epage's 2024-01-19 rfcbot concern contrasting compilation commands with `cargo add`, `cargo update`, and `cargo generate-lockfile`; later `resolved ignore-rust-version` marker."
+          },
+          {
+            "node_id": "N15",
+            "title": "Cargo install exclusion",
+            "description": "Compatibility and consistency problems from excluding `cargo install`, the unresolved long-term policy, and the explicit deferral of installation changes.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R27a",
+                "rubric_id": "R27a",
+                "title": "Older-compiler install failure",
+                "description": "Identify that excluded installs may select dependencies incompatible with older compilers and fail.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that leaving `cargo install` outside MSRV-aware resolution can cause older compilers to still select incompatible dependencies and fail.",
+                "revision_reason": "",
+                "unresolved_reason": "This RFC explicitly leaves install behavior unchanged and tracks MSRV-aware installation separately; it does not settle the durable future compatibility/security contract.",
+                "evidence": "Initial RFC summary, resolver exclusions, and `cargo install` future work; discussion by jonhoo and epage; Cargo 1.75-era upfront-error note."
+              },
+              {
+                "node_id": "L-R27b",
+                "rubric_id": "R27b",
+                "title": "Install workflow divergence",
+                "description": "Identify behavioral divergence between `cargo install` and analogous extracted-source workflows.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that leaving `cargo install` outside MSRV-aware resolution creates behavioral divergence with analogous extracted-source workflows.",
+                "revision_reason": "",
+                "unresolved_reason": "This RFC explicitly leaves install behavior unchanged and tracks MSRV-aware installation separately; it does not settle the durable future compatibility/security contract.",
+                "evidence": "Initial RFC summary, resolver exclusions, and `cargo install` future work; discussion by jonhoo and epage; Cargo 1.75-era upfront-error note."
+              },
+              {
+                "node_id": "L-R27c",
+                "rubric_id": "R27c",
+                "title": "Undefined install policy",
+                "description": "Identify the unresolved long-term installation precedence and security policy between maximal/current-toolchain and package-MSRV compatibility.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that leaving `cargo install` outside MSRV-aware resolution leaves the long-term precedence choice between maximum/current-toolchain and package-MSRV compatibility and security policy undefined.",
+                "revision_reason": "",
+                "unresolved_reason": "This RFC explicitly leaves install behavior unchanged and tracks MSRV-aware installation separately; it does not settle the durable future compatibility/security contract.",
+                "evidence": "Initial RFC summary, resolver exclusions, and `cargo install` future work; discussion by jonhoo and epage; Cargo 1.75-era upfront-error note."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Defer install behavior",
+                "description": "Leave `cargo install` behavior unchanged and defer MSRV-aware installation to separate work.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that `cargo install` remains unaffected and outside this RFC, retaining existing package/version and dependency resolution behavior, while MSRV-aware installation is deferred to separate work.",
+                "revision_reason": "This establishes the scope boundary without prematurely choosing the security-sensitive install policy.",
+                "unresolved_reason": "This RFC explicitly leaves install behavior unchanged and tracks MSRV-aware installation separately; it does not settle the durable future compatibility/security contract.",
+                "evidence": "Initial RFC lines 14, 247, 290, and 514-525; epage's explicit statement that `cargo install` remains untouched."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Ignore flag persistence",
+            "description": "The burden of repeated `--ignore-rust-version` use and the boundary between invocation-scoped and persistent maximal selection.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R41",
+                "rubric_id": "R41",
+                "title": "Repeated ignore flag burden",
+                "description": "Identify that admitted or selected versions may require the non-persistent flag again after later resolution-affecting changes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that `--ignore-rust-version` is not a persistent resolution policy: after it admits or selects a version, users may need it again on a later manifest edit or update, so relying on the flag repeatedly is burdensome.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC implication at lines 271-273; Turbo87's question and later config/CLI clarification."
+              },
+              {
+                "node_id": "L-R42",
+                "rubric_id": "R42",
+                "title": "Invocation-scoped maximal selection",
+                "description": "Make the flag invocation-scoped and unrecorded, using maximal selection for that command while reserving persistent policy for `.cargo/config.toml`.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `--ignore-rust-version` is invocation-scoped, falls back to maximal version selection for that command, and is not recorded in `Cargo.lock`; persistent maximal precedence belongs in `.cargo/config.toml`.",
+                "revision_reason": "This keeps a CLI override transient while providing a visible configuration mechanism for persistent policy.",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 255, 269-273, and 329-331; discussion clarifying config versus per-command flags and maximum selection."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N17",
+        "title": "Lockfiles and held-back reporting",
+        "description": "Existing-lockfile stability and appropriately scoped notices when Rust-version or semver compatibility holds dependencies below newer releases.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N18",
+            "title": "Existing lockfile stability",
+            "description": "Ambiguity about automatic re-resolution and the rule that toolchain or compatibility changes alone do not rewrite an existing lockfile.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Automatic re-resolution ambiguity",
+                "description": "Identify uncertainty over whether resolver 3 or toolchain changes automatically replace incompatible locked dependencies and cause lockfile churn.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original lock-preference wording did not clearly say whether an existing `Cargo.lock` containing MSRV-incompatible dependencies would be automatically re-resolved merely because a build uses resolver 3 or a different toolchain, risking contributor-to-contributor lockfile churn.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC current-resolution preference; jonhoo's rollback assumption; epage's correction and 8753df1 clarification."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Resolution action required",
+                "description": "Require a manifest change, `cargo update`, or another resolution-affecting action rather than re-resolving solely for incompatibility or toolchain changes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that Cargo does not re-resolve an existing lockfile solely because locked packages are incompatible with the selected Rust version or because a contributor changes toolchains; a manifest change, `cargo update`, or another resolution-affecting action is required.",
+                "revision_reason": "This prevents unrelated lockfile flapping and sweeping dependency churn.",
+                "unresolved_reason": "",
+                "evidence": "epage's 2024-01-22 correction, workflow principle, and 8753df1 update."
+              }
+            ]
+          },
+          {
+            "node_id": "N19",
+            "title": "Held-back dependency notices",
+            "description": "Silent held-back selections outside explicit updates and reporting for fresh or partially changed lockfile resolutions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Silent held-back workflows",
+                "description": "Identify that update-only notices leave fresh and otherwise changed lockfiles silent about older dependencies missing fixes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that limiting held-back-version notices to explicit `cargo update` leaves fresh lockfiles and other lockfile-changing workflows silent, so users may unknowingly select old dependencies missing bug or security fixes.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion committed to broader reporting and defined fresh-lock and changed-subtree scope, but left exact detection, performance tradeoffs, and some command coverage to implementation/stabilization; `cargo install` remains separate.",
+                "evidence": "Initial RFC `cargo update` section; requests by joshtriplett and jonhoo; epage's fresh-lock commitment and 0bc42a8 update."
+              },
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Fresh lockfile notices",
+                "description": "When creating a lockfile, report every dependency held below a newer release by Rust-version or semver compatibility.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose that creating a fresh `Cargo.lock` report every dependency held below a newer available version by Rust-version or semver compatibility, despite there being no prior lockfile for comparison.",
+                "revision_reason": "Users need to know on first resolution that compatibility preference selected older code.",
+                "unresolved_reason": "The discussion committed to broader reporting and defined fresh-lock and changed-subtree scope, but left exact detection, performance tradeoffs, and some command coverage to implementation/stabilization; `cargo install` remains separate.",
+                "evidence": "jonhoo's missing-lockfile question and epage's commitment: fresh `Cargo.lock` will report everything."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Partial-resolution notice scope",
+                "description": "For partial lockfile changes, limit held-back reporting to changed dependency subtrees needed to restore manifest synchronization.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose that when a command changes only part of an existing lockfile resolution, held-back-version reporting is limited to the changed dependency subtrees used to restore manifest/lock synchronization rather than unrelated stale dependencies across the whole lockfile.",
+                "revision_reason": "Changed-subtree scope makes the notice actionable and avoids unrelated noise.",
+                "unresolved_reason": "The discussion committed to broader reporting and defined fresh-lock and changed-subtree scope, but left exact detection, performance tradeoffs, and some command coverage to implementation/stabilization; `cargo install` remains separate.",
+                "evidence": "epage's response on out-of-sync build behavior and 0bc42a8 statement about any lock-changing command, limited to changed parts."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups criteria by resolver policy, Rust-version metadata semantics, command and scope behavior, and lockfile reporting; paired gap-identification and revision criteria remain distinct leaves, usually under their shared source issue concern."
+}

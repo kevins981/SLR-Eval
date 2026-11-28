@@ -1,0 +1,439 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "b66cb3ecf0924165fe681cb2b54f4d3f601aa4efa70a1f98b63c19356c701a4a",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of the finalized PEP 702 gaps and revisions governing runtime deprecation warnings, decorator behavior, and static deprecation semantics.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Runtime warning design",
+        "description": "Gaps and revisions defining default runtime warnings, the decorator API, target-specific behavior, and constructs that cannot reliably warn at runtime.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Runtime warning policy",
+            "description": "Identification of the original informational-only behavior and revisions establishing default warnings, warning-category control, opt-out behavior, and stack-level handling.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Informational-only runtime gap",
+                "description": "Identify that the original decorator only set __deprecated__ and returned the object, leaving users without static checking or a second mechanism unaware of deprecations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC made @typing.deprecated informational only at runtime: it set __deprecated__, returned the original object, and emitted no DeprecationWarning, so users without consistent static checking could miss deprecations and libraries wanting both forms of notice needed another decorator or wrapper.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Runtime behavior and Rejected ideas / Runtime warnings; discussion_thread.md, posts 5-8 and typing-sig reply by Shantanu Jain."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Default runtime warnings",
+                "description": "Propose warning by default when a decorated callable is called or a decorated class is instantiated.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that @deprecated emit a runtime deprecation warning by default when a decorated callable is called or a decorated class is instantiated, rather than making runtime warnings opt-in.",
+                "revision_reason": "Most users were expected to want runtime notice, and a default warning avoids leaving non-static-checking users unaware or requiring two competing deprecation mechanisms.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, posts 6-8 and 14; typing-sig reply by Shantanu Jain; accepted by post 61."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Warning category control",
+                "description": "Specify a keyword-only category parameter that defaults to DeprecationWarning and can select another warning class.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that category is keyword-only, defaults to DeprecationWarning, and may select another warning class.",
+                "revision_reason": "This provides default runtime notification while retaining warning-class control and an explicit opt-out.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, posts 4, 8, and 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Runtime warning opt-out",
+                "description": "State that category=None suppresses runtime warnings, sets __deprecated__ to the message, and returns the same object without a warning wrapper.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that when category=None, @deprecated emits no runtime warning, sets the decorated object's __deprecated__ attribute to the message, and returns that same object without a warning wrapper.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "User-visible stack level",
+                "description": "Specify a keyword-only stacklevel default of one user-visible frame, with internal wrapper frames added by the implementation so warnings identify the use site.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify a keyword-only stacklevel parameter defaulting to 1 user-visible frame, so the warning points to the use site, with the implementation adding its own wrapper-frame count internally.",
+                "revision_reason": "A fixed implementation-level stack depth cannot identify the correct caller in all paths, including inherited construction paths.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, posts 4, 9-12, and 14; accepted by post 61."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Decorator signature consistency",
+            "description": "Identification and correction of the stale single-argument description after runtime-warning controls were added.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Stale signature gap",
+                "description": "Identify the inconsistency between the added category and stacklevel parameters and a section still claiming the decorator accepts only one str argument.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify an internal consistency defect introduced during RFC revisions, where after adding the category and stacklevel parameters, another section of the draft still described the decorator as accepting only a single str argument.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, posts 14-16."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Corrected parameter structure",
+                "description": "Specify one required positional-only message and two optional keyword-only parameters, category and stacklevel.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify one required positional-only message argument and two optional keyword-only arguments, category and stacklevel.",
+                "revision_reason": "The stale single-argument description needed to be reconciled with the two newly added runtime-warning controls.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, posts 14-16; post 16 commits to correcting the stale signature text."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Target-specific runtime behavior",
+            "description": "Separate runtime-warning gaps and corresponding behavior for classes, ordinary callables, and targets that are neither classes nor callables.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8a",
+                "rubric_id": "R8a",
+                "title": "Class interception gap",
+                "description": "Identify that classes need explicit runtime-warning behavior because instantiation requires distinct interception.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that adding runtime warnings requires explicit behavior for classes because class instantiation requires distinct interception.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Rejected ideas / Runtime warnings; discussion_thread.md, typing-sig runtime-warning discussion and post 14."
+              },
+              {
+                "node_id": "L-R8b",
+                "rubric_id": "R8b",
+                "title": "Callable interception gap",
+                "description": "Identify that ordinary callables need explicit runtime-warning behavior because invocation requires distinct interception.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that adding runtime warnings requires explicit behavior for ordinary callables because callable invocation requires distinct interception.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Rejected ideas / Runtime warnings; discussion_thread.md, typing-sig runtime-warning discussion and post 14."
+              },
+              {
+                "node_id": "L-R8c",
+                "rubric_id": "R8c",
+                "title": "Invalid target gap",
+                "description": "Identify that targets which are neither classes nor callables need explicit behavior because they have no warning-on-use path.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that adding runtime warnings requires explicit behavior for targets that are neither classes nor callables because invalid targets have no warning-on-use path.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Rejected ideas / Runtime warnings; discussion_thread.md, typing-sig runtime-warning discussion and post 14."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Class instantiation warnings",
+                "description": "Specify that, with warnings enabled, class decoration wraps __new__ behavior so instantiation emits the selected warning.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that with runtime warnings enabled, decorating a class wraps its __new__ behavior so instantiating the deprecated class emits the selected warning.",
+                "revision_reason": "Instantiation is the practical runtime use event for a deprecated class and was already field-tested by existing deprecation libraries.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, typing-sig reply by Shantanu Jain and post 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Callable invocation warnings",
+                "description": "Specify that, when category is not None, an ordinary callable is wrapped to warn on calls before delegating to the original callable.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that, when category is not None, decorating an ordinary callable returns a wrapper that emits the selected warning when called and then delegates the call to the original callable.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Invalid target rejection",
+                "description": "Specify that, with runtime warnings enabled, decorating a target that is neither a class nor callable raises TypeError at decoration time.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that, with runtime warnings enabled, decorating a target that is neither a class nor callable raises TypeError at decoration time.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Non-executable constructs",
+            "description": "Runtime-warning mismatches and optional type-checker diagnostics for overloads, Protocol constructs, and abstract methods without reliable executable warning paths.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R12a",
+                "rubric_id": "R12a",
+                "title": "Overload warning-path gap",
+                "description": "Identify that overloads may lack an executable path on which to emit the promised runtime warning.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that overloads may have no executable runtime call or instantiation path on which a decorator can emit its promised warning, leaving a mismatch when runtime warnings remain enabled.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, overload and Protocol specification; discussion_thread.md, typing-sig reply by Shantanu Jain and post 14."
+              },
+              {
+                "node_id": "L-R12b",
+                "rubric_id": "R12b",
+                "title": "Protocol warning-path gap",
+                "description": "Identify that Protocol declarations may lack an executable path on which to emit the promised runtime warning.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that Protocol declarations may have no executable runtime call or instantiation path on which a decorator can emit its promised warning, leaving a mismatch when runtime warnings remain enabled.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, overload and Protocol specification; discussion_thread.md, typing-sig reply by Shantanu Jain and post 14."
+              },
+              {
+                "node_id": "L-R12c",
+                "rubric_id": "R12c",
+                "title": "Abstract method warning-path gap",
+                "description": "Identify that abstract methods may lack an executable path on which to emit the promised runtime warning.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that abstract methods may have no executable runtime call or instantiation path on which a decorator can emit its promised warning, leaving a mismatch when runtime warnings remain enabled.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, overload and Protocol specification; discussion_thread.md, typing-sig reply by Shantanu Jain and post 14."
+              },
+              {
+                "node_id": "L-R13a",
+                "rubric_id": "R13a",
+                "title": "Overload mismatch diagnostic",
+                "description": "State that type checkers may diagnose overload decoration when category is not None because runtime warning delivery is unreliable, while category=None avoids the mismatch.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that type checkers may diagnose @deprecated on overloads when category is not None, because overloads cannot reliably deliver the runtime warning (and that category=None avoids that mismatch).",
+                "revision_reason": "The diagnostic exposes uses of the decorator that promise runtime behavior the target cannot provide.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R13b",
+                "rubric_id": "R13b",
+                "title": "Protocol mismatch diagnostic",
+                "description": "State that type checkers may diagnose Protocol decoration when category is not None because runtime warning delivery is unreliable, while category=None avoids the mismatch.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that type checkers may diagnose @deprecated on Protocol constructs when category is not None, because Protocol constructs cannot reliably deliver the runtime warning (and that category=None avoids that mismatch).",
+                "revision_reason": "The diagnostic exposes uses of the decorator that promise runtime behavior the target cannot provide.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              },
+              {
+                "node_id": "L-R13c",
+                "rubric_id": "R13c",
+                "title": "Abstract method mismatch diagnostic",
+                "description": "State that type checkers may diagnose abstract method decoration when category is not None because runtime warning delivery is unreliable, while category=None avoids the mismatch.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that type checkers may diagnose @deprecated on abstract methods when category is not None, because abstract methods cannot reliably deliver the runtime warning (and that category=None avoids that mismatch).",
+                "revision_reason": "The diagnostic exposes uses of the decorator that promise runtime behavior the target cannot provide.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, post 14; accepted by post 61."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N6",
+        "title": "Static deprecation boundaries",
+        "description": "Unresolved or partially resolved boundaries for propagation through aliases, attribute coverage, property semantics, and statically recoverable deprecation messages.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R14",
+            "rubric_id": "R14",
+            "title": "Alias propagation gap",
+            "description": "Identify that deprecation propagation through aliases and re-exports is undefined, so rebinding may erase the static deprecation signal.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not define whether deprecation status propagates through aliases or re-exports such as deprecated_alias = deprecated_object, so rebinding may erase the static deprecation signal.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer said external use of such an alias should be deprecated, but no general aliasing or re-export propagation rule was adopted.",
+            "evidence": "discussion_thread.md, review 1233373305 at the defining-module usage rule and reply 1233389402."
+          },
+          {
+            "node_id": "N7",
+            "title": "Attribute and property coverage",
+            "description": "The deferred marking of non-callable class attributes contrasted with defined diagnostics for deprecated property accessors and setters.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R17a",
+                "rubric_id": "R17a",
+                "title": "Class attribute support gap",
+                "description": "Identify that non-callable class attributes have no deprecation-marking syntax or checker behavior because arbitrary attribute support was deferred.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC provides no marking syntax or checker behavior for deprecated non-callable class attributes, leaving support for arbitrary class attributes deferred.",
+                "revision_reason": "",
+                "unresolved_reason": "Variable support was recognized but deferred because of added type-system complexity; no annotation or wrapper contract was selected.",
+                "evidence": "initial_rfc.md, Rejected ideas / Deprecation of modules and attributes; discussion_thread.md, posts 9-10 and 20."
+              },
+              {
+                "node_id": "L-R17b",
+                "rubric_id": "R17b",
+                "title": "Property deprecation semantics",
+                "description": "Identify that decorated properties have concrete semantics requiring type-checker diagnostics for deprecated accessors and setters.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the specification provides concrete semantics for decorated properties, explicitly requiring type checkers to trigger diagnostics for deprecated property accessors and setters.",
+                "revision_reason": "",
+                "unresolved_reason": "Variable support was recognized but deferred because of added type-system complexity; no annotation or wrapper contract was selected.",
+                "evidence": "initial_rfc.md, Rejected ideas / Deprecation of modules and attributes; discussion_thread.md, posts 9-10 and 20."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Message recoverability",
+            "description": "The compatibility-sensitive boundary for statically knowable messages and the portable literal baseline with optional checker leniency.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Statically known string boundary",
+                "description": "Identify the unsettled boundary between directly written literals, other statically recoverable single strings, and values unsuitable as stable diagnostic text.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that requiring a message to be a string literal leaves a compatibility-sensitive boundary for other statically recoverable strings: a single-value Literal or literal-initialized Final may be knowable to some checkers, while multi-value Literals or dynamically initialized Final[str] values are not suitable diagnostic text.",
+                "revision_reason": "",
+                "unresolved_reason": "The draft returned to a literal rule with checker leniency, and the Steering Council called runtime-versus-static strings somewhat open; no uniform expanded acceptance boundary was established.",
+                "evidence": "initial_rfc.md, message-literal requirement; discussion_thread.md, reviews 1233325817 and 1233373305 and replies through the author's return to literals; resolution post 61."
+              },
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Literal message baseline",
+                "description": "State that messages are directly written string literals by baseline, while checkers may accept other strings whose values they can statically recover, such as a literal-initialized Final.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state the baseline rule that the message is a directly written string literal, while allowing type checkers to be more lenient and accept other statically known strings, such as a literal-initialized Final, when they can recover the value.",
+                "revision_reason": "This provides a portable baseline without prohibiting checkers that can safely recognize additional statically known strings.",
+                "unresolved_reason": "The draft returned to a literal rule with checker leniency, and the Steering Council called runtime-versus-static strings somewhat open; no uniform expanded acceptance boundary was established.",
+                "evidence": "discussion_thread.md, author's final PR reply on string literals and resolution post 61."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups criteria first by runtime-warning design versus static-specification boundaries, then by source issue where multiple related criteria support a coherent subgroup; gap-identification and revision criteria remain distinct leaves."
+}

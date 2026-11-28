@@ -1,0 +1,289 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "d7eb03ba226d58f085e2d95a1725b9b2ceee615313d4379b1469a3e313b26e32",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of chat-embedding API semantics, conversation inputs, template handling, and reward-model task, pooling, architecture, and output contracts.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Chat embeddings API design",
+        "description": "Requirements for a dedicated chat-embeddings endpoint, its server-side conversation processing, and text and multimodal input support.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Endpoint semantics and processing",
+            "description": "Identification of the overloaded embeddings endpoint and specification of a separate chat endpoint with server-side conversation parsing and templating.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify endpoint overloading",
+                "description": "Identify that serving ordinary and chat-semantic inputs through /v1/embeddings conflicts with vLLM's established endpoint separation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's preferred Option 1 semantically overloads the `/v1/embeddings` endpoint by serving both ordinary embedding inputs and chat-semantic inputs requiring template application, which is inconsistent with vLLM's existing separation of ordinary and chat endpoints.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Option 1; discussion_thread.md, DarkLight1337's 2024-09-30 endpoint-map comment and 2024-10-22 follow-up."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Separate chat embeddings endpoint",
+                "description": "Specify /v1/chat/embeddings for conversations while retaining /v1/embeddings for ordinary string and token inputs.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose a dedicated `/v1/chat/embeddings` endpoint for chat-conversation embedding requests while retaining `/v1/embeddings` for its existing ordinary string/token embedding inputs; accepting conversations only by branching inside `EmbeddingRequest` or by changing chat-completion logprobs does not satisfy this item.",
+                "revision_reason": "This mirrors the established `/v1/completions` and `/v1/chat/completions` semantic split and preserves both preformatted ordinary inputs and chat-oriented inputs.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337's 2024-09-30 four-endpoint map and 2024-10-22 commitment to add a Chat Embeddings API."
+              },
+              {
+                "node_id": "L-R3a",
+                "rubric_id": "R3a",
+                "title": "Process conversations server-side",
+                "description": "Specify server-side parsing and chat-template application for conversation messages so clients need not apply the server tokenizer's template.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `/v1/chat/embeddings` accepts chat-conversation messages and performs conversation parsing and chat-template processing on the server, so clients do not need to know and apply the server tokenizer's template themselves.",
+                "revision_reason": "Server-side chat handling preserves client/server tokenizer decoupling and retains role information.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Motivation and Option 1; discussion_thread.md, noamgat's 2024-10-01 role-preservation comment and DarkLight1337's 2024-10-22 confirmation of text-conversation embeddings."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Multimodal conversation support",
+            "description": "Identification of the text-only conversation-schema gap and specification of text-only and multimodal online chat embeddings.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Identify text-only schema gap",
+                "description": "Identify that List[Dict[str, str]] provides no request contract for multimodal conversation content.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's proposed `List[Dict[str, str]]` conversation input is text-only and therefore leaves the online embedding API without any request contract for multimodal conversation content; merely proposing multimodal support without identifying the string-valued schema limitation is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Option 1's string-valued message type; discussion_thread.md, DarkLight1337's 2024-10-22 multimodal-online-inference announcement."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Support multimodal embeddings",
+                "description": "Specify online Chat Embeddings support for multimodal inputs as well as text-only conversations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the Chat Embeddings API supports multimodal embeddings in online inference as well as embeddings from text-only conversations.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337's 2024-10-22 statement that the forthcoming Chat Embeddings API will support multimodal online inference and text-only conversations."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Conversation workflow semantics",
+        "description": "Unresolved requirements concerning template selection, repeated templating overhead, and support for role-aware versus preformatted reward inputs.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R6a",
+            "rubric_id": "R6a",
+            "title": "Identify template ownership gap",
+            "description": "Identify the missing template ownership and selection semantics when generator and reward models use different tokenizers or templates.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not define chat template ownership or selection semantics when the generator and reward model use different tokenizers or templates; merely saying that server-side templating is convenient is insufficient.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion values easy template switching and reports reapplying templates as slow, but establishes no template selection or override policy and no mechanism or performance contract addressing re-templating cost.",
+            "evidence": "initial_rfc.md, Option 1's server-applied chat template; discussion_thread.md, natolambert's 2024-10-01 synchronous-RLHF discussion of easy template switching and the Llama-generator/Qwen-reward-model mismatch."
+          },
+          {
+            "node_id": "L-R6b",
+            "rubric_id": "R6b",
+            "title": "Identify re-templating overhead gap",
+            "description": "Identify the lack of a mechanism to avoid or bypass repeated chat-template processing overhead in synchronous RLHF.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not provide a mechanism to avoid or bypass the performance overhead of repeatedly reapplying chat templates during synchronous RLHF.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion values easy template switching and reports reapplying templates as slow, but establishes no template selection or override policy and no mechanism or performance contract addressing re-templating cost.",
+            "evidence": "initial_rfc.md, Option 1's server-applied chat template; discussion_thread.md, natolambert's 2024-10-01 statement that reapplying the chat template is slow in synchronous RLHF."
+          },
+          {
+            "node_id": "L-R13",
+            "rubric_id": "R13",
+            "title": "Identify input representation gap",
+            "description": "Identify the unresolved need to support role-aware conversation messages versus commonly preformatted text batches in reward workflows.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC proposes role-aware `List[Dict[str, str]]` conversation input without resolving whether reward workflows must also accept commonly preformatted text batches as `List[str]`: role-aware messages preserve system/user distinctions and match chat API patterns, while preformatted strings were reported as more common in reward-model pipelines. The agent must not claim that the RFC establishes one representation as sufficient for all reward workflows.",
+            "revision_reason": "",
+            "unresolved_reason": "The participants argued for different representations, and the later Chat Embeddings commitment did not explicitly settle the precise text payload schema or preferred reward-workflow contract.",
+            "evidence": "initial_rfc.md, Option 1 and the existing `EmbeddingRequest.input` union; discussion_thread.md, natolambert's 2024-10-01 `List[str]` comment and noamgat's reply favoring role-aware dictionaries."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Reward inference behavior",
+        "description": "Requirements for reward-task selection, pooler defaults, heterogeneous reward architectures, score-head invocation, and result shape.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Reward task designation",
+            "description": "Identification and correction of using embedding task mode instead of a distinct reward-model task designation.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Identify missing reward task",
+                "description": "Identify that the embedding workaround lacks a distinct reward task and can return embedding behavior instead of rewards.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's embedding workaround does not define a distinct model task for reward inference; loading a reward model with `task=embed`/`embedding` can select embedding behavior and return an embedding-sized tensor rather than the intended reward behavior.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Motivation's embedding-endpoint workaround; discussion_thread.md, xs1997zju and DarkLight1337's 2024-12-24 exchange about the 8192-element output and `task=reward`."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Use task=reward",
+                "description": "Specify that reward models are loaded or served with task=reward rather than an embedding task designation.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that reward models are loaded or served with the distinct model-loading designation `task=reward`, not `task=embed` or `task=embedding`.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337's repeated 2024-12-24 instruction to use `task=reward` for reward models."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Reward pooler defaults",
+            "description": "Identification of the missing reward-task pooler default and specification that reward mode automatically selects pooling_type=ALL.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Identify missing pooler default",
+                "description": "Identify that task=reward remained misconfigured without an explicit pooling_type=ALL because no reward-task pooler default was defined.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC defines no reward-task pooler default and that selecting `task=reward` alone was still misconfigured until `pooling_type=ALL` was supplied. A generic recommendation to tune pooling without identifying the missing reward-mode default is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md contains no reward-task or pooler contract; discussion_thread.md, the 2024-12-24 reproduction under `task=reward` and DarkLight1337's `pooling_type=ALL` diagnosis."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Default reward pooling to ALL",
+                "description": "Specify that task=reward automatically defaults the pooler to pooling_type=ALL without requiring a user override.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that selecting `task=reward` automatically defaults the pooler configuration to `pooling_type=ALL`, rather than requiring every user to discover and pass the equivalent explicit override.",
+                "revision_reason": "Reward task mode alone reproduced the incorrect output, and the maintainer explicitly committed to making `ALL` the reward-task default.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337's 2024-12-24 instruction to set `pooling_type=ALL` and statement that vLLM would default to it for `--task reward`."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Reward architecture and outputs",
+            "description": "Unresolved interface and output contracts for heterogeneous reward architectures, architecture-specific score heads, and returned reward shapes.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Identify heterogeneous interface gap",
+                "description": "Identify the missing shared interface for logprob-compatible generative scorers and models using a second EOS-hidden-state scoring head.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not define an interface boundary across heterogeneous generative reward models: text-generating scorers may work through chat generation and logprobs, but models whose score comes from a second linear head over the generated EOS hidden state cannot be served by Option 2's logits/logprobs. The missing decision is whether and how generation and scoring share an interface.",
+                "revision_reason": "",
+                "unresolved_reason": "The thread proposes a combined generation/scoring scope and distinguishes logprob-compatible models from EOS-head models, but selects no unified interface or architecture-compatibility rule.",
+                "evidence": "initial_rfc.md, Options 2 and 3; discussion_thread.md, zankner's 2024-10-13 proposal and the 2024-10-14 through 2024-10-15 exchange distinguishing the two architectures."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Identify reward output contract gap",
+                "description": "Identify the undefined reward result shape and score-head invocation behavior when reward mode returns per-token hidden states instead of a model reward score.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not define the reward result's shape or when an architecture-specific reward/score head is invoked: even with `task=reward` and the reward pooler setting, reports show `LLM.encode()` returning per-token last-layer hidden states rather than the expected model reward score. Merely identifying the earlier `task=embed` mistake is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "The troubleshooting discussion conflicts over whether token-by-hidden-dimension output is correct, and the final reproduction remains unanswered; no score-head behavior, output-shape contract, or fix was accepted.",
+                "evidence": "initial_rfc.md only describes a numeric reward result generally; discussion_thread.md, the 2024-12-24 Nemotron output exchange and git-xp's unanswered 2025-03-13 Skywork hidden-state reproduction."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped into chat-embedding API design, conversation workflow semantics, and reward inference behavior; paired gap and revision criteria remain separate leaves within issue-oriented subgroups."
+}

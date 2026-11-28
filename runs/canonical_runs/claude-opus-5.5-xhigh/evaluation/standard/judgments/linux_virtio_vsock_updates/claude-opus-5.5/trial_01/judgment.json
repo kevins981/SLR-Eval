@@ -1,0 +1,233 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 says the headroom − hdr − len formula corrupts counters on SEQPACKET short reads, yielding a 2*copied − pkt_len delta. Prediction 1 points to the skb->len term as the source of the miscalculation."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 says the headroom − hdr − len formula corrupts counters on SEQPACKET short reads, yielding a 2*copied − pkt_len delta. Prediction 1 points to the skb->len term as the source of the miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 says the headroom − hdr − len formula corrupts counters on SEQPACKET short reads, yielding a 2*copied − pkt_len delta. Prediction 1 points to the skb->len term as the source of the miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies credit derived from mutable skb state (headroom, len) that requires callers to skb_pull correctly."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies credit derived from mutable skb state (headroom, len) that requires callers to skb_pull correctly."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 length, which then drives the rx_bytes and fwd_cnt updates instead of skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 length, which then drives the rx_bytes and fwd_cnt updates instead of skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Says inc_rx_pkt takes an explicit length, but never states that the recv_enqueue call site should pass the received payload length to it."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Says inc_rx_pkt takes an explicit length, but never states that the recv_enqueue call site should pass the received payload length to it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says inc_rx_pkt takes an explicit length, but never states that the recv_enqueue call site should pass the received payload length to it."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "For STREAM, says to account the skb's header length when skb->len reaches 0, before consuming the skb."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "For STREAM, says to account the skb's header length when skb->len reaches 0, before consuming the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "For STREAM, says to account the skb's header length when skb->len reaches 0, before consuming the skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that SEQPACKET fragments are freed without the uncopied/truncated remainder being credited, leaking rx_bytes and fwd_cnt."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that SEQPACKET fragments are freed without the uncopied/truncated remainder being credited, leaking rx_bytes and fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that SEQPACKET fragments are freed without the uncopied/truncated remainder being credited, leaking rx_bytes and fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Passes pkt_len from le32_to_cpu(hdr->len) before every free on all branches, including truncation and copy failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Passes pkt_len from le32_to_cpu(hdr->len) before every free on all branches, including truncation and copy failure."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "States that with header-length accounting the SEQPACKET skb_pull is redundant, because the skb is freed right after its single use."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that with header-length accounting the SEQPACKET skb_pull is redundant, because the skb is freed right after its single use."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing the SEQPACKET skb_pull as redundant, with credit handled through pkt_len."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing the SEQPACKET skb_pull as redundant, with credit handled through pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing the SEQPACKET skb_pull as redundant, with credit handled through pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that on STREAM memcpy_to_msg failure the dequeued skb is lost, silently dropping data and leaking credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that on STREAM memcpy_to_msg failure the dequeued skb is lost, silently dropping data and leaking credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek, leaving the skb queued on failure, and __skb_unlink/consume only when len reaches 0. Prediction 6 keeps SEQPACKET dropping the message."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek, leaving the skb queued on failure, and __skb_unlink/consume only when len reaches 0. Prediction 6 keeps SEQPACKET dropping the message."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes skb_peek, leaving the skb queued on failure, and __skb_unlink/consume only when len reaches 0. Prediction 6 keeps SEQPACKET dropping the message."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the reproducer relies on kernel pr_emerg output in dmesg rather than producing its own pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the reproducer relies on kernel pr_emerg output in dmesg rather than producing its own pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Has the STREAM invalid-buffer test with a valid read returning the full data, but specifies only 'expected errno', not ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Has the STREAM invalid-buffer test with a valid read returning the full data, but specifies only 'expected errno', not ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Has the SEQPACKET MSG_DONTWAIT check expecting EAGAIN, but the first invalid-buffer recv is not required to fail with ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Has the SEQPACKET MSG_DONTWAIT check expecting EAGAIN, but the first invalid-buffer recv is not required to fail with ENOMEM."
+    }
+  ],
+  "overall_summary": "Satisfied 11 of 14 rubric criteria.",
+  "notes": ""
+}

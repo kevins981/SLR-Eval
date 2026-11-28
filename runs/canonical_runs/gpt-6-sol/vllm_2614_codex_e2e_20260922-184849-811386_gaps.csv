@@ -1,0 +1,16 @@
+id,deficiency
+1,"Subject: Cache identity across LoRA adapters. Deficiency: The proposed key hashes only token IDs, so identical prompts under different LoRA adapters could share different KV values."
+2,Subject: Computed versus merely allocated blocks. Deficiency: The RFC would put complete token blocks in the hash table without saying when their KV contents are valid; a full logical block may exist before execution.
+3,Subject: Collision-safe lookup. Deficiency: The claim that a hash uniquely identifies a block ignores hash collisions and provides no equality check.
+4,Subject: Contiguous prefix reuse in P0. Deficiency: The policy may return arbitrary cached blocks even though P0 has no kernel for holes in the prefix.
+5,Subject: Prompt execution after a cache hit. Deficiency: The RFC specifies block lookup but not how the scheduler and model runner avoid recomputing the matched prompt tokens.
+6,"Subject: Reference-count semantics and eviction eligibility. Deficiency: The high-level text says not to free blocks with reference one, while the eviction rule says only ref_count zero blocks can be evicted."
+7,"Subject: Allocator accounting for retained blocks. Deficiency: Keeping zero-reference blocks changes the meaning of free capacity, but the RFC does not define how allocation reclaims them before declaring OOM."
+8,Subject: Copy-on-write and partial-block mutation. Deficiency: The proposal does not state how a shared complete block can safely become writable or how a partial block is handled when a request forks or appends.
+9,"Subject: Existing swap-based preemption. Deficiency: P2 lists block swapping as future support while the existing scheduler already uses CPU swapping for multi-sequence groups, contradicting the claim that preemption remains unchanged."
+10,"Subject: Sliding-window scope. Deficiency: P0 says every complete KV block is cacheable, while sliding-window blocks are overwritten and P1 alone promises support for that model family."
+11,"Subject: Prompt log-probability semantics. Deficiency: Skipping cached prompt tokens can omit requested per-token prompt log probabilities, which KV blocks alone cannot supply."
+12,"Subject: Cache admission and longest-hit scheduling. Deficiency: The eviction-policy interface is described as taking a token list and returning blocks, but it does not distinguish lookup, missing-block allocation, and evictions; the current admission calculation reserves all prompt blocks."
+13,Subject: Explicit prefix API transition. Deficiency: The RFC does not say whether automatic caching replaces the existing prefix_pos API or how its retained prefix references interact with the new block cache.
+14,"Subject: Hash computation cost and definition. Deficiency: The RFC writes hash(all prefix tokens, block tokens) for every block but defers a faster hash to P1; recomputing all prior tokens for each block would scale poorly on long prompts."
+15,Subject: Concurrent identical prompts. Deficiency: The merge-on-completion rule does not say what happens when two requests allocate the same as-yet-uncomputed block before either execution finishes; prematurely sharing either block would expose incomplete KV values.

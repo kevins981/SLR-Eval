@@ -1,0 +1,813 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "e0c3df8b320bcc6163bb676e775824f7624dbd7ad3f951580b2604ee93c4fe6d",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis and revision guidance for the RFC's associated items, lifetimes, dispatch rules, trait objects, and grammar.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Associated type rules",
+        "description": "Requirements covering associated-type defaults, constraints, explicit implementation declarations, scope, and naming.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Default invalidation",
+            "description": "The all-or-nothing override rule for defaults and its body-dependency rationale.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Unstable selective invalidation",
+                "description": "Identify the missing rationale that dependencies on changed default associated types may exist only in default bodies and shift during refactoring.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC states an all-or-nothing rule requiring every default method and function to be overridden when any default associated type is changed, but does not explain why signature-based selective invalidation is unstable: a dependency may exist only in a default body and may change during an internal refactor.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Defaults, lines 413-423; discussion lines 45-88 and 210-220."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Retain all-or-nothing overrides",
+                "description": "Retain explicit overriding of every default function and method when any default associated type changes, rejecting signature-only invalidation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose retaining the rule that overriding any default associated type requires explicitly overriding all default functions and methods, and explain that selective invalidation based on visible signatures is disallowed because dependencies can occur only in implementation bodies.",
+                "revision_reason": "Body-dependent validity would expose implementation details and let internal refactors unexpectedly break implementors.",
+                "unresolved_reason": "",
+                "evidence": "sfackler at discussion lines 83-88; aturon at lines 210-220."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Constraints and equality",
+            "description": "Ambiguities, redundancy, revisions, and type-checking gaps in associated-type constraints and equalities.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Redundant constraint locations",
+                "description": "Identify the confusing overlap among declaration bounds, trait-header where clauses, and declaration-local where clauses.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that associated-type constraints can be expressed in three overlapping places—direct declaration bounds, trait-header `where` clauses, and declaration-local `where` clauses—without a clear reason to prefer one, creating redundant and confusing forms.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 283-318 and 745-810; nrc and nikomatsakis discussion lines 125-137 and 347-364."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Ambiguous equals syntax",
+                "description": "Identify that an equals sign after a declaration-local where clause can look like either an equality constraint or a default.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the specific readability/parsing ambiguity in `type Name [where-clause] [= default]`: an `=` can appear to complete an equality constraint or introduce the associated type's default.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC trait-item grammar at lines 288-295; ben0x539 and lilyball at discussion lines 280-286 and 526-532."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Remove declaration where clauses",
+                "description": "Remove associated-type declaration where clauses while retaining direct bounds and allowing complex constraints elsewhere.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing `where` clauses from associated-type declarations while retaining direct bounds such as `type Item: Bound` and allowing complex constraints on trait headers or methods.",
+                "revision_reason": "Declaration-local `where` clauses were redundant, confusing, and grammatically awkward, while direct bounds preserve the readable common case.",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 434-464."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Undefined equality solving",
+                "description": "Identify that the RFC does not define which arbitrary or compound equalities are legal or how they are solved.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC uses equality constraints, including compound equalities such as `(LHS, RHS) = Self`, without defining which arbitrary equalities are legal or how the type checker solves them.",
+                "revision_reason": "",
+                "unresolved_reason": "The author acknowledged possible type-checker complications and the need to amend the RFC but supplied no accepted rules.",
+                "evidence": "Initial RFC lines 812-889 and 1116-1168; discussion lines 469-490."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Impl declarations",
+            "description": "Whether non-defaulted associated types must be explicit in implementations or may be inferred.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Unspecified impl inference",
+                "description": "Identify that the RFC does not say whether method signatures can infer an omitted non-defaulted associated type.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not explicitly say whether an impl may omit a non-defaulted associated-type declaration and have its value inferred from method signatures.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC trait implementations, lines 425-439; discussion lines 1102-1126."
+              },
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Require explicit declarations",
+                "description": "Require explicit impl declarations for non-defaulted associated types and defer signature-based inference.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose requiring every non-defaulted associated type to be declared explicitly in the impl and state that signature-based inference is outside this RFC, though it may be added later.",
+                "revision_reason": "Explicit declarations were kept for clarity and associated-type inference was deliberately deferred.",
+                "unresolved_reason": "",
+                "evidence": "aturon and apoelstra at discussion lines 1111-1126."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Scope and naming",
+            "description": "Scope capture and name-resolution behavior for associated items in traits and nested items.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Nested-item scope",
+                "description": "Identify that associated-item scope into items nested within default methods is undefined and conflicts with ordinary capture rules.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that saying associated types and lifetimes are in scope for a trait body does not define whether that scope crosses into an item nested inside a default method, where ordinary generic-capture rules point in a different direction.",
+                "revision_reason": "",
+                "unresolved_reason": "The PR review raises the nested-item case but receives no authoritative resolution.",
+                "evidence": "Initial RFC scoping, lines 745-799; huonw at discussion lines 1005-1025."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Associated-name collision",
+                "description": "Identify the ambiguity and no-shadowing conflict when an associated type reuses an in-scope type or trait name.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that allowing an associated type to reuse another in-scope type or trait name makes declarations such as `type ShaderProgram: ShaderProgram` ambiguous-looking and conflicts with the newer no-shadowing rule.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 323-350; emberian and aturon at discussion lines 637-705."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Reject name clashes",
+                "description": "Make associated-item clashes with in-scope type or trait names compile errors.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose making an associated-item name clash with an already in-scope type or trait a compile error rather than silently resolving either interpretation.",
+                "revision_reason": "The language-wide no-shadowing rule avoids ambiguous name resolution.",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 701-705."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N6",
+        "title": "Inheritance and item kinds",
+        "description": "Requirements for inherited items and the scope and behavior of associated aliases, inherent items, datatypes, and statics.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N7",
+            "title": "Subtrait inheritance",
+            "description": "Undefined inheritance, redeclaration, overriding, and bound specialization of supertrait associated items.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Inherited item availability",
+                "description": "Identify that lookup and availability of supertrait associated items through a subtrait are unspecified.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not say whether a subtrait inherits associated items declared by a supertrait, leaving their lookup and availability through the subtrait unspecified.",
+                "revision_reason": "",
+                "unresolved_reason": "The author promised a later design but no override or redeclaration rule was established.",
+                "evidence": "nrc at discussion lines 125-129; aturon at lines 289-297."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Redeclaration and overriding",
+                "description": "Identify that subtrait redeclaration or overriding of an inherited associated item is undefined.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not define whether a subtrait may redeclare or override an associated item inherited from a supertrait.",
+                "revision_reason": "",
+                "unresolved_reason": "The author promised a later design but no override or redeclaration rule was established.",
+                "evidence": "nrc at discussion lines 125-129; aturon at lines 289-297."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Inherited bound specialization",
+                "description": "Identify that strengthening or specializing bounds on inherited associated items is undefined.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not define whether a subtrait may strengthen or specialize bounds on an associated item inherited from a supertrait.",
+                "revision_reason": "",
+                "unresolved_reason": "The author promised a later design but no override or redeclaration rule was established.",
+                "evidence": "nrc at discussion lines 125-129; aturon at lines 289-297."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Aliases and datatypes",
+            "description": "The distinction between associated aliases and fresh per-implementation associated datatypes, and the RFC's intended scope.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Missing associated datatypes",
+                "description": "Identify that aliases do not provide fresh per-implementation datatypes with injectivity and distinct constructors and type identity.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the proposal supplies associated type aliases selecting existing types but not fresh per-implementation associated datatypes, thereby omitting the latter's injectivity and distinct constructor/type semantics.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "glaebhoerl at discussion lines 148-161; aturon at lines 411-423."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Limit RFC to aliases",
+                "description": "State that the RFC covers associated aliases and defers fresh datatypes and other item kinds to future extensions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that this RFC is limited to associated aliases and defers fresh associated datatypes and other associated item kinds to backward-compatible future extensions.",
+                "revision_reason": "The RFC was scoped to cases essential for library stabilization while preserving room for later item kinds.",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 411-423."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Inherent associated types",
+            "description": "The novelty, meaning, and missing motivation of associated types in inherent implementations.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R18a",
+                "rubric_id": "R18a",
+                "title": "Unexplained scoped aliases",
+                "description": "Identify that inherent associated types are introduced without explaining their role as scoped type aliases.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC permits associated types in inherent `impl`s without explaining that they are a new scoped-type-alias facility.",
+                "revision_reason": "",
+                "unresolved_reason": "The author clarified the feature's meaning and novelty but only promised, without providing, motivation.",
+                "evidence": "Initial RFC lines 952-986; nrc and aturon at discussion lines 321-323."
+              },
+              {
+                "node_id": "L-R18b",
+                "rubric_id": "R18b",
+                "title": "Unmotivated inherent items",
+                "description": "Identify the missing motivation for including inherent associated items in the proposal.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC permits associated types in inherent `impl`s without motivating why inherent associated items belong in the proposal.",
+                "revision_reason": "",
+                "unresolved_reason": "The author clarified the feature's meaning and novelty but only promised, without providing, motivation.",
+                "evidence": "Initial RFC lines 952-986; nrc and aturon at discussion lines 321-323."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Clarify inherent aliases",
+                "description": "State that an inherent associated type is a new type alias scoped to its implementing type.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that an inherent associated type is a type alias scoped to its implementing type and that this is new language behavior rather than already-permitted syntax.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "The author clarified the feature's meaning and novelty but only promised, without providing, motivation.",
+                "evidence": "aturon at discussion lines 321-323."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Associated static defaults",
+            "description": "Unspecified dependencies and overriding behavior for default associated static values.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R35",
+                "rubric_id": "R35",
+                "title": "Static default dependencies",
+                "description": "Identify that use of another associated item's default type in a static default initializer is unspecified.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not say whether an associated static's default initializer may use another associated item's default type, as in `type A = int; static ZERO: A = 0;`.",
+                "revision_reason": "",
+                "unresolved_reason": "The question was raised but received no answer.",
+                "evidence": "Initial RFC lines 283-315; bvssvni at discussion lines 109-112."
+              },
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Static default overriding",
+                "description": "Identify that impl overriding of a trait's default associated static value is unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not explicitly establish whether an impl may override a trait's default associated static value.",
+                "revision_reason": "",
+                "unresolved_reason": "The question was raised but received no answer.",
+                "evidence": "Initial RFC associated-static grammar and impl items; bvssvni at discussion lines 109-112."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N11",
+        "title": "Associated lifetimes",
+        "description": "Requirements for motivating, declaring, referencing, bounding, and using implementation-selected associated lifetimes.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N12",
+            "title": "Motivation and staging",
+            "description": "The missing concrete use case for associated lifetimes and the choice to motivate or defer them.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Missing lifetime use case",
+                "description": "Identify the absence of a concrete case where a lifetime should be implementation-selected rather than an ordinary parameter.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that associated lifetimes are introduced without a concrete motivating trait or use case showing when a lifetime should be implementation-selected rather than an ordinary lifetime parameter, and that a reviewer remained unable to find a convincing internal-lifetime example.",
+                "revision_reason": "",
+                "unresolved_reason": "The intended category and post-1.0 staging were described, but no concrete example resolved the motivation concern.",
+                "evidence": "Initial RFC Staging, lines 1174-1181; nrc at discussion lines 125-133 and 519-523; aturon at lines 303-305."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Motivate or defer lifetimes",
+                "description": "Provide a concrete motivating use case for associated lifetimes or explicitly defer them pending motivation or design.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must provide a concrete motivating trait or use case for associated lifetimes, or explicitly state a decision to defer associated lifetimes until such motivation or design exists.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "The intended category and post-1.0 staging were described, but no concrete example resolved the motivation concern.",
+                "evidence": "aturon at discussion lines 303-305; nrc at lines 519-523."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Syntax and references",
+            "description": "Reference syntax, lookup and projection semantics, and lexical treatment for associated lifetimes.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Missing lifetime references",
+                "description": "Identify that the path grammar and resolution rules omit how associated lifetimes are referenced.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC advertises associated lifetimes but its associated-item path grammar and resolution discussion omit how an associated lifetime is referenced.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Referencing associated items; huonw at discussion lines 969-975; aturon at 1075-1081."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Define lifetime projection",
+                "description": "Define syntax, lookup, and projection semantics for associated lifetime references consistently with type machinery where applicable.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must define explicit syntax, lookup, and projection semantics for associated lifetime references, consistent with the type machinery where applicable.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 1075-1081."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Unspecified lifetime token",
+                "description": "Identify the missing lexical and compatibility treatment of the declaration word lifetime.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the lifetime production appears to require reserving or otherwise assigning lexical status to `lifetime`, but the RFC does not specify that lexical change or its compatibility implications.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 283-295; huonw and aturon at discussion lines 951-957 and 1066-1072."
+              },
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Define lifetime token behavior",
+                "description": "Specify the token or keyword treatment and compatibility behavior of lifetime in associated-lifetime declarations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify the token or keyword treatment of `lifetime` and its compatibility behavior for associated-lifetime declarations.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 1066-1072."
+              }
+            ]
+          },
+          {
+            "node_id": "N14",
+            "title": "Lifetime bounds and encoding",
+            "description": "Missing higher-ranked behavior for lifetime-parameterized associated types and missing outlives bounds.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Mutable-iteration lifetime failure",
+                "description": "Identify that the proposed encoding fails for generic mutable iteration because it lacks a higher-ranked bound over short borrow lifetimes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC's workaround for lifetime-parameterized associated types fails in generic mutable-iteration code because it needs a higher-ranked bound covering every sufficiently short borrow lifetime; one caller-wide named lifetime causes conflicting borrows.",
+                "revision_reason": "",
+                "unresolved_reason": "No higher-ranked bound or alternative encoding was established, and HKT support remained out of scope.",
+                "evidence": "Initial RFC HKT encoding, lines 1116-1172; arielb1 at discussion lines 900-938."
+              },
+              {
+                "node_id": "L-R34",
+                "rubric_id": "R34",
+                "title": "Missing outlives bounds",
+                "description": "Identify that associated-lifetime declarations lack syntax and semantics for lifetime outlives bounds.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that associated-lifetime declaration grammar provides no syntax or semantics for outlives bounds between lifetimes.",
+                "revision_reason": "",
+                "unresolved_reason": "A reviewer requested lifetime bounds, but the discussion supplies no response or design.",
+                "evidence": "Initial RFC lines 283-299; nikomatsakis at discussion line 366."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N15",
+        "title": "Dispatch and coherence",
+        "description": "Requirements for associated-item resolution, coherence testing, and the chosen multidispatch design.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N16",
+            "title": "Resolution and overlap",
+            "description": "Precision of shorthand resolution and robustness of coherence rules against flexible generic overlaps.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Undefined resolution order",
+                "description": "Identify that shorthand resolution does not order bound search, blanket impl search, trait matching, and multidispatch inputs precisely.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the associated-item resolution procedure does not precisely define how shorthand such as `T::SUM` combines bound search, blanket-impl search, trait matching, and multidispatch inputs, even though different search orders can yield different information.",
+                "revision_reason": "",
+                "unresolved_reason": "The reviewer requested a precise algorithm coordinated with trait reform, but the thread establishes none.",
+                "evidence": "Initial RFC resolution procedure, lines 609-741; nikomatsakis at discussion lines 368-391."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Untested coherence overlap",
+                "description": "Identify that the orphan and non-overlap rules were not tested against overlapping flexible generic impl constructions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC asserts coherence from its orphan and non-overlap rules without testing whether Rust's flexible generic impl forms can nevertheless construct overlapping implementations analogous to the cited `FlexibleInstances` case.",
+                "revision_reason": "",
+                "unresolved_reason": "The review requests a vulnerability test and explanation, but no response or revised rule appears.",
+                "evidence": "Initial RFC coherence rules, lines 994-1050; glaebhoerl at discussion lines 181-189."
+              }
+            ]
+          },
+          {
+            "node_id": "N17",
+            "title": "Multidispatch design choice",
+            "description": "Comparison of tuple dispatch with generic trait parameters and the rationale for retaining the latter.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Underexplained tuple tradeoffs",
+                "description": "Identify tuple dispatch's effects on symmetry, external outputs, compatibility, and trait objects and the insufficient comparison of them.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the tuple-based multidispatch alternative may change receiver symmetry, external outputs, backward compatibility, and trait-object behavior, while the review requested further elaboration of why its disadvantages outweigh those benefits.",
+                "revision_reason": "",
+                "unresolved_reason": "The generics-based choice was accepted when the RFC merged, but the promised additional response to the reviewer's comparison was not supplied in the thread.",
+                "evidence": "Initial RFC alternatives, lines 1252-1321; nrc and aturon at discussion lines 325-327; merge decision at lines 941-945."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Retain generic parameters",
+                "description": "Retain generic trait parameters and expand the rationale against tuple dispatch across syntax, objects, symmetry, and compatibility.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose retaining generic trait parameters rather than adopting tuple-dispatch syntax, while providing an expanded rationale against tuple dispatch that addresses method syntax, trait object behavior, symmetry, and backwards compatibility.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "The generics-based choice was accepted when the RFC merged, but the promised additional response to the reviewer's comparison was not supplied in the thread.",
+                "evidence": "Initial RFC lines 1252-1321; discussion merge decision at lines 941-945."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N18",
+        "title": "Trait objects",
+        "description": "Unresolved multidispatch instantiation and dynamic-dispatch limitations for trait objects with associated types.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R11",
+            "rubric_id": "R11",
+            "title": "Multiple trait-object instances",
+            "description": "Identify the unresolved allowance of multiple same-trait multidispatch instantiations in one trait object and distinguish ordinary bounds from objects.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC leaves undecided whether a trait-object type may contain multiple instantiations of the same multidispatch trait with different input types, despite potential inference and vtable-layout problems; ordinary generic bounds and trait objects must be distinguished.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer recommended one instance per trait object, but no authoritative response or adopted rule resolves the RFC's open question.",
+            "evidence": "Initial RFC Unresolved questions, lines 1368-1381; nikomatsakis at discussion lines 345-348."
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Dynamic-dispatch design cliff",
+            "description": "Identify that fixing all associated types in an object can force boxed, object-specific APIs and allocations for varying implementation outputs.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G9",
+            "stage": "gap_identification",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must identify that requiring all associated types to be fixed in a trait-object type creates a dynamic-dispatch design cliff for traits whose implementations produce distinct concrete associated types, forcing boxed/object-specific APIs and allocations even when one API must also serve static dispatch.",
+            "revision_reason": "",
+            "unresolved_reason": "The author acknowledged the cliff and mentioned future auto-boxing or erased associated types, but no mechanism was adopted.",
+            "evidence": "Initial RFC trait objects, lines 891-950; emberian and aturon at discussion lines 710-744 and 754-812."
+          },
+          {
+            "node_id": "L-R17",
+            "rubric_id": "R17",
+            "title": "Document object restriction",
+            "description": "Document the fixed-associated-type restriction and dynamic-dispatch limitation and say whether it is accepted or deferred.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G9",
+            "stage": "revision",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must explicitly document the trait object restriction, acknowledge the dynamic-dispatch limitation, and state whether that limitation is intentionally accepted or deferred.",
+            "revision_reason": "No reason provided",
+            "unresolved_reason": "The author acknowledged the cliff and mentioned future auto-boxing or erased associated types, but no mechanism was adopted.",
+            "evidence": "Initial RFC lines 916-950; aturon at discussion lines 736-744 and 802-810."
+          }
+        ]
+      },
+      {
+        "node_id": "N19",
+        "title": "Alternatives and grammar",
+        "description": "Requirements to document an equality-constraint encoding and correct production-reference errors in the RFC grammar.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N20",
+            "title": "Equality syntax alternative",
+            "description": "The auxiliary-trait encoding of associated-output equality and its relationship to built-in syntax.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Omitted auxiliary-trait encoding",
+                "description": "Identify that the Alternatives section omits the marker-trait encoding showing built-in output equality syntax is convenience.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the Alternatives section omits the auxiliary-trait encoding of an associated-output equality constraint, which shows that syntax such as `Iterator<A = uint>` is convenience rather than the only expressible mechanism.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "glaebhoerl and aturon at discussion lines 148-176 and 421-423."
+              },
+              {
+                "node_id": "L-R38",
+                "rubric_id": "R38",
+                "title": "Document equality encoding",
+                "description": "Keep built-in output equality syntax while documenting the auxiliary marker-trait and blanket-impl alternative.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose keeping built-in associated-output equality syntax as the primary mechanism and documenting the auxiliary marker-trait plus blanket-impl encoding as an alternative.",
+                "revision_reason": "Built-in syntax avoids auxiliary-trait boilerplate while the alternative clarifies the sugar's expressive status.",
+                "unresolved_reason": "",
+                "evidence": "aturon at discussion lines 421-423."
+              }
+            ]
+          },
+          {
+            "node_id": "N21",
+            "title": "Grammar corrections",
+            "description": "Identification and correction of the input-parameter and bounds production-reference errors.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R41a",
+                "rubric_id": "R41a",
+                "title": "Undefined input production",
+                "description": "Identify that INPUT_PARAMS refers to undefined INPUT_TY instead of defined INPUT_PARAM.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G25",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC `INPUT_PARAMS` grammar references the undefined production `INPUT_TY` instead of the defined `INPUT_PARAM`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 259-260; PR comment at discussion lines 1093-1099."
+              },
+              {
+                "node_id": "L-R41b",
+                "rubric_id": "R41b",
+                "title": "Bounds omit parameters",
+                "description": "Identify that bare IDENT entries in BOUNDS fail to admit the parameterized BOUND production.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G25",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC `BOUNDS` grammar uses bare `IDENT` entries and therefore fails to admit the parameterized `BOUND` production.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 262-263; PR comment at discussion lines 1048-1054."
+              },
+              {
+                "node_id": "L-R42a",
+                "rubric_id": "R42a",
+                "title": "Correct input grammar",
+                "description": "Specify INPUT_PARAMS using repeated INPUT_PARAM entries with comma separators and an optional trailing comma.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G25",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify the input-parameter grammar as `INPUT_PARAMS = INPUT_PARAM { ',' INPUT_PARAM }* [ ',' ]`.",
+                "revision_reason": "This substitution makes the grammar reference the defined `INPUT_PARAM` production.",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 259-260; PR correction at discussion lines 1093-1099."
+              },
+              {
+                "node_id": "L-R42b",
+                "rubric_id": "R42b",
+                "title": "Correct bounds grammar",
+                "description": "Specify BOUNDS using repeated BOUND entries with plus separators and an optional trailing plus.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G25",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify the bounds grammar as `BOUNDS = BOUND { '+' BOUND }* [ '+' ]`.",
+                "revision_reason": "This substitution admits the parameterized `BOUND` production.",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC lines 262-263; PR correction at discussion lines 1048-1054."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped by technical concern, with shared source issues kept together and gap-identification and revision criteria preserved as separate leaves."
+}

@@ -1,0 +1,216 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC says a TorchScript module is converted without clarifying whether the selectable conversion unit is only the full top-level module or may instead be a nested module, leaving the user-controlled offload granularity ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Summary step 1; review 741164691 asks full graph versus subgraph; review 741281545 explains that users may select a module at any level."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a user may select either the top-level TorchScript module or a nested TorchScript submodule for conversion to a TVM Relay graph; conversion is not restricted to the complete model.",
+      "revision_reason": "A TorchScript module may contain other TorchScript modules, so users can choose a module at any level for conversion.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 741281545 and 744552031 establish the module-or-submodule wording."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the Summary names `torch.jit.trace` while the guide uses `torch.jit.script`, but the RFC does not clearly say whether the embedded custom op supports one or both APIs, leaving its compilation and serialization workflow ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Summary step 4 and Guide example; reviews 741282189, 744552219, and 744552380."
+    },
+    {
+      "rubric_id": "R4a",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state explicitly that the embedded TVM custom op works with both `torch.jit.trace` and `torch.jit.script`.",
+      "revision_reason": "The implementation supports both TorchScript APIs, and the reviewers agreed that this compatibility should be stated clearly.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 741282189, 744552219, and 744552380 establish both-API support and the need to state it clearly."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the guide's `self.resnet18([x])[0]` exposes a non-idiomatic custom-op interface requiring tensor inputs to be wrapped in a list and tensor outputs to be extracted from a returned list, without explaining that this is an interface limitation rather than ordinary PyTorch module behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Guide call and Python wrapper signature; reviews 741170413 and 741261859."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must explicitly document and visibly preserve the list-in/list-out custom-op contract rather than obscuring or cosmetically hiding the limitation behind a standard tensor call.",
+      "revision_reason": "The author chose to keep the custom-op interface difference conspicuous so users are not misled about parity with an ordinary PyTorch module.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Guide; review 741261859 rejects the tuple-unpacking rewrite for this reason; review 744553909 accepts that decision."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC reports zero-copy input handling but a memcpy on the output path, yet does not account for TVM's available `set_output_zero_copy` API as a way to remove that output-copy overhead.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Drawbacks item 2 reports `set_input_zero_copy` and output memcpy; review 740360905 identifies `set_output_zero_copy`."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose using TVM's `set_output_zero_copy` API for output tensors instead of the memcpy-producing `set_output` path.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Review 740360905 identifies `set_output_zero_copy`; review 741090214 commits to update the implementation."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the Motivation's claim that ONNX cannot support models with dynamic control flow is inaccurate or obsolete because ONNX supports dynamic control flow, undermining that stated rationale for PyTorchTVM.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Motivation; review 747062130 corrects the claim and says the section needs rewriting."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing or rewriting the assertion that ONNX lacks dynamic-control-flow support and not continuing to use that alleged limitation as justification for PyTorchTVM.",
+      "revision_reason": "The author determined that ONNX supports dynamic control flow, making the existing comparison inaccurate.",
+      "unresolved_reason": "",
+      "evidence": "Review 747062130 explicitly corrects the capability claim and calls for rewriting that part."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the RFC focuses on inference, it does not explicitly delimit training as out of scope.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Motivation and examples; main-thread question from masahi and response from Meteorix."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that accelerating PyTorch training is outside this RFC's scope and that the proposal covers inference rather than promising TorchScript- or Relay-based training support.",
+      "revision_reason": "The discussed TorchScript and Relay training approaches were both considered too early-stage for this proposal.",
+      "unresolved_reason": "",
+      "evidence": "Meteorix's main-thread response to masahi explicitly places training outside this RFC."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the Motivation asserts accessibility and seamless integration without explaining the practical gap in existing workflows: users otherwise need detailed TVM runtime-module knowledge to load exported binary artifacts into Python and compose them with PyTorch.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Motivation; reviews 741168438 and 741168279."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose revising the Motivation to explain that PyTorchTVM supplies a PyTorch/TorchScript-facing interface for embedding and reusing exported TVM artifacts without requiring users to understand TVM runtime-module loading.",
+      "revision_reason": "A practical interface for bringing compiled artifacts back into Python and PyTorch is a central adoption benefit missing from the original Motivation.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 741168279, 741168438, and 741170072."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the Prior Art section cites the TensorFlow custom-op RFC without explaining the material scope distinction between embedding one TVM operator and embedding an arbitrary compiled TVM graph.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Prior Art; reviews 741170884 and 741263324."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that, unlike the cited TensorFlow RFC's single-operator embedding, PyTorchTVM embeds arbitrary TVM graphs into TorchScript.",
+      "revision_reason": "Graph-level embedding is the major scope extension over the cited TensorFlow prior art.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 741170884, 741263324, and 744555143."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC defines no execution or failure policy for a selected conversion unit containing Relay-unsupported TorchScript operators, such as a native PyTorch fallback, so frontend conversion may leave users stuck.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion says a separate Torch fallback operator would help, but no fallback behavior is accepted for PyTorchTVM and the author only asks for that separate PR to be completed.",
+      "evidence": "Initial RFC conversion workflow; t-vi's unsupported-op question and Meteorix's main-thread response about the separate fallback PR."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether it automatically partitions a TorchScript graph and offloads only Relay-supported regions, so users cannot tell whether a partially supported module requires manual restructuring.",
+      "revision_reason": "",
+      "unresolved_reason": "The main thread asks directly about automatic supported-region splitting, but no answer or accepted partitioning behavior is provided.",
+      "evidence": "Initial RFC has no automatic partitioning contract; suluner's unanswered main-thread question asks about Relay-supported subgraphs."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC provides no mechanism or policy for automatically selecting only TorchScript subgraphs on which TVM is expected to outperform native PyTorch; convertibility alone does not establish profitable offload.",
+      "revision_reason": "",
+      "unresolved_reason": "The main thread asks whether automatic splitting selects TVM-outperforming regions, but no participant answers and no profitability policy is established.",
+      "evidence": "Initial RFC Drawbacks item 3; suluner's unanswered question about subgraphs where TVM outperforms PyTorch."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves the default-performance policy unresolved, only speculating about cuDNN, cuBLAS, or CUTLASS without providing a selected backend strategy or integration design.",
+      "revision_reason": "",
+      "unresolved_reason": "The RFC uses speculative language (`maybe`) and the discussion records no accepted default backend or implementation plan.",
+      "evidence": "Initial RFC Drawbacks item 3; no discussion response resolves the tentative cuDNN/cuBLAS/CUTLASS proposal."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the dynamic-shape bucket policy does not specify bucket matching, supported shape domains, or the behavior when no bucket matches.",
+      "revision_reason": "",
+      "unresolved_reason": "The RFC explicitly defers a formal implementation to future work and the discussion establishes no shape-range, bucket-selection, or fallback contract.",
+      "evidence": "Initial RFC Drawbacks item 1 and runtime map keyed by input-shape representation; review 752314935 only corrects the wording."
+    }
+  ],
+  "notes": "R4 was split into independently judgeable API-compatibility and save/load/serve workflow revisions. R7 was narrowed to the source-stated output-copy gap, and R8's unsupported rationale was replaced with `No reason provided`. R2's reason was narrowed to the author's explicit explanation, and R6, R10, R14, and R18 received minimal required grading-verb repairs."
+}

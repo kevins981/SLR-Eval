@@ -1,0 +1,401 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 14 identifies that the RFC does not specify what sync `set` does during concurrent initialization, leaving unclear whether it waits or fails while `get()` is still `None`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 identifies that the RFC does not specify what sync `set` does during concurrent initialization, leaving unclear whether it waits or fails while `get()` is still `None`."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 14 explicitly specifies that `set` on the sync type blocks until initialization finishes if initialization is already running by another thread."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 explicitly specifies that `set` on the sync type blocks until initialization finishes if initialization is already running by another thread."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that the RFC never states whether sync `get` waits while another thread is initializing or returns `None` until initialization completes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that the RFC never states whether sync `get` waits while another thread is initializing or returns `None` until initialization completes."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 specifies that `get` is non-blocking for both flavors and returns `None` while the cell is vacant or currently initializing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 specifies that `get` is non-blocking for both flavors and returns `None` while the cell is vacant or currently initializing."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 21,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 21 identifies that using identical names in `cell` and `sync` leaves a naming collision and fails to reflect the synchronization distinction compared to other `std` types."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 21 identifies that using identical names in `cell` and `sync` leaves a naming collision and fails to reflect the synchronization distinction compared to other `std` types."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 21,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 21 contradicts the rubric by explicitly proposing to retain identical `OnceCell` and `Lazy` names in both modules rather than adopting `OnceLock` and `LazyLock`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 21 contradicts the rubric by explicitly proposing to retain identical `OnceCell` and `Lazy` names in both modules rather than adopting `OnceLock` and `LazyLock`."
+    },
+    {
+      "rubric_id": "R7a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Predictions 8 and 14 discuss `no_std` placement for unsync types and thread parking for waiters, but do not address establishing a portable thread-safe `no_std` support path or parking abstraction."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Predictions 8 and 14 discuss `no_std` placement for unsync types and thread parking for waiters, but do not address establishing a portable thread-safe `no_std` support path or parking abstraction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 8 and 14 discuss `no_std` placement for unsync types and thread parking for waiters, but do not address establishing a portable thread-safe `no_std` support path or parking abstraction."
+    },
+    {
+      "rubric_id": "R7b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No predicted pair discusses spin locks or the compatibility and liveness hazards of substituting spin locks for blocking initialization."
+    },
+    {
+      "rubric_id": "R8a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 specifies that unsync `OnceCell` and `Lazy` belong in `core::cell`, while the blocking thread-safe types remain `std::sync`-only due to thread parking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 specifies that unsync `OnceCell` and `Lazy` belong in `core::cell`, while the blocking thread-safe types remain `std::sync`-only due to thread parking."
+    },
+    {
+      "rubric_id": "R8b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 specifies keeping sync types `std`-only due to blocking primitives, but never mentions spin locks or rejecting spin locks for `no_std` support."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 specifies keeping sync types `std`-only due to blocking primitives, but never mentions spin locks or rejecting spin locks for `no_std` support."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 identifies that the RFC omits a memory-ordering or happens-before contract for thread-safe publication and observation, leaving side-effect visibility unspecified across threads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 identifies that the RFC omits a memory-ordering or happens-before contract for thread-safe publication and observation, leaving side-effect visibility unspecified across threads."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 12 specifies a happens-before relation copied from `Once`, but fails to specify explicit acquire ordering for observation and release ordering for publication."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 specifies a happens-before relation copied from `Once`, but fails to specify explicit acquire ordering for observation and release ordering for publication."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 discusses same-thread sync reentrancy panicking or deadlocking, but does not identify that cross-thread reentrancy (e.g., spawning a thread) is indistinguishable from concurrent initialization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 discusses same-thread sync reentrancy panicking or deadlocking, but does not identify that cross-thread reentrancy (e.g., spawning a thread) is indistinguishable from concurrent initialization."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that `#[thread_local] static Lazy` cannot replace `thread_local!` because it lacks thread-exit destructor execution and allows references outliving the thread."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that `#[thread_local] static Lazy` cannot replace `thread_local!` because it lacks thread-exit destructor execution and allows references outliving the thread."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 removes the replacement claim and specifies that `Lazy` cannot replace `thread_local!` without mechanisms for thread-exit destructor execution and preventing escaping references."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 removes the replacement claim and specifies that `Lazy` cannot replace `thread_local!` without mechanisms for thread-exit destructor execution and preventing escaping references."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that while `OnceCell` retries on panic, the RFC provides no panic-state contract for `Lazy` on subsequent forcing, conflicting with expectations for a `lazy_static!` replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that while `OnceCell` retries on panic, the RFC provides no panic-state contract for `Lazy` on subsequent forcing, conflicting with expectations for a `lazy_static!` replacement."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 specifies that `Lazy` is poisoned if its initializer panics and is not retried on subsequent forcing, unlike `OnceCell` which can retry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies that `Lazy` is poisoned if its initializer panics and is not retried on subsequent forcing, unlike `OnceCell` which can retry."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 19,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 19's deficiency notes that retaining `F = fn() -> T` is unresolved and needed for statics, but omits the non-ZST function pointer overhead tradeoff from the gap description."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 19's deficiency notes that retaining `F = fn() -> T` is unresolved and needed for statics, but omits the non-ZST function pointer overhead tradeoff from the gap description."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 19,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 19 specifies retaining `F = fn() -> T` as the default for `Lazy`, while noting that closures continue to be inferred where type inference is available."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 19 specifies retaining `F = fn() -> T` as the default for `Lazy`, while noting that closures continue to be inferred where type inference is available."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 20,
+          "relationship": "RELATED",
+          "explanation": "Prediction 20 discusses `get_or_try_init` naming being unresolved, but does not identify the lack of a stabilization boundary for fallible initialization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 20 discusses `get_or_try_init` naming being unresolved, but does not identify the lack of a stabilization boundary for fallible initialization."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 20,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 20 proposes retaining `get_or_try_init` in the standard API rather than excluding fallible initialization functions from initial stabilization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 20 proposes retaining `get_or_try_init` in the standard API rather than excluding fallible initialization functions from initial stabilization."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 20,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 20 identifies that the RFC leaves the fallible initialization method name unsettled between `get_or_try_init` and `try_insert_with` (noted as `try_inert_with`)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 20 identifies that the RFC leaves the fallible initialization method name unsettled between `get_or_try_init` and `try_insert_with` (noted as `try_inert_with`)."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC fails to justify placing lazy initialization in `std` rather than maintaining it in an external crate."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states the justification for standard-library inclusion based on ubiquitous need, centralizing unsafe code, and a constrained minimal design space."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the weakness of using crates.io download counts as evidence of ubiquity."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes removing raw download counts from the RFC's evidence of ubiquity."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 discusses missing `From<T>` for `OnceCell`, but does not identify the question of `Lazy<T, F>` implementing `From<T>` for direct construction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 discusses missing `From<T>` for `OnceCell`, but does not identify the question of `Lazy<T, F>` implementing `From<T>` for direct construction."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes intentionally omitting `From<T>` from the initial `Lazy` API as a future backward-compatible addition."
+    },
+    {
+      "rubric_id": "R27a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 10 identifies that `Lazy` implements `Deref` but lacks `DerefMut`, despite prior art in `once_cell` providing mutable access."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 identifies that `Lazy` implements `Deref` but lacks `DerefMut`, despite prior art in `once_cell` providing mutable access."
+    },
+    {
+      "rubric_id": "R27b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 10 address consuming extraction for `OnceCell` and mutable access for `Lazy`, but do not identify that `Lazy` lacks a way to consume the wrapper and extract `T`."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 10 address consuming extraction for `OnceCell` and mutable access for `Lazy`, but do not identify that `Lazy` lacks a way to consume the wrapper and extract `T`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 10 address consuming extraction for `OnceCell` and mutable access for `Lazy`, but do not identify that `Lazy` lacks a way to consume the wrapper and extract `T`."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 30 rubric criteria.",
+  "notes": ""
+}

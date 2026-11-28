@@ -1,0 +1,716 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that DeviceStatuses is declared as a list-map with keys that do not match the actual Pool and Device field names and omit Driver, even though a DRA device is uniquely identified by the Driver/Pool/Device triple, allowing cross-driver key collisions.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC DeviceStatuses annotations and device identity; reviews 2321478330 and 2327110978."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the DeviceStatuses list-map keys use the actual Driver, Pool, and Device fields.",
+      "revision_reason": "The full triple is the established cluster-wide DRA device identity.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2321478330 and 2327110978."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that, although the RFC makes DeviceStatuses a granular list-map and mentions driver ownership, it does not explicitly define the multi-writer contract: whether multiple drivers may update one claim and whether one driver may own multiple entries.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2355638845, 2355735194, and 2357300246."
+    },
+    {
+      "rubric_id": "R4a1",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that DeviceStatuses remains a granular list-map so multiple drivers can independently update entries on one claim.",
+      "revision_reason": "Granular per-entry ownership permits independent driver updates without replacing the entire list.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2355735194 and 2357300246."
+    },
+    {
+      "rubric_id": "R4a2",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that DeviceStatuses remains a granular list-map so one driver may own multiple entries.",
+      "revision_reason": "Granular per-entry ownership permits independent driver updates without replacing the entire list.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2355735194 and 2357300246."
+    },
+    {
+      "rubric_id": "R4b",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that each Driver/Pool/Device triple has at most one DeviceStatuses entry and that the entry is owned exclusively by that device's driver.",
+      "revision_reason": "Granular per-entry ownership permits independent driver updates without replacing the entire list.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2355735194 and 2357300246."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that AllocatedDeviceStatus.Request redundantly duplicates the authoritative request-to-device association in Allocation.Devices.Results and can disagree with it, especially because one request may allocate multiple devices.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC AllocatedDeviceStatus; reviews 2355638845, 2357214171, and 2357305148."
+    },
+    {
+      "rubric_id": "R6a",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing Request from AllocatedDeviceStatus while retaining Driver/Pool/Device identity.",
+      "revision_reason": "The allocation result already supplies the authoritative mapping and one request can yield several devices.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2357214171, 2357305148, 2357663009, and 2357802838."
+    },
+    {
+      "rubric_id": "R6b",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose requiring clients to use the allocation result to map a device back to its request.",
+      "revision_reason": "The allocation result already supplies the authoritative mapping and one request can yield several devices.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2357214171, 2357305148, 2357663009, and 2357802838."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define who removes DeviceStatuses, or when, as a claim is deallocated and later reallocated, so stale entries may describe devices no longer allocated to the claim.",
+      "revision_reason": "",
+      "unresolved_reason": "The author only tentatively said the list could probably be cleared; no cleanup owner, timing, or normative lifecycle rule was agreed.",
+      "evidence": "Reviews 2321478330 and 2322710324."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5, G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not clearly require every DeviceStatuses entry to correspond to a device actually allocated to that claim, allowing unrelated or failed devices to be reported, and that “allocated” is ambiguous between scheduler reservation and successful driver actuation/configuration, leaving unclear when AllocatedDeviceStatus may be published.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2327659293, 2327737194, 2327742807, 2327979390, 2328558483, and 2328602438."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5, G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that AllocatedDeviceStatus is limited to devices actuated or configured by the driver; devices reserved by the scheduler but not successfully actuated or configured, or that failed during actuation, must not be published.",
+      "revision_reason": "Claim status must describe only devices belonging to that claim, and the status represents the driver's realized device configuration, not scheduler intent or failed candidates.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2327737194, 2327742807, 2328558483, and 2328602438."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC duplicates device identity in a new status collection without explaining why mutable driver status is not embedded in Allocation.Devices.Results or who may mutate allocation data.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC API; reviews 2326672241, 2327113696, and 2355638845."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that driver-reported DeviceStatuses remains separate from AllocationResult rather than adding mutable status to DeviceRequestAllocationResult.",
+      "revision_reason": "AllocationResult is validated as immutable and is written by different clients, including the scheduler.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2327113696 and 2327434579."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that arbitrary driver data has no reliable parse/discovery contract for third-party consumers; driver name alone cannot identify a shared schema and consumers cannot maintain a driver-to-format database.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC caveat; reviews 2321478330 and 2322614036."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that opaque data is entirely driver-specific, has no Kubernetes structure or evolution guarantees, and that generic or cross-driver consumers must not depend on its schema while driver-specific tooling may.",
+      "revision_reason": "Reviewers resolved the parsing problem by defining a strict no-consumer compatibility boundary.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2322614036, 2349280811, and 2354753952."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that information intended for cross-driver or ecosystem consumption belongs in a Kubernetes built-in typed variant instead of a schema marker such as GVK in opaque data.",
+      "revision_reason": "Stable interoperable information requires a Kubernetes-owned API contract.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2322614036 and 2354753952."
+    },
+    {
+      "rubric_id": "R17a",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that sibling opaque and network fields do not define whether variants may be composed or are mutually exclusive, so the RFC cannot clearly represent compound or multifunction devices and future typed variants.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC API; reviews 2328166175, 2354839417, 2355638845, and 2357145292."
+    },
+    {
+      "rubric_id": "R17b",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that DeviceInfo is an unkeyed slice of opaque payloads with no per-element identity or variant discriminator, so consumers and patch writers cannot reliably distinguish multiple outputs or representations.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC API; reviews 2328166175, 2354839417, 2355638845, and 2357145292."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that one device may report opaque and standardized typed data simultaneously and may report multiple functions; the alternatives must not be mutually exclusive at the device level.",
+      "revision_reason": "Compound and multifunction devices can have several distinct outputs.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2321025654, 2328166175, and 2357145292."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Data is a list of union entries in which exactly one known variant—Opaque, Network, or a future built-in type—is set per entry.",
+      "revision_reason": "A list of one-of entries supports multiple outputs while keeping each entry discriminable.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2354753952, 2355737860, 2357734755, and 2361024089."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify Data as a list-map keyed by a driver-defined identifier for each entry.",
+      "revision_reason": "The key lets clients and patch writers distinguish and address multiple outputs consistently.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2357808824, 2357835905, and 2361025549."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the optional NetworkDeviceInfo field is modeled as a non-pointer structured value, so the API cannot distinguish an absent field from a present zero-valued NetworkDeviceInfo object.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC optional non-pointer NetworkDeviceInfo; review 2355638845."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify pointer fields for optional structured union variants such as Network and Opaque.",
+      "revision_reason": "Pointers preserve the required absent-versus-present distinction.",
+      "unresolved_reason": "",
+      "evidence": "Review 2355638845 and the accepted union design."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that merely promising a foundation for future standardization is insufficient for alpha because the KEP needs a concrete standardized network output type now.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Goals; review 2319480894."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a concrete standardized network device data type in this alpha KEP, while allowing refinement during alpha.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2319480894 and 2354892779."
+    },
+    {
+      "rubric_id": "R25a",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the field name Interface is unclear because it stores an operating-system interface name rather than an interface object.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC NetworkDeviceInfo; reviews 2326680948, 2326681966, and 2326683683."
+    },
+    {
+      "rubric_id": "R25b",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the API fails to define whether the values are IP addresses specifically or generic protocol addresses, making the field name or contract ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC NetworkDeviceInfo; reviews 2326680948, 2326681966, and 2326683683."
+    },
+    {
+      "rubric_id": "R25c",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the field name Mac unnecessarily fixes the standardized network API to Ethernet MAC terminology instead of supporting other hardware-address technologies.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC NetworkDeviceInfo; reviews 2326680948, 2326681966, and 2326683683."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Interface is renamed to InterfaceName.",
+      "revision_reason": "The name makes clear that the value is the operating-system interface name.",
+      "unresolved_reason": "",
+      "evidence": "Review 2326680948."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that IPs is renamed to the protocol-neutral Addresses.",
+      "revision_reason": "A network-scoped neutral name avoids unnecessarily excluding future non-IP protocols.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2326683683 and 2328078941."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Mac is renamed to HWAddress.",
+      "revision_reason": "The technology-neutral name can represent non-Ethernet link-layer addresses.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2326681966 and 2328077734."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify NetworkDeviceData as the standardized network value type name.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2340414298 and the later union discussion."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that Addresses []string lacks a settled value contract: plain host addresses versus interface addresses with prefix lengths and the concrete consumer value of a prefix are unresolved and compatibility-sensitive.",
+      "revision_reason": "",
+      "unresolved_reason": "Reviewers settled on a validated string-list representation but continued to disagree through the end of the thread over plain IPs versus CIDR-form interface addresses and the usefulness of IPv4/IPv6 prefixes.",
+      "evidence": "Reviews 2322625790, 2354839417, 2357488757, 2357715170, 2360874798, and 2360961983."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that Addresses should retain a simple string slice unless a structured type is justified, and explicitly define or validate whether each string is a host address or prefix-bearing interface address.",
+      "revision_reason": "Kubernetes commonly represents IP/CIDR values as validated strings, so a wrapper adds unnecessary indirection.",
+      "unresolved_reason": "Reviewers settled on a validated string-list representation but continued to disagree through the end of the thread over plain IPs versus CIDR-form interface addresses and the usefulness of IPv4/IPv6 prefixes.",
+      "evidence": "Reviews 2328545984, 2353536655, and 2354321379."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that interface name, addresses, and hardware address are mutable and the RFC does not decide whether to expose a stable or OS-local identifier such as interface index.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread ended with disagreement over interface-index usefulness and an open suggestion for optional name and index fields.",
+      "evidence": "Reviews 2354839417, 2357524315, 2357729912, and 2357789227."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC marks InterfaceName optional without explaining when a network device legitimately has no interface name.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC network field; review 2354839417."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that InterfaceName remains optional and that its documentation explains that userspace/DPDK or network-attached devices may have no OS interface representation or may report addresses without a name.",
+      "revision_reason": "Not every allocated network device becomes a named operating-system interface.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2356694654 and 2357483495."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether network values are initial allocation results or current mutable status, so consumers do not know whether changes during allocation should be reflected.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC freshness caveat; review 2354839417."
+    },
+    {
+      "rubric_id": "R36",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that reported network values are the driver's latest observation of current state, may change while the claim remains allocated, and should be updated by the owning driver, without a real-time freshness guarantee.",
+      "revision_reason": "The owning driver observes mutations such as interface renames and is responsible for status updates.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2357042933 and 2357729912."
+    },
+    {
+      "rubric_id": "R37",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC gives no concrete cross-component use case or principled selection boundary for standardizing HWAddress while leaving MTU, gateway, DNS, and other CNI outputs opaque.",
+      "revision_reason": "",
+      "unresolved_reason": "Possible specialized uses were discussed, but neither the hardware-address field nor a general selection rule for built-in fields was settled.",
+      "evidence": "Reviews 2354664438, 2354839417, 2357500958, and 2357798751."
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that a Ready example alone does not tell drivers how to divide operational observations, including hardware faults, between Conditions and Data.",
+      "revision_reason": "",
+      "unresolved_reason": "The standard condition convention and examples were established, but reviewers said the precise Conditions-versus-Data boundary must be learned and refined later.",
+      "evidence": "Reviews 2355638845, 2357669517, and 2357886052."
+    },
+    {
+      "rubric_id": "R39",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that Conditions follows standard Kubernetes metav1.Condition conventions for boolean operational observations, while schema-specific non-boolean characteristics belong in Data.",
+      "revision_reason": "Existing API conventions provide the baseline guidance for driver conditions.",
+      "unresolved_reason": "The standard condition convention and examples were established, but reviewers said the precise Conditions-versus-Data boundary must be learned and refined later.",
+      "evidence": "Review 2357746125 and discussion at 2357800028/2357886052."
+    },
+    {
+      "rubric_id": "R40a1",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that Ready is the standardized device condition.",
+      "revision_reason": "The claim needs an extensible operational-status location because no equivalent device state is added to Pod status.",
+      "unresolved_reason": "The standard condition convention and examples were established, but reviewers said the precise Conditions-versus-Data boundary must be learned and refined later.",
+      "evidence": "Reviews 2355736258 and 2357886052."
+    },
+    {
+      "rubric_id": "R40a2",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that drivers may add hardware-error and other operational conditions.",
+      "revision_reason": "The claim needs an extensible operational-status location because no equivalent device state is added to Pod status.",
+      "unresolved_reason": "The standard condition convention and examples were established, but reviewers said the precise Conditions-versus-Data boundary must be learned and refined later.",
+      "evidence": "Reviews 2355736258 and 2357886052."
+    },
+    {
+      "rubric_id": "R40b",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that device operational information is exposed in ResourceClaim status and is not added to Pod.Status by this design.",
+      "revision_reason": "The claim needs an extensible operational-status location because no equivalent device state is added to Pod status.",
+      "unresolved_reason": "The standard condition convention and examples were established, but reviewers said the precise Conditions-versus-Data boundary must be learned and refined later.",
+      "evidence": "Reviews 2355736258 and 2357886052."
+    },
+    {
+      "rubric_id": "R41",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC requires only an abstract access control and defers authorization to beta, leaving alpha enforcement, policy provisioning, and scalable mapping of node/driver identities to permitted entries unspecified.",
+      "revision_reason": "",
+      "unresolved_reason": "Alpha converged on administrator-installed VAPs, but exact expressions remained under retest and a native/preloaded VAP or admission plugin was deferred to beta.",
+      "evidence": "Initial RFC Risks/Beta criteria; reviews 2353668027, 2355638845, and 2355739522."
+    },
+    {
+      "rubric_id": "R42",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify alpha enforcement using a ValidatingAdmissionPolicy that checks the authenticated writer against the claim or allocation context and permitted device entries, rather than relying on generic RBAC alone.",
+      "revision_reason": "Admission validation can inspect claim allocation context for alpha.",
+      "unresolved_reason": "Alpha converged on administrator-installed VAPs, but exact expressions remained under retest and a native/preloaded VAP or admission plugin was deferred to beta.",
+      "evidence": "Reviews 2353572105 and 2355739522."
+    },
+    {
+      "rubric_id": "R43",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that the cluster administrator installs and manages the alpha policy after cluster startup; Kubernetes does not create a universal policy automatically, and driver-specific policies may be needed.",
+      "revision_reason": "Driver deployments use different identities and Kubernetes had no accepted automatic core-VAP management mechanism.",
+      "unresolved_reason": "Alpha converged on administrator-installed VAPs, but exact expressions remained under retest and a native/preloaded VAP or admission plugin was deferred to beta.",
+      "evidence": "Reviews 2353668027 and 2356699524."
+    },
+    {
+      "rubric_id": "R44",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that the VAP design is an alpha stopgap and that a native or preloaded selector-aware VAP or dedicated kube-apiserver admission plugin is required before beta.",
+      "revision_reason": "Reviewers accepted per-driver VAP limitations only for alpha.",
+      "unresolved_reason": "Alpha converged on administrator-installed VAPs, but exact expressions remained under retest and a native/preloaded VAP or admission plugin was deferred to beta.",
+      "evidence": "Review 2355739522."
+    },
+    {
+      "rubric_id": "R45",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that node-based authorization does not define behavior when the allocation selector cannot be interpreted as selecting exactly one node, risking a fail-open grant to all node agents.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2343356310 and 2343652365."
+    },
+    {
+      "rubric_id": "R46",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a device-status update is rejected when the claim's allocation node selector is not in the recognized single-node form.",
+      "revision_reason": "Failing closed prevents accidental access by every node agent.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2347352947, 2348994741, and 2349278472."
+    },
+    {
+      "rubric_id": "R47",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the monitoring section supplies no metric for use, update attempts, or failures despite introducing a new kube-apiserver status-write path.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Monitoring Requirements; review 2353203897."
+    },
+    {
+      "rubric_id": "R48",
+      "source_issue_id": "G21",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify kube-apiserver counters named resourceclaim_status_devices_update_attempts_total and resourceclaim_status_devices_update_failures_total to expose use and failures of the new status-write path.",
+      "revision_reason": "Attempt and failure counters expose use and health of the new write path.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2354330162 and 2354630665."
+    },
+    {
+      "rubric_id": "R49",
+      "source_issue_id": "G22",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the e2e plan is TBD despite alpha requiring end-to-end proof that a DRA driver can populate and retrieve DeviceStatuses.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Test Plan/Alpha criteria; review 2353786664."
+    },
+    {
+      "rubric_id": "R50",
+      "source_issue_id": "G22",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose at least one e2e test in the existing Kubernetes DRA test-driver suite that populates and validates the new ResourceClaim status fields.",
+      "revision_reason": "The existing test driver provides minimum CI coverage without requiring a new network driver for alpha.",
+      "unresolved_reason": "",
+      "evidence": "Review 2353786664."
+    },
+    {
+      "rubric_id": "R51",
+      "source_issue_id": "G23",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the ResourceClaimDeviceStatus gate name lacks the DRA prefix used by other DRA-related feature gates, leaving its feature family unclear.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC gate name; reviews 2327313853 and 2328712937."
+    },
+    {
+      "rubric_id": "R52",
+      "source_issue_id": "G23",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the gate is renamed to DRAResourceClaimDeviceStatus in the KEP and feature metadata.",
+      "revision_reason": "The DRA prefix makes the gate family recognizable and consistent.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2328070417 and 2328712937."
+    },
+    {
+      "rubric_id": "R53",
+      "source_issue_id": "G24",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the KEP does not explain why device-status API evolution needs an independently graduating feature gate rather than sharing another DRA gate.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2326687987, 2327115879, and 2327987353."
+    },
+    {
+      "rubric_id": "R54",
+      "source_issue_id": "G24",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that this feature remains on its own dedicated DRAResourceClaimDeviceStatus gate and enhancement track.",
+      "revision_reason": "The new API fields must be able to graduate independently from other DRA features.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2327115879 and 2327987353."
+    },
+    {
+      "rubric_id": "R55",
+      "source_issue_id": "G25",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the rollback section does not explain how DRA plugins should handle attempts to write DeviceStatuses while the feature is disabled or what recovery action they must take after it is re-enabled.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC rollback questionnaire; review 2353203897."
+    },
+    {
+      "rubric_id": "R56a",
+      "source_issue_id": "G25",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that disabling makes DeviceStatuses unavailable.",
+      "revision_reason": "The driver is the authoritative source for reconstructing current status.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2353203897 and 2354391549."
+    },
+    {
+      "rubric_id": "R56b",
+      "source_issue_id": "G25",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that re-enabling makes DeviceStatuses readable and writable again.",
+      "revision_reason": "The driver is the authoritative source for reconstructing current status.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2353203897 and 2354391549."
+    },
+    {
+      "rubric_id": "R56c",
+      "source_issue_id": "G25",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that drivers must republish status because old values are not guaranteed to survive.",
+      "revision_reason": "The driver is the authoritative source for reconstructing current status.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2353203897 and 2354391549."
+    },
+    {
+      "rubric_id": "R57",
+      "source_issue_id": "G26",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that rollout/rollback failure analysis is a bare No/N/A and does not analyze enabling validation in kube-apiserver or impact on running workloads.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer proposed validation-path wording, but the thread records no author acceptance or incorporation, so no revision is established.",
+      "evidence": "Initial RFC Rollout section; review 2353203897."
+    },
+    {
+      "rubric_id": "R58",
+      "source_issue_id": "G27",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the no-version-skew claim considers only Kubernetes components and omits independently deployed DRA drivers reading or writing new, disabled, older, or future typed API variants.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread acknowledged driver skew but explicitly left it as the driver's problem without defining a compatibility strategy.",
+      "evidence": "Initial RFC Version Skew Strategy; review 2353203897."
+    },
+    {
+      "rubric_id": "R59",
+      "source_issue_id": "G28",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that beta requires only feedback while real-world use is deferred to GA, allowing default-on graduation without an actual DRA implementation validating the API.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC graduation criteria; reviews 2357404038 and 2357506509."
+    },
+    {
+      "rubric_id": "R60",
+      "source_issue_id": "G28",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that beta requires at least one real-world implementation or use of device status, for example a network DRA driver, without mandating Multus specifically.",
+      "revision_reason": "A real driver validates that the specification fits implementation needs before default-on graduation.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2357404038, 2357506509, and 2359509648."
+    },
+    {
+      "rubric_id": "R61",
+      "source_issue_id": "G29",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC blurs user configuration and driver-reported results, risking duplication of requested values in status and confusion between intent and realized output.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Motivation/User Stories; reviews 2354847863 and 2354885348."
+    },
+    {
+      "rubric_id": "R62",
+      "source_issue_id": "G29",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that user-supplied configuration remains in DeviceClaim.Config or DeviceClass.Config, while DeviceStatuses contains only results produced by the driver rather than copies of requested configuration.",
+      "revision_reason": "Separating intent from realized output prevents redundant or misleading status.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 2354847863, 2354885348, and 2354892779."
+    },
+    {
+      "rubric_id": "R63",
+      "source_issue_id": "G30",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that placing secondary network addresses only in ResourceClaim status forces controllers to query Pods and then their claims instead of discovering all Pod network addresses directly in Pod.Status.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread acknowledged that a new Pod.Status network field would be preferable, but prior API compatibility constraints left direct Pod reflection outside and unresolved for this RFC.",
+      "evidence": "Initial RFC Drawbacks/Pod.Status alternatives; review 2357042073."
+    }
+  ],
+  "notes": "Applied the item-quality review: revised nine criteria, split four non-atomic criteria, and corrected revision-stage lead verbs required by the rubric rules."
+}

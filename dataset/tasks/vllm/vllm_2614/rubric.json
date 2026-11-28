@@ -1,0 +1,106 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not state whether cached KV blocks are reset for each batch or remain reusable across later batches and request runs. Merely noting that zero-reference blocks are retained or that caching improves reuse does not identify this lifetime-scope ambiguity.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 13 and 43 retain zero-reference blocks without defining batch lifetime; discussion_thread.md lines 45-55 asks and answers the reset-per-batch question."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that automatic prefix caching enables cached KV-block reuse across different batches and request runs rather than resetting the cache after each batch. This does not imply disk-backed or process-restart persistence.",
+      "revision_reason": "Cross-batch and cross-run reuse enables the incremental, low-latency workload raised in review.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 49-55: the reviewer asks about cross-batch reuse and the reply says the feature automatically enables reuse across different batches and runs."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC uses a per-block prefix length as the final eviction tie-breaker but does not define whether it means the whole sequence's prefix length, the number of prefix tokens in that block, or the cumulative prefix through that block. Merely repeating that prefix length is a tie-breaker does not identify the ambiguity.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 15-25 introduces the attribute and tie-breaker without defining it; discussion_thread.md lines 79-99 enumerates the interpretations and resolves the choice."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a block's prefix length is the cumulative number of prefix tokens before and including that block (corresponding to its depth in the conceptual prefix tree), rather than a single shared full-sequence value or only the token count local to the block.",
+      "revision_reason": "The cumulative tree-depth value distinguishes deeper, leafward blocks for the eviction tie-breaker.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 89-99: the RFC author selects the cumulative-through-current-block interpretation and equates it with tree depth."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC's claimed advantages of the hash-table design over a KV-block tree are not substantiated against review showing that tree structures can provide equivalent matching while also exposing hierarchy for subtree eviction and request prioritization. Merely restating that hash tables are simpler or that trees are an alternative does not identify the disputed architectural justification.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion presents hash/tree equivalence arguments and tree-based counterexamples but records no accepted architectural decision or revised tradeoff analysis.",
+      "evidence": "initial_rfc.md lines 27-33 claims benefits over a trie; discussion_thread.md lines 61-70 and 111-139 disputes exclusivity of those benefits and describes subtree-aware operations and efficient tree matching."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC expresses each block's identity as hash(prefix tokens, current-block tokens) but leaves the hash-construction mechanics implicit, including whether the prefix contribution is computed incrementally. Review observes that this expression can be rewritten as hash(parent-block hash, current-block tokens), using zero as the first block's parent hash, but the thread does not establish that formulation as the intended design. Merely stating that hashes identify blocks or that hashing may be slow is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The reviewer observes a parent-hash-chain formulation, but no author response adopts it or otherwise specifies the intended hash-construction method.",
+      "evidence": "initial_rfc.md lines 5-8 gives the prefix-and-current-block hash expression without construction mechanics; discussion_thread.md lines 61-70 observes that it can be rewritten using a parent-block hash and a zero base for the first block."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define the cache-layout or movement mechanism required to move or reorganize KV-cache contents when tokens are removed from the middle.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion identifies middle-token removal and suggests possible metadata or reserved-block approaches, but selects no cache-layout, movement, or metadata policy.",
+      "evidence": "initial_rfc.md lines 29-38 claims attention-sink applicability and defers a holes-capable kernel; discussion_thread.md lines 61-73 and 111-121 identifies KV movement and metadata handling as outstanding concerns."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define compatibility between automatic prefix caching and quantized KV caching, even though KV precision materially affects how many prefixes fit in memory.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion reports the incompatibility and asks about FP8, but establishes neither required formats nor a design or delivery decision.",
+      "evidence": "initial_rfc.md lines 40-61 omits KV-cache precision; discussion_thread.md lines 141-168 reports the quantized-cache incompatibility, capacity impact, and an unanswered FP8 question."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define interoperability between automatic prefix caching and chunked prefill. Mentioning batching, partial blocks, or chunked prefill alone is insufficient unless the missing contract for caching and reusing prompts split into prefill chunks is identified.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion reports the incompatibility but makes no decision about required support or how prefill chunks map to reusable complete blocks.",
+      "evidence": "initial_rfc.md lines 38 and 40-61 discusses complete and partial blocks without chunked prefill; discussion_thread.md lines 145-150 reports that chunked prefill cannot be combined with prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that in a replicated or load-balanced deployment, achieving cache hits depends on routing requests to the instance holding the cached prefix, a gap not addressed by the RFC's per-instance block tables.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion advises preferential routing to the correct machine but specifies no routing key, affinity protocol, fallback, or ownership boundary.",
+      "evidence": "initial_rfc.md lines 46-51 defines global block tables without distributed scope; discussion_thread.md lines 145-149 says deployments need compatible load balancing and preferential routing to the correct machine."
+    }
+  ],
+  "notes": "Revised R6 to distinguish the RFC's implicit hash-construction mechanics from the reviewer's unaccepted parent-hash rewrite; all other source-supported items are preserved."
+}

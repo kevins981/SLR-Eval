@@ -1,0 +1,178 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses the same formula, but it calls the patch's removal of '- skb->len' wrong. It never identifies the original subtraction as the redundant arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses the same formula, but it calls the patch's removal of '- skb->len' wrong. It never identifies the original subtraction as the redundant arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 treats headroom plus skb->len as a reliable invariant and keeps reconstructing credit from live skb state. That contradicts the fragility the rubric item requires."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 treats headroom plus skb->len as a reliable invariant and keeps reconstructing credit from live skb state. That contradicts the fragility the rubric item requires."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions reading the length from the header, but it never changes inc/dec_rx_pkt to take an explicit u32 len parameter."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions reading the length from the header, but it never changes inc/dec_rx_pkt to take an explicit u32 len parameter."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses virtio_transport_recv_enqueue passing the receive length to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the stream dequeue path should pass the header length when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say dropped SEQPACKET packets leave unread data uncredited after partial reads or copy errors. That matches the rubric's charged-remainder gap."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say dropped SEQPACKET packets leave unread data uncredited after partial reads or copy errors. That matches the rubric's charged-remainder gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions say dropped SEQPACKET packets leave unread data uncredited after partial reads or copy errors. That matches the rubric's charged-remainder gap."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 says to use the full original length, possibly from the header, but places it inside dec_rx_pkt. It does not have seqpacket_do_dequeue pass hdr->len for every skb before freeing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says to use the full original length, possibly from the header, but places it inside dec_rx_pkt. It does not have seqpacket_do_dequeue pass hdr->len for every skb before freeing."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 calls the whole-buffer skb_pull workaround an unnecessary hack once accounting uses the original payload length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 calls the whole-buffer skb_pull workaround an unnecessary hack once accounting uses the original payload length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discards Patch 3's added pull, but it does not propose removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discards Patch 3's added pull, but it does not propose removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses SOCK_STREAM losing queued data when memcpy_to_msg fails."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes skb_peek retention for streams or unlinking only once the skb is empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 criticizes the reproducer's narrow coverage, not its reliance on pr_emerg instrumentation and manual inspection of output."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 criticizes the reproducer's narrow coverage, not its reliance on pr_emerg instrumentation and manual inspection of output."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test that checks the data can be read again afterward."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes a SEQPACKET invalid-buffer test but expects EFAULT. It omits the ENOMEM check and the follow-up MSG_DONTWAIT/EAGAIN read confirming the message was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes a SEQPACKET invalid-buffer test but expects EFAULT. It omits the ENOMEM check and the follow-up MSG_DONTWAIT/EAGAIN read confirming the message was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 14 rubric criteria.",
+  "notes": ""
+}

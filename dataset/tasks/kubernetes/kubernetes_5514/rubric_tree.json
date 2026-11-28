@@ -1,0 +1,349 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "4bada4621c5b22ea6cf2f92d4453efb45211a3c6317a6bfc864e507cfd654098",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of metric-backed invariant lifecycles, execution semantics, failure accountability, ownership, and maturity for Kubernetes end-to-end invariant testing.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Metric lifecycle and stability",
+        "description": "Identifies and resolves how metric stability tiers and instrumentation lifecycle affect metric-backed invariants.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R1a",
+            "rubric_id": "R1a",
+            "title": "Undefined metric stability tiers",
+            "description": "Identifies that eligible metric stability tiers are undefined, allowing metric instability rather than invariant violations to cause failures.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC permits metric-backed invariant checks but does not define eligible metric stability tiers. This matters because alpha or internal metrics lack compatibility guarantees, risking test failures due to metric stability levels rather than true invariant violations.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 193-196 and 313-315; discussion_thread.md Review 3194632838 (lines 166-176)."
+          },
+          {
+            "node_id": "L-R1b",
+            "rubric_id": "R1b",
+            "title": "Undefined metric lifecycle handling",
+            "description": "Identifies that handling of metric changes or removal is undefined, risking failures caused by instrumentation lifecycle changes.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC does not define how an invariant tracks or handles underlying metric changes or removal. This matters because a metric changing or disappearing can cause test failures due to instrumentation lifecycle rather than a violated cluster invariant.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 193-196 and 313-315; discussion_thread.md Review 3194632838 (lines 166-176)."
+          },
+          {
+            "node_id": "L-R2",
+            "rubric_id": "R2",
+            "title": "Permit unstable internal metrics",
+            "description": "Specifies that internal end-to-end invariant checks may use alpha or internal metrics and need not be limited to beta or stable metrics.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that invariant checks may use alpha or internal metrics and are not restricted to beta or stable metrics, because these are internal end-to-end CI checks rather than end-user-facing conformance contracts.",
+            "revision_reason": "Kubernetes needs tests for alpha and beta features, and metric stability guarantees aimed at end users are not the relevant boundary for non-conformance invariant checks.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md Review 3198328953 (lines 178-195); initial_rfc.md lines 309-311 exclude conformance."
+          },
+          {
+            "node_id": "L-R3",
+            "rubric_id": "R3",
+            "title": "Couple invariant and metric lifecycles",
+            "description": "Requires metric-backed invariants to change with their metrics and to be removed, demoted, or disabled when the metric or tested feature is removed.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must specify that a metric-backed invariant is lifecycle-coupled to its metric: metric changes require corresponding test changes, and removal of the metric or tested feature requires the invariant to be removed, demoted, or disabled rather than retained as a compatibility contract.",
+            "revision_reason": "Coupling the test lifecycle to the instrumentation prevents metric evolution or removal from becoming a persistent false failure.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md Reviews 3198328953 and 3205692363 (lines 184-195 and 344-350)."
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Execution semantics and constraints",
+        "description": "Covers incomplete-run behavior, the scope and scheduling of after-suite validation, and preservation of cheap, quick execution.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N3",
+            "title": "Incomplete suite runs",
+            "description": "Identifies sentinel and after-suite uncertainty for interrupted runs and defines the best-effort interpretation of their results.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Incomplete-run nondeterminism",
+                "description": "Identifies that interruption or timeout before the sentinel makes invariant execution and interpretation nondeterministic.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the sentinel test must run before ReportAfterSuite performs the invariant check, while the RFC does not document what happens when a randomized e2e run times out or is interrupted before that sentinel. Thus invariant execution and interpretation are nondeterministic for incomplete runs.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 297-307; discussion_thread.md Review 3199295699 (lines 206-216)."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Best-effort incomplete-run behavior",
+                "description": "Specifies no special guarantee for interrupted runs: sentinel scheduling and invariant execution are best-effort, and results are reliable only for complete suites.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that interrupted or timed-out runs receive no special guarantee: sentinel scheduling and invariant execution are best-effort, the invariant may or may not run, and invariant results are reliable only for complete suite runs. The proposed pre-run dry-run mechanism to force checking on partial runs was not adopted.",
+                "revision_reason": "An incomplete run is already incomplete evidence, and CI may terminate before ordinary tests or after-suite work completes regardless of special handling.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Reviews 3203345330, 3207889522, 3209027436, 3226891732, and 3226892056 (lines 265-277, 388-398, 425-435, and 529-545)."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "After-suite scope and ordering",
+            "description": "Clarifies the narrow report-like role of ReportAfterSuite and retains randomized stock Ginkgo scheduling instead of ordered suite phases.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13a",
+                "rubric_id": "R13a",
+                "title": "Unclear after-suite work scope",
+                "description": "Identifies that the RFC does not clearly distinguish narrow report-like status validation from general late-running test logic.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC describes ReportAfterSuite as running actual test logic without clearly distinguishing narrow, report-like cluster-status validation from general late tests, leaving what qualifies for ReportAfterSuite insufficiently clear despite the RFC's general read-only and cheap-code constraints.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 303-315; discussion_thread.md Review 3233936533 and response 3235572088 (lines 679-703)."
+              },
+              {
+                "node_id": "L-R13b",
+                "rubric_id": "R13b",
+                "title": "Unevaluated ordered-phase alternative",
+                "description": "Identifies that dedicated Early and Late ordered phases and their runner-maintenance tradeoff were not evaluated.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not evaluate using dedicated Early/Late ordered suite phases instead of sentinel tests plus ReportAfterSuite, so it leaves the alternative's applicability and runner-maintenance tradeoff unexplained.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 292-307; discussion_thread.md Review 3233936533 and responses 3235572088 and 3235595436 (lines 679-717)."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Limit after-suite invariant work",
+                "description": "Limits ReportAfterSuite to cheap, read-only cluster-status retrieval, validation, and reporting rather than arbitrary, mutable, expensive, or ordered tests.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that ReportAfterSuite is limited to report-like invariant work: cheaply fetching read-only cluster status such as metrics, validating it, and reporting invalid state, not arbitrary tests, mutable actions, expensive work, or intra-test ordering.",
+                "revision_reason": "The narrow read-only status check resembles an after-suite custom report and does not justify opening a general mechanism for late, mutable, or ordered tests.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Review 3235572088 (lines 689-703)."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Retain randomized stock scheduling",
+                "description": "Retains sentinel tests, ReportAfterSuite, and randomized stock Ginkgo scheduling instead of splitting the suite into Early and Late ordered phases.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the design retains sentinel tests plus ReportAfterSuite and stock Ginkgo scheduling: ordinary e2e tests remain randomized, and the suite is not customized or split into Early/Late ordered phases, with only the special invariant validation occurring after the suite.",
+                "revision_reason": "Custom ordering adds runner maintenance surface and migration complexity for a single special case, while ordered tests are undesirable in a shared-cluster suite.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Reviews 3235572088 and 3235595436 (lines 689-717)."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Unenforced cheapness constraint",
+            "description": "Identifies that the RFC provides no objective budget, timeout, review rule, or enforcement mechanism to keep invariant checks cheap and quick over time.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G7",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that although the RFC states invariant checks should remain cheap and quick, it does not specify how that property is preserved or enforced over time; merely repeating the qualitative requirement is insufficient.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion agreed that a cheapness limit was worth considering, but selected no objective budget, timeout, cheapness-specific review rule, or enforcement mechanism.",
+            "evidence": "initial_rfc.md lines 251-252, 273-277, and 313-315; discussion_thread.md Reviews 3235998316 and 3269160649 (lines 719-733 and 743-749)."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Failure accountability and ownership",
+        "description": "Defines responsibility for pull-request and periodic failures and requires both accountable individual owners and durable SIG routing.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Failure investigation responsibilities",
+            "description": "Identifies ambiguity in failure escalation and divides investigation duties among pull-request participants and invariant owners.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Ambiguous failure escalation",
+                "description": "Identifies that the sample guidance lacks a clear escalation threshold and responsibility boundary for pull-request and periodic failures.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the sample failure guidance tells a PR author merely to check the PR and periodic-job users to assign owners, without defining when a PR failure may be escalated or clearly dividing responsibility between PR authors and invariant owners. This risks either burdening every contributor with invariant debugging or flooding owners with unrelated PR failures.",
+                "revision_reason": "",
+                "unresolved_reason": "The policy-level responsibility boundary was agreed, but the literal failure-message wording, including exact issue-search and escalation phrasing, was deferred to implementation review.",
+                "evidence": "initial_rfc.md lines 317-323; discussion_thread.md Reviews 3199295699, 3203338420, 3203362574, 3207868658, and 3227439569 (lines 220-226, 251-263, 287-304, 380-386, and 547-553)."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Pull-request investigation first",
+                "description": "Requires pull-request authors, reviewers, or approvers to investigate causality before escalating an unrelated or uncertain invariant failure to its owners.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that for an invariant failure on a pull request, the PR author, reviewers, or approvers first investigate whether the PR caused it; only after that due diligence, if they cannot relate it to the PR or remain unsure, may they escalate to the documented invariant owners.",
+                "revision_reason": "Immediate owner escalation for every newly red PR test is noisy and does not scale, while the PR participants are best placed to investigate their change first.",
+                "unresolved_reason": "The policy-level responsibility boundary was agreed, but the literal failure-message wording, including exact issue-search and escalation phrasing, was deferred to implementation review.",
+                "evidence": "discussion_thread.md Reviews 3203338420, 3203362574, and 3204708421 (lines 251-263, 287-304, and 316-324)."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Owner follow-up for periodic failures",
+                "description": "Assigns periodic invariant failures and resulting bug follow-up to the documented invariant owners.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that failures in periodic jobs are for the documented invariant owners to follow up, including receiving assignment of the bug, rather than being left to unrelated contributors or general test owners.",
+                "revision_reason": "Periodic failures are the unambiguous signal that an invariant may be flaky or broken and require prompt action by owners with feature context.",
+                "unresolved_reason": "The policy-level responsibility boundary was agreed, but the literal failure-message wording, including exact issue-search and escalation phrasing, was deferred to implementation review.",
+                "evidence": "initial_rfc.md lines 243-257; discussion_thread.md Review 3203338420 (lines 251-263)."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Owner identity and routing",
+            "description": "Identifies and resolves the need for both named individual ownership and durable responsible-SIG routing.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Undefined ownership model",
+                "description": "Identifies that requirements for accountable individual owners, responsible-SIG routing, and any minimum owner count are not clearly defined.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not clearly require both accountable individual owners and durable SIG routing, leaving the use of individual GitHub handles versus a responsible SIG and any minimum owner count unresolved.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion established named individual owners plus the responsible SIG, but did not establish an exact minimum owner count beyond requiring a list of multiple owners, and noted that exact formatting or language might be revisited.",
+                "evidence": "initial_rfc.md lines 243-246 and 317-323; discussion_thread.md Reviews 3226886169, 3227585249, 3231084079, and 3231930229 (lines 497-503, 587-597, 602-614, and 655-661)."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Require individuals and SIG",
+                "description": "Requires each invariant to document both named individual GitHub owner(s) with feature context and a responsible SIG as non-interchangeable roles.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that each invariant documents both named individual GitHub owner(s) with feature context and its responsible SIG, and that the SIG and individual owner(s) are not interchangeable substitutes.",
+                "revision_reason": "Specific people provide accountable feature expertise, while the SIG provides durable escalation and issue routing when individuals move on.",
+                "unresolved_reason": "The discussion established named individual owners plus the responsible SIG, but did not establish an exact minimum owner count beyond requiring a list of multiple owners, and noted that exact formatting or language might be revisited.",
+                "evidence": "discussion_thread.md Reviews 3226886169, 3227585249, 3231084079, and 3231930229 (lines 497-503, 587-597, 602-614, and 655-661)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "Maturity and graduation",
+        "description": "Identifies the mismatch between feature-stage graduation and this test-framework policy, then defines direct stable or GA status.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R11",
+            "rubric_id": "R11",
+            "title": "Undefined policy maturity path",
+            "description": "Identifies that generic feature graduation criteria leave the maturity path for a non-feature-gated test-framework policy undefined.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC leaves generic alpha/beta/GA graduation criteria and an unsettled stage field even though invariant testing is a non-feature-gated test-framework policy rather than a cluster-facing feature with a staged rollout, leaving its maturity path undefined.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 423-487; discussion_thread.md Reviews 3187649751 and 3187711348 (lines 136-152)."
+          },
+          {
+            "node_id": "L-R12",
+            "rubric_id": "R12",
+            "title": "Adopt direct stable status",
+            "description": "Specifies that the policy bypasses separate alpha and beta stages and is marked directly stable or GA in the current release.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that this KEP bypasses separate alpha and beta stages and is marked directly stable/GA in the current release, rather than inventing a feature-gate maturity progression.",
+            "revision_reason": "This non-production, non-feature-gated decision and documentation mechanism has no release rollout that benefits from distinct alpha and beta stages.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md Reviews 3207388458, 3231930229, and 3231992161 (lines 362-370 and 655-677)."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups all 18 finalized criteria by four technical themes, preserves separate gap-identification and revision leaves, and uses source-issue subgroups only where they clarify related concerns."
+}

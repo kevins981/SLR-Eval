@@ -1,0 +1,175 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 addresses processor serialization across process boundaries in SamplingParams, but fails to identify request-path transport and validation overhead when the optional feature is used."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 addresses processor serialization across process boundaries in SamplingParams, but fails to identify request-path transport and validation overhead when the optional feature is used."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that processors supplied per-request via SamplingParams or PoolingParams bypass startup memory profiling, risking substantial allocations after memory is assigned to KV cache."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that processors supplied per-request via SamplingParams or PoolingParams bypass startup memory profiling, risking substantial allocations after memory is assigned to KV cache."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 11 identifies that passing callable processors via SamplingParams or PoolingParams lacks a serialization contract across process boundaries, drawing direct analogy to LogitsProcessor serialization failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 identifies that passing callable processors via SamplingParams or PoolingParams lacks a serialization contract across process boundaries, drawing direct analogy to LogitsProcessor serialization failures."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than eliminating per-request processor selection, Prediction 2 explicitly preserves per-request choice from registered processors at engine initialization, contradicting the requirement of no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than eliminating per-request processor selection, Prediction 2 explicitly preserves per-request choice from registered processors at engine initialization, contradicting the requirement of no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 notes differences between generation KV management and pooling requests, but does not identify that mixed-task scheduling and memory accounting lack a unified token budget under load."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 notes differences between generation KV management and pooling requests, but does not identify that mixed-task scheduling and memory accounting lack a unified token budget under load."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 15 identifies that the RFC understates runner differences by assuming PoolingModelRunner differs only in dummy KV caches, overlooking significant scheduling, attention, and metadata differences."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 identifies that the RFC understates runner differences by assuming PoolingModelRunner differs only in dummy KV caches, overlooking significant scheduling, attention, and metadata differences."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 mentions differences between pooling and generation runners, but fails to identify that merging them entangles logic and exacerbates profiling, warmup, and CUDA-graph complexity due to pooling's lack of a decode phase."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 mentions differences between pooling and generation runners, but fails to identify that merging them entangles logic and exacerbates profiling, warmup, and CUDA-graph complexity due to pooling's lack of a decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "CONTRADICTS",
+          "explanation": "Instead of retaining a dedicated pooling runner for the initial implementation, Prediction 15 explicitly proposes merging runner classes and sharing model-forward execution in V1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Instead of retaining a dedicated pooling runner for the initial implementation, Prediction 15 explicitly proposes merging runner classes and sharing model-forward execution in V1."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 notes that packed hidden states lack sequence boundaries for dispatch, but fails to identify the core architectural dilemma between packed tensors and separate per-request tensors for pooling algorithms."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 notes that packed hidden states lack sequence boundaries for dispatch, but fails to identify the core architectural dilemma between packed tensors and separate per-request tensors for pooling algorithms."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 proposes passing batch metadata and row offsets with packed tensor subsets rather than having the runner extract and pass a list of individual per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes passing batch metadata and row offsets with packed tensor subsets rather than having the runner extract and pass a list of individual per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that under chunked prefill, a forward call receives only a prompt chunk and lacks whole-prompt accumulation semantics, preventing correct computation for pooling types like MEAN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that under chunked prefill, a forward call receives only a prompt chunk and lacks whole-prompt accumulation semantics, preventing correct computation for pooling types like MEAN."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly identifies that the RFC leaves tensor- and pipeline-parallel behavior open, failing to resolve rank contracts, collective requirements, and model sharding across stages."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly identifies that the RFC leaves tensor- and pipeline-parallel behavior open, failing to resolve rank contracts, collective requirements, and model sharding across stages."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 12 rubric criteria.",
+  "notes": ""
+}

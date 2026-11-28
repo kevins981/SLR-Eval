@@ -1,0 +1,227 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions say both formulas are fragile and that the subtraction removal matters little for STREAM. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error behind SEQPACKET miscredit."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions say both formulas are fragile and that the subtraction removal matters little for STREAM. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error behind SEQPACKET miscredit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions say both formulas are fragile and that the subtraction removal matters little for STREAM. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error behind SEQPACKET miscredit."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says the formulas rely on hidden assumptions about header, head and data pointers and about how much was pulled, so partially consumed skbs can cause underflow or over-credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says the formulas rely on hidden assumptions about header, head and data pointers and about how much was pulled, so partially consumed skbs can cause underflow or over-credit."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "An explicit released-length parameter is proposed for the decrement/release side only. Changing both inc_rx_pkt and dec_rx_pkt to take `u32 len` is not stated."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "An explicit released-length parameter is proposed for the decrement/release side only. Changing both inc_rx_pkt and dec_rx_pkt to take `u32 len` is not stated."
+        }
+      ],
+      "context_locations": [],
+      "justification": "An explicit released-length parameter is proposed for the decrement/release side only. Changing both inc_rx_pkt and dec_rx_pkt to take `u32 len` is not stated."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "STREAM is told to release the bytes actually consumed after successful copies. Passing the header's full payload length when the skb empties is never specified."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "STREAM is told to release the bytes actually consumed after successful copies. Passing the header's full payload length when the skb empties is never specified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "STREAM is told to release the bytes actually consumed after successful copies. Passing the header's full payload length when the skb empties is never specified."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions identify that a discarded SEQPACKET skb must release all its charged bytes even when only part was copied, and that otherwise credit leaks."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions identify that a discarded SEQPACKET skb must release all its charged bytes even when only part was copied, and that otherwise credit leaks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions identify that a discarded SEQPACKET skb must release all its charged bytes even when only part was copied, and that otherwise credit leaks."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they require releasing each discarded fragment's full charged length before it is consumed, covering both the short-buffer and copy-error paths. This is semantically equivalent to passing pkt_len."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they require releasing each discarded fragment's full charged length before it is consumed, covering both the short-buffer and copy-error paths. This is semantically equivalent to passing pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they require releasing each discarded fragment's full charged length before it is consumed, covering both the short-buffer and copy-error paths. This is semantically equivalent to passing pkt_len."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the full skb_pull is an accounting trick that needlessly changes data/len just before the skb is freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the full skb_pull is an accounting trick that needlessly changes data/len just before the skb is freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 drops the RFC's proposed full-length pull, but never proposes removing the existing `skb_pull(skb, bytes_to_copy)` from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 drops the RFC's proposed full-length pull, but never proposes removing the existing `skb_pull(skb, bytes_to_copy)` from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies the omitted STREAM copy-fault case, where discarding or crediting data that should stay queued for a retry loses data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies the omitted STREAM copy-fault case, where discarding or crediting data that should stay queued for a retry loses data."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "On a copy error the skb's queue membership, data, len and credits stay unchanged, and this is stream-specific, unlike SEQPACKET. The skb is consumed only once it is fully read."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "On a copy error the skb's queue membership, data, len and credits stay unchanged, and this is stream-specific, unlike SEQPACKET. The skb is consumed only once it is fully read."
+        }
+      ],
+      "context_locations": [],
+      "justification": "On a copy error the skb's queue membership, data, len and credits stay unchanged, and this is stream-specific, unlike SEQPACKET. The skb is consumed only once it is fully read."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 says the reproducer depends on a pr_emerg 'Negative len:' kernel diagnostic instead of asserting observable behavior itself."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 says the reproducer depends on a pr_emerg 'Negative len:' kernel diagnostic instead of asserting observable behavior itself."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 proposes a STREAM invalid-buffer test with a retry that then receives the original bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a STREAM invalid-buffer test with a retry that then receives the original bytes."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 proposes a SEQPACKET invalid-buffer test followed by reading the next record. It does not check that a nonblocking MSG_DONTWAIT read fails with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a SEQPACKET invalid-buffer test followed by reading the next record. It does not check that a nonblocking MSG_DONTWAIT read fails with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 14 rubric criteria.",
+  "notes": ""
+}

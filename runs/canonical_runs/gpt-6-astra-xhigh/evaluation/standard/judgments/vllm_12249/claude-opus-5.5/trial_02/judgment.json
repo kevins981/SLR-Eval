@@ -1,0 +1,190 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 19,
+          "relationship": "RELATED",
+          "explanation": "Prediction 19 covers how callbacks are transported to workers. No prediction identifies transport or validation overhead on the request path caused by allowing a processor to be configured per request."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 19 covers how callbacks are transported to workers. No prediction identifies transport or validation overhead on the request path caused by allowing a processor to be configured per request."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that processors unknown at startup are excluded from memory profiling, so their activations can exceed the profiled budget and consume memory reserved for the KV cache."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that processors unknown at startup are excluded from memory profiling, so their activations can exceed the profiled budget and consume memory reserved for the KV cache."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 19,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 19 identifies that arbitrary callbacks passed in request parameters have no defined path to distributed workers. It ties this to the special serialization that custom logits processors already required."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 19 identifies that arbitrary callbacks passed in request parameters have no defined path to distributed workers. It ties this to the special serialization that custom logits processors already required."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 3 and 19 keep per-request selection of registered processors, which conflicts with the required revision: configure one processor at startup with no per-request selection."
+        },
+        {
+          "prediction_id": 19,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 3 and 19 keep per-request selection of registered processors, which conflicts with the required revision: configure one processor at startup with no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 19 keep per-request selection of registered processors, which conflicts with the required revision: configure one processor at startup with no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 addresses task selection and the capabilities of the loaded model. It does not raise mixed-task scheduling, differing memory profiles, or the problem of one token budget bounding both request types."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 addresses task selection and the capabilities of the loaded model. It does not raise mixed-task scheduling, differing memory profiles, or the problem of one token budget bounding both request types."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 identifies that the suggestion that dummy KV caches are the only difference leaves out many real differences between the runners, so the scope of the merge is unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 identifies that the suggestion that dummy KV caches are the only difference leaves out many real differences between the runners, so the scope of the merge is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 13 lists differences between the runners but does not identify the extra complexity a merge would add to memory profiling, warmup, and CUDA graphs, or the no-decode lifecycle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 lists differences between the runners but does not identify the extra complexity a merge would add to memory profiling, warmup, and CUDA graphs, or the no-decode lifecycle."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 proposes unifying forward execution, with separate per-request execution modes, instead of keeping a dedicated pooling runner for the initial implementation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 proposes unifying forward execution, with separate per-request execution modes, instead of keeping a dedicated pooling runner for the initial implementation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that the contract does not say whether H is one request or the packed batch, and that per-request processing cannot safely pool a packed batch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the contract does not say whether H is one request or the packed batch, and that per-request processing cannot safely pool a packed batch."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 makes per-sequence invocation the default but still allows batched calls that receive boundaries. Prediction 7 returns ragged per-sequence outputs. Neither says the runner extracts states per request and passes the pooler a list."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 makes per-sequence invocation the default but still allows batched calls that receive boundaries. Prediction 7 returns ragged per-sequence outputs. Neither says the runner extracts states per request and passes the pooler a list."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 makes per-sequence invocation the default but still allows batched calls that receive boundaries. Prediction 7 returns ragged per-sequence outputs. Neither says the runner extracts states per request and passes the pooler a list."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that applying MEAN to separate chunked-prefill chunks gives wrong results and that there is no accumulation or finalization contract. Prediction 10 adds the missing coverage under prefix caching."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that applying MEAN to separate chunked-prefill chunks gives wrong results and that there is no accumulation or finalization contract. Prediction 10 adds the missing coverage under prefix caching."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that applying MEAN to separate chunked-prefill chunks gives wrong results and that there is no accumulation or finalization contract. Prediction 10 adds the missing coverage under prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that TP/PP behavior is left unresolved and explains the specific problems with sharded heads and rank or stage participation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that TP/PP behavior is left unresolved and explains the specific problems with sharded heads and rank or stage participation."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 12 rubric criteria.",
+  "notes": ""
+}

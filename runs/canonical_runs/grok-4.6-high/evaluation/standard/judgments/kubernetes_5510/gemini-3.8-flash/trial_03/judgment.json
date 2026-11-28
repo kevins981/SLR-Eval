@@ -1,0 +1,435 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 identifies that PreEnqueueResult causes a compile-time break for plugins, but fails to identify that breaking the signature is unnecessary because framework.Status already contains plugin reasons/messages."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that PreEnqueueResult causes a compile-time break for plugins, but fails to identify that breaking the signature is unnecessary because framework.Status already contains plugin reasons/messages."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 6 proposes adding a dedicated message field to Status or introducing an optional plugin interface with opt-out, directly contradicting the requirement to take rejection messages implicitly from existing framework.Status without dedicated fields."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes adding a dedicated message field to Status or introducing an optional plugin interface with opt-out, directly contradicting the requirement to take rejection messages implicitly from existing framework.Status without dedicated fields."
+    },
+    {
+      "rubric_id": "R3a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 addresses empty-message opt-out causing the scheduler to potentially not report blocked DRA pods, but focuses on informer cache lag and proposes keeping opt-out rather than identifying that opt-out makes status incomplete."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 addresses empty-message opt-out causing the scheduler to potentially not report blocked DRA pods, but focuses on informer cache lag and proposes keeping opt-out rather than identifying that opt-out makes status incomplete."
+    },
+    {
+      "rubric_id": "R3b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 explicitly identifies that when Plugin A reports and later Plugin B rejects with an empty message, Plugin A's stale message remains visible, misleading users about which plugin blocked the Pod."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 explicitly identifies that when Plugin A reports and later Plugin B rejects with an empty message, Plugin A's stale message remains visible, misleading users about which plugin blocked the Pod."
+    },
+    {
+      "rubric_id": "R4a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 4, 5, and 6 explicitly retain plugin-level empty-message opt-outs, directly contradicting the requirement that every PreEnqueue plugin reports rejection messages on every rejection with no opt-out."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 4, 5, and 6 explicitly retain plugin-level empty-message opt-outs, directly contradicting the requirement that every PreEnqueue plugin reports rejection messages on every rejection with no opt-out."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 4, 5, and 6 explicitly retain plugin-level empty-message opt-outs, directly contradicting the requirement that every PreEnqueue plugin reports rejection messages on every rejection with no opt-out."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4, 5, and 6 explicitly retain plugin-level empty-message opt-outs, directly contradicting the requirement that every PreEnqueue plugin reports rejection messages on every rejection with no opt-out."
+    },
+    {
+      "rubric_id": "R4b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 specifies that when the rejecting plugin reports a different message, the new message replaces the previous one so the Pod condition aligns with the current rejector rather than leaving stale text."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 specifies that when the rejecting plugin reports a different message, the new message replaces the previous one so the Pod condition aligns with the current rejector rather than leaving stale text."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that immediate asynchronous dispatch and caching fail to centrally suppress short-lived rejection states or adequately reduce API-server traffic."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies a framework-owned hardcoded five-second delay before asynchronously dispatching PreEnqueue rejection status patches."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 specifies per-Pod deduplication by comparing the new rejection message against the in-flight cache and current Pod condition, skipping the patch and event when identical."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 specifies per-Pod deduplication by comparing the new rejection message against the in-flight cache and current Pod condition, skipping the patch and event when identical."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 specifies using the asynchronous PodStatusPatch dispatcher for clearing NotReadyForScheduling, but does not propose or specify using a delayed dispatch path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies using the asynchronous PodStatusPatch dispatcher for clearing NotReadyForScheduling, but does not propose or specify using a delayed dispatch path."
+    },
+    {
+      "rubric_id": "R9a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses dispatcher merging issues for set-then-clear and Unschedulable overwrites, but does not identify the risk of a stale rejection being written after a newer rejection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses dispatcher merging issues for set-then-clear and Unschedulable overwrites, but does not identify the risk of a stale rejection being written after a newer rejection."
+    },
+    {
+      "rubric_id": "R9b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that the API dispatcher fails to drop set-then-clear pairs because Merge copies the old condition, risking keeping and writing a pending rejection after PreEnqueue succeeds."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that the API dispatcher fails to drop set-then-clear pairs because Merge copies the old condition, risking keeping and writing a pending rejection after PreEnqueue succeeds."
+    },
+    {
+      "rubric_id": "R10a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 5 address replacing messages on condition updates or replacing pending writes with Unschedulable patches, but neither specifies that a newer PreEnqueue rejection cancels or replaces obsolete pending rejection content."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 5 address replacing messages on condition updates or replacing pending writes with Unschedulable patches, but neither specifies that a newer PreEnqueue rejection cancels or replaces obsolete pending rejection content."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 5 address replacing messages on condition updates or replacing pending writes with Unschedulable patches, but neither specifies that a newer PreEnqueue rejection cancels or replaces obsolete pending rejection content."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly specifies that on success, a clear cancels an unexecuted NotReadyForScheduling set for the same Pod in the dispatcher."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly specifies that on success, a clear cancels an unexecuted NotReadyForScheduling set for the same Pod in the dispatcher."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 notes that the RFC relies on dropping set-then-clear pairs without functional dispatcher support, but does not frame the gap around cached rejection messages falsely assuming persisted status."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes that the RFC relies on dropping set-then-clear pairs without functional dispatcher support, but does not frame the gap around cached rejection messages falsely assuming persisted status."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 specify that clearing an unexecuted rejection cancels the pending set and becomes a no-op when the condition is absent on the Pod, dispatching no API call."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 specify that clearing an unexecuted rejection cancels the pending set and becomes a no-op when the condition is absent on the Pod, dispatching no API call."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 7 specify that clearing an unexecuted rejection cancels the pending set and becomes a no-op when the condition is absent on the Pod, dispatching no API call."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the gap concerning whether message changes restart delayed dispatch timers and potentially postpone status updates indefinitely."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that subsequent message changes must not restart an enqueued update's five-second timer."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 discusses Event delivery under the queue lock and missing event fields, but does not identify the RFC's failure to account for Event traffic in scalability and load analysis."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 discusses Event delivery under the queue lock and missing event fields, but does not identify the RFC's failure to account for Event traffic in scalability and load analysis."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 9 couples Event emission to status patch dispatch rather than emitting on every rejection, but lacks the framework's delayed dispatch mechanism."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 couples Event emission to status patch dispatch rather than emitting on every rejection, but lacks the framework's delayed dispatch mechanism."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that the RFC incorrectly tells Cluster Autoscaler to treat NotReadyForScheduling as a scale-up trigger for DRA claims, conflating PreEnqueue gating with Unschedulable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that the RFC incorrectly tells Cluster Autoscaler to treat NotReadyForScheduling as a scale-up trigger for DRA claims, conflating PreEnqueue gating with Unschedulable."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 states that Cluster Autoscaler and similar provisioners must ignore NotReadyForScheduling and not treat it as a scale-up trigger."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 states that Cluster Autoscaler and similar provisioners must ignore NotReadyForScheduling and not treat it as a scale-up trigger."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 identifies the contradiction of graduating to Beta enabled-by-default while the code no-ops when SchedulerAsyncAPICalls is disabled and PRR dependencies erroneously answers No."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 identifies the contradiction of graduating to Beta enabled-by-default while the code no-ops when SchedulerAsyncAPICalls is disabled and PRR dependencies erroneously answers No."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 rejects synchronous fallback and requires SchedulerAsyncAPICalls, but specifies it as a silent runtime no-op rather than a codified feature-gate dependency preventing enablement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 rejects synchronous fallback and requires SchedulerAsyncAPICalls, but specifies it as a silent runtime no-op rather than a codified feature-gate dependency preventing enablement."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 proposes starting at Alpha default-off, but bases graduation on DRA policy and dispatcher testing rather than conditional default enablement tied to SchedulerAsyncAPICalls in v1.35."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 proposes starting at Alpha default-off, but bases graduation on DRA policy and dispatcher testing rather than conditional default enablement tied to SchedulerAsyncAPICalls in v1.35."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the gang-scheduling user story conflates gang formation with cluster resource feasibility checks."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes revising the gang-scheduling example to limit PreEnqueue to workload existence and pod quorum while deferring node resource checks."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that changing incidental details like victim Pod names undermine exact-string deduplication and cause redundant status updates."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes guidance for plugins to keep rejection messages simple, generic, and stable across evaluations."
+    },
+    {
+      "rubric_id": "R28",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 notes that the RFC snippet presents a naive loop omitting the real queue's early return, but frames it as an internal queue bug rather than prose ambiguity regarding first-rejection short-circuiting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 notes that the RFC snippet presents a naive loop omitting the real queue's early return, but frames it as an internal queue bug rather than prose ambiguity regarding first-rejection short-circuiting."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 specifies hooking reporting into existing runPreEnqueuePlugins logic rather than replacing it, but does not explicitly specify the framework contract that PreEnqueue short-circuits at the first rejecting plugin without aggregation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 specifies hooking reporting into existing runPreEnqueuePlugins logic rather than replacing it, but does not explicitly specify the framework contract that PreEnqueue short-circuits at the first rejecting plugin without aggregation."
+    },
+    {
+      "rubric_id": "R30",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 identifies the unsettled conflict between the goal of unifying SchedulingGated reporting in the scheduler versus leaving apiserver ownership intact, risking scheduler rejections overwriting apiserver conditions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 identifies the unsettled conflict between the goal of unifying SchedulingGated reporting in the scheduler versus leaving apiserver ownership intact, risking scheduler rejections overwriting apiserver conditions."
+    },
+    {
+      "rubric_id": "R31",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that deduplication fails to prevent multi-pod workload bursts or that Kubernetes lacks cross-object status batching to solve this problem."
+    }
+  ],
+  "overall_summary": "Satisfied 10 of 33 rubric criteria.",
+  "notes": ""
+}

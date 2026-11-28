@@ -1,0 +1,1016 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "1e00d0bf3757b7095c28b728fa61017f1e148cc233dc966d46effef78384efe9",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the TVMScript metaprogramming RFC across safe evaluation, Builder and parser architecture, extensibility, tooling, feature scope, and design tradeoffs.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Safe parse-time metaprogramming",
+        "description": "Requirements for bounded parse-time execution, captured values and helpers, diagnostics, runtime checking, and the shared evaluation mechanism.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Eval and exec boundaries",
+            "description": "Identify the unexplained risks and rationale of eval and exec, then define their trusted inputs and assignment-semantics purpose.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Unexplained eval and exec risks",
+                "description": "Identify the missing necessity, trust boundary, timing, control-flow, and untrusted-input security discussion for parse-time eval and exec.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC proposes parse-time Python eval/exec without explaining their necessity, trust boundary, or misuse/security implications, even though evaluation may execute code at a different time or control-flow point than ordinary Python and is unsafe for untrusted input.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, Parse-time evaluation; discussion_thread.md review comments on eval/exec security and timing (2022-07-07 and 2022-07-27 replies)."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Bound evaluated inputs",
+                "description": "Restrict evaluation to user-source fragments or controlled templates and prohibit its use on untrusted source.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that eval/exec inputs are restricted to user-source fragments or tightly controlled templates so the parser does not introduce unknown injected code, and that this facility still must not be used on untrusted source.",
+                "revision_reason": "This bounds evaluation to code the user authored or an equivalent controlled binding and prevents silently executing unknown code.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite replies of 2022-07-07 and 2022-07-27."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Exec for assignment semantics",
+                "description": "Explain that controlled exec faithfully binds nested and starred Python assignment targets without reimplementing assignment semantics.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that exec is necessary to reproduce Python assignment-target semantics for arbitrarily nested and starred destructuring by binding a previously evaluated RHS through a controlled temporary, avoiding a partial reimplementation of Python assignment.",
+                "revision_reason": "Python LHS patterns such as `a, (b, *c, _), d` are substantially simpler and more faithful to bind using Python's own semantics.",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC synthesized assignment example; discussion_thread.md, yelite reply of 2022-07-07."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Capture boundary and failures",
+            "description": "Identify and resolve the undefined automatic-capture type boundary and uncaptured-reference failure behavior.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R4a",
+                "rubric_id": "R4a",
+                "title": "Undefined capture types",
+                "description": "Identify that primitive and advanced capture do not define a concrete public capture-type boundary.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's terms 'primitive' automatic capture and 'advanced' explicit capture do not define the concrete public capture-type boundary.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, Parse-time evaluation; discussion_thread.md capture questions and yelite replies of 2022-07-06."
+              },
+              {
+                "node_id": "L-R4b",
+                "rubric_id": "R4b",
+                "title": "Undefined uncaptured failure",
+                "description": "Identify that failure behavior for an uncaptured reference is unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define the failure behavior for an uncaptured reference.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, Parse-time evaluation; discussion_thread.md capture questions and yelite replies of 2022-07-06."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Automatic capture types",
+                "description": "Limit automatic capture to int, str, float, and None, requiring explicit capture for all other values, including functions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that only int, str, float, and None are captured automatically, while every other value, including a function, requires explicit capture.",
+                "revision_reason": "The restricted implicit set was accepted as safe while explicit capture makes evaluation of nontrivial values intentional.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite replies of 2022-07-06 and 2022-07-27."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Explicit-capture diagnostic",
+                "description": "Require a detailed explicit-capture error for references that are neither automatically nor explicitly captured.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify a detailed error explaining that explicit capture is required when code references a value that is neither automatically captured nor explicitly listed.",
+                "revision_reason": "A targeted diagnostic compensates for the intentional difference from ordinary Python closure behavior.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Captured helper contracts",
+            "description": "Identify and define the argument and result contracts for captured host helpers used by F4.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R8a",
+                "rubric_id": "R8a",
+                "title": "Undefined helper arguments",
+                "description": "Identify that F4 leaves unclear whether captured helpers accept non-IR captured values.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that F4 does not define the argument contract for captured host helpers, leaving unclear whether they accept non-IR captured values.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC F4; discussion_thread.md review question on `List[Expr] -> Stmt` and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R8b",
+                "rubric_id": "R8b",
+                "title": "Undefined helper results",
+                "description": "Identify that F4 leaves unclear whether captured helpers may return constructs beyond expression mappings.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that F4 does not define the result contract for captured host helpers, leaving unclear whether they can produce constructs other than expression-to-expression mappings.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC F4; discussion_thread.md review question on `List[Expr] -> Stmt` and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Flexible helper arguments",
+                "description": "State that helper arguments have no fixed extra TVMScript restriction and may include arbitrary explicitly captured outer values.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that TVMScript imposes no fixed additional restriction on a captured helper's argument types because arguments may include arbitrary explicitly captured outer-scope values.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Contextual helper results",
+                "description": "Define valid helper results according to the consuming target IR construct rather than a universal signature.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a captured helper's valid return value is determined by the target IR construct consuming it, rather than by a universal signature.",
+                "revision_reason": "The target IR's language rules determine which result is valid at each insertion point.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Evaluation errors and checking",
+            "description": "Identify missing error propagation and runtime type contracts, then define diagnostic integration and the intended checking direction.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R28a",
+                "rubric_id": "R28a",
+                "title": "Undefined failure propagation",
+                "description": "Identify the missing contract for converting eval-invoked Builder failures into precise, source-located TVMScript diagnostics.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not define how failures or exceptions raised inside eval-invoked IRBuilder calls are propagated and transformed into precise, source-located TVMScript diagnostics.",
+                "revision_reason": "",
+                "unresolved_reason": "Precise propagation of individual argument spans and the complete general runtime type-checking contract remain unspecified.",
+                "evidence": "discussion_thread.md tkonolige error example of 2022-08-03 and junrushao reply of 2022-08-04."
+              },
+              {
+                "node_id": "L-R28b",
+                "rubric_id": "R28b",
+                "title": "Incomplete runtime type contract",
+                "description": "Identify the missing complete runtime argument type-checking and argument-span contract for eval-invoked Builder calls.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not define a complete runtime argument type-checking and argument-span contract for eval-invoked IRBuilder calls (such as when an argument has the wrong runtime type).",
+                "revision_reason": "",
+                "unresolved_reason": "Precise propagation of individual argument spans and the complete general runtime type-checking contract remain unspecified.",
+                "evidence": "discussion_thread.md tkonolige error example of 2022-08-03 and junrushao reply of 2022-08-04."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Unified diagnostic pathway",
+                "description": "Route parser and Builder failures through TVM DiagnosticContext and rendering instead of exposing raw exceptions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that parser and IRBuilder failures use TVM's existing DiagnosticContext and rendering pathway, rather than exposing raw eval or builder exceptions to the user.",
+                "revision_reason": "This keeps error reporting consistent with the current TVMScript parser.",
+                "unresolved_reason": "Precise propagation of individual argument spans and the complete general runtime type-checking contract remain unspecified.",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-04."
+              },
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Finer runtime checking",
+                "description": "State the direction toward finer-grained expression interpretation and runtime checking beyond specially handled buffer intrinsics.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state the intended general direction of interpreting expressions at finer granularity and applying runtime type checking to IRBuilder-call values beyond the current small set of specially handled buffer intrinsics.",
+                "revision_reason": "Fine-grained interpretation and runtime checks were the established design direction for improving parameter-specific diagnostics.",
+                "unresolved_reason": "Precise propagation of individual argument spans and the complete general runtime type-checking contract remain unspecified.",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-04."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Shared feature mechanism",
+            "description": "Identify and clarify that F3 and F4 share the parse-time evaluation and IRBuilder path used by F1 and F2.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R43",
+                "rubric_id": "R43",
+                "title": "Unstated common path",
+                "description": "Identify that the reference explanation omits the common implementation path for the guide's F3 and F4 examples.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the guide gives F3 and F4 examples while the reference explanation initially describes only the F1/F2 parse-time-evaluation mechanism, leaving F3/F4's common implementation path unstated.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC guide/reference sections; discussion_thread.md review comment and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R44",
+                "rubric_id": "R44",
+                "title": "Unified evaluation path",
+                "description": "State that F3 and F4 use the same parse-time evaluation and IRBuilder-call mechanism as F1 and F2.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that F3 and F4 use the same parse-time evaluation and IRBuilder-call mechanism as F1 and F2, rather than separate parser mechanisms.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "Builder architecture and semantics",
+        "description": "Requirements for the public Builder API, contextual state ownership, compute construction, semantic equivalence, and visitor interaction with Builder state.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "Builder API and migration",
+            "description": "Identify namespace and coexistence problems, then distinguish the new Builder API and define migration from the legacy builder.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R11a",
+                "rubric_id": "R11a",
+                "title": "Builder naming collision",
+                "description": "Identify naming confusion and collisions between another IRBuilder and tvm.tir.ir_builder.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that introducing another IRBuilder without a distinct public namespace creates naming confusion and namespace collisions with `tvm.tir.ir_builder`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC IRBuilder API; discussion_thread.md reviews on existing `tvm.tir.ir_builder` and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R11b",
+                "rubric_id": "R11b",
+                "title": "Missing coexistence plan",
+                "description": "Identify the lack of a migration or coexistence plan for overlapping TIR-authoring paths.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the lack of a migration or coexistence plan for `tvm.tir.ir_builder`, leading to overlapping TIR-authoring paths.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC IRBuilder API; discussion_thread.md reviews on existing `tvm.tir.ir_builder` and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Distinct Builder namespace",
+                "description": "Expose Builder through tvm.script.builder with Builder as the entry point, distinct from the legacy API.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the new API is exposed as `tvm.script.builder`, with `Builder` as its entry point, to distinguish it from `tvm.tir.ir_builder`.",
+                "revision_reason": "The separate module and entry-point name avoid the collision with the legacy API.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Legacy builder migration",
+                "description": "State the long-term plan to deprecate tvm.tir.ir_builder and migrate its uses to TVMScript Builder.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the long-term plan is to deprecate the less-maintained `tvm.tir.ir_builder` and migrate its use cases to the new TVMScript Builder.",
+                "revision_reason": "Migration avoids indefinitely maintaining overlapping builders and moves legacy use cases to the builder that tracks current TIR features.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06 and tkonolige follow-up of 2022-07-13."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Context ownership and handlers",
+            "description": "Identify unresolved context-sensitive dispatch, assign construction context to IRBuilder, delimit parser state, and explain rejected class-based alternatives.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Unspecified contextual dispatch",
+                "description": "Identify that per-node dispatch leaves context-sensitive interpretation and contextual-state ownership unspecified.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that per-AST-node dispatch initially leaves context-sensitive interpretation and ownership of contextual state unspecified, so identical AST forms may need different behavior based on their enclosing IR construction context.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC registration sketch; discussion_thread.md tkonolige context examples and junrushao reply of 2022-08-03."
+              },
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Builder context stack",
+                "description": "Make IRBuilder own active construction contexts and IR-dependent state so operations interpret themselves against enclosing frames.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that IRBuilder owns a stack of active construction contexts and keeps IR-dependent contextual state there, so operations such as `T.block_attr` interpret themselves relative to an enclosing builder frame.",
+                "revision_reason": "A shared builder context gives parsed and imperative construction the same contextual semantics.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-03."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Thin parser state",
+                "description": "Keep symbol-table and traversal bookkeeping in the parser while delegating IR construction context to IRBuilder.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the parser is a thin wrapper that retains its symbol table and traversal/dispatch bookkeeping but delegates IR construction context to IRBuilder rather than duplicating that state.",
+                "revision_reason": "Delegation prevents parser and imperative-builder context logic from diverging.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-03; initial RFC parser description."
+              },
+              {
+                "node_id": "L-R22a",
+                "rubric_id": "R22a",
+                "title": "Avoid duplicate context logic",
+                "description": "State that a stateful per-language parser was rejected because it would duplicate IRBuilder context logic.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that a stateful per-language parser design was considered and rejected because it would duplicate IRBuilder context logic.",
+                "revision_reason": "The discussion explicitly established both disadvantages of the stateful parser alternative.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, tkonolige proposal and junrushao reply of 2022-08-03."
+              },
+              {
+                "node_id": "L-R22b",
+                "rubric_id": "R22b",
+                "title": "Avoid fixed dialect hierarchy",
+                "description": "State that a stateful per-language parser was rejected because fixed parent/sub-language relationships generalize poorly.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that a stateful per-language parser design was considered and rejected because it would encode a fixed parent/sub-language relationship that generalizes poorly to additional dialects.",
+                "revision_reason": "The discussion explicitly established both disadvantages of the stateful parser alternative.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, tkonolige proposal and junrushao reply of 2022-08-03."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Free-function handlers",
+                "description": "Keep registered node handlers as free functions instead of wrapping them in a static-method namespace class.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that registered node handlers remain free functions rather than being wrapped in a class used only as a static-method namespace.",
+                "revision_reason": "A static-only wrapper class adds no state or semantics beyond the file namespace and may misleadingly invite instantiation.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Registration Logic response of 2022-07-28."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Compute sugar implementation",
+            "description": "Identify and resolve the unspecified expansion and implementation ownership of T.compute sugar.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R34",
+                "rubric_id": "R34",
+                "title": "Unspecified compute expansion",
+                "description": "Identify that F3 leaves T.compute expansion and ownership, including possible AST rewrites, unexplained.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that F3 shows `T.compute` sugar without explaining its expansion or whether it requires Python-AST rewrite rules, leaving implementation ownership unspecified.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC F3; discussion_thread.md review and junrushao reply of 2022-07-05."
+              },
+              {
+                "node_id": "L-R35",
+                "rubric_id": "R35",
+                "title": "Builder-based compute sugar",
+                "description": "Define T.compute as an IRBuilder method that allocates a buffer and emits grid, block, and store construction without parser rewrites.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `T.compute` is an IRBuilder method that allocates the result buffer and emits grid, block, and store construction, requiring no Python-AST rewrite or core-parser change.",
+                "revision_reason": "The sugar can be composed from builder operations and therefore belongs in IRBuilder.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-07-05."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Compute composition and fusion",
+            "description": "Identify and clarify the division between multiple T.compute expressions and downstream fusion.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Unclear compute fusion",
+                "description": "Identify that F3 does not say whether multiple producer-consumer T.compute expressions retain or perform TE-style fusion.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that F3 does not clarify whether multiple producer-consumer `T.compute` expressions retain TE-style fusion or whether fusion is performed by the parser-level sugar.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md xqdan fusion question and yelite reply of 2022-07-13."
+              },
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Downstream fusion ownership",
+                "description": "Allow side-by-side producer-consumer T.compute calls while assigning actual fusion to MetaSchedule and TIR.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that users may write multiple T.compute calls side by side for producer-consumer computation, while actual fusion is performed downstream by MetaSchedule and TIR rather than by the parser or compute sugar.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-13."
+              }
+            ]
+          },
+          {
+            "node_id": "N12",
+            "title": "Construction equivalence",
+            "description": "Identify ambiguity in Builder versus decorated-script equivalence and define its computational and metadata limits.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R38",
+                "rubric_id": "R38",
+                "title": "Undefined result equivalence",
+                "description": "Identify that similar results do not establish whether imperative and decorated forms share non-computational metadata such as spans.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that saying imperative Builder and decorated TVMScript produce a 'similar result' does not define whether equivalence includes non-computational metadata such as source spans.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC IRBuilder example; discussion_thread.md review on 'similar result' and response."
+              },
+              {
+                "node_id": "L-R39",
+                "rubric_id": "R39",
+                "title": "Semantic equivalence boundary",
+                "description": "Require equal computation semantics while allowing supporting metadata such as source spans to differ.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that equivalent imperative-builder and decorated-TVMScript forms have the same computation semantics, while supporting metadata such as source spans may differ.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md review response concerning structural information/source spans."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Visitor and Builder state",
+            "description": "Identify and explain why registered visitors mutate retained Builder state instead of returning composable fragments.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R45",
+                "rubric_id": "R45",
+                "title": "Unexplained None returns",
+                "description": "Identify that None-returning visitors do not explain how recursive traversal composes IR construction.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that registered visitors are annotated to return None without explaining why recursive traversal does not return composable IR fragments.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC registration example; discussion_thread.md review question and yelite reply of 2022-07-06."
+              },
+              {
+                "node_id": "L-R46",
+                "rubric_id": "R46",
+                "title": "Retained Builder state",
+                "description": "Explain that visitors call IRBuilder and return None because in-progress state is retained internally, including via thread-local storage.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that visitors return None because they do not construct and return IR nodes directly; they call IRBuilder, whose in-progress builder state is retained internally, including through thread-local storage.",
+                "revision_reason": "Builder-owned state makes returned visitor fragments unnecessary.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N14",
+        "title": "Parser modularity and dialect support",
+        "description": "Requirements connecting modular architecture to tooling and tests, organizing registrations, extending AST coverage, resolving dialect names, and documenting transpiler scope and tradeoffs.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N15",
+            "title": "Tooling and testability",
+            "description": "Identify unsupported tooling and testing claims, then connect them to documentable Builder APIs and independently testable parsing behavior.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R14a",
+                "rubric_id": "R14a",
+                "title": "Unsupported tooling claims",
+                "description": "Identify that pylint, mypy, and documentation improvements lack concrete architectural mechanisms.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC claims improvements to pylint, mypy, and documentation without connecting those outcomes to concrete architectural mechanisms.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Motivation; discussion_thread.md reviews on tooling/documentation and unit testing."
+              },
+              {
+                "node_id": "L-R14b",
+                "rubric_id": "R14b",
+                "title": "Unsupported testing claim",
+                "description": "Identify that claimed testing improvements lack a concrete architectural mechanism.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC claims improvements to testing without connecting that outcome to concrete architectural mechanisms.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Motivation; discussion_thread.md reviews on tooling/documentation and unit testing."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Documentable Builder APIs",
+                "description": "Connect separated, ordinary Python Builder APIs and their documentation to improved pylint and mypy behavior.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that separating IRBuilder from parser traversal exposes ordinary documentable Python APIs, and that this improved API documentation enables better pylint and mypy behavior.",
+                "revision_reason": "The discussion identifies the separated, documentable builder surface as the mechanism for the tooling claim.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-07."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Independent parser unit tests",
+                "description": "Enable modular parsing behaviors to be unit-tested independently of large monolithic-parser end-to-end tests.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that modular parsing behaviors can be unit-tested independently rather than only through large end-to-end tests of the monolithic parser.",
+                "revision_reason": "Separating dispatch behaviors creates focused test units that the monolithic parser lacked.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-07-05 and registration discussion."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Registry discoverability",
+            "description": "Identify the risk of scattered decorator registrations and resolve it through per-dialect file centralization.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Scattered registry risk",
+                "description": "Identify that the registry does not initially prevent hard-to-discover and hard-to-debug scattered dialect registrations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the decorator registry does not initially explain how it avoids scattered, hard-to-discover and hard-to-debug registrations for a dialect.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Parser Registration; discussion_thread.md discoverability review and 2022-07-28 registration response."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Centralized dialect registrations",
+                "description": "Confine every parsing function registered for a dialect to one dialect file.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that every registered parsing function for a given IR dialect is confined to one dialect file rather than distributed across folders or files.",
+                "revision_reason": "Per-dialect centralization addresses the registry discoverability failure mode discussed by reviewers.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-06 and junrushao response of 2022-07-28."
+              }
+            ]
+          },
+          {
+            "node_id": "N17",
+            "title": "Extensible AST registration",
+            "description": "Identify statement-only ambiguity and establish registration across all relevant Python AST constructs.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Statement-only example gap",
+                "description": "Identify that the example does not establish customization of annotations, arguments, and other non-statement constructs.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the registration example only demonstrates statement-level visitation and does not say whether dialects can customize non-statement constructs such as annotations and function arguments.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC registration example; discussion_thread.md tkonolige follow-up of 2022-08-03."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "General AST registration",
+                "description": "Allow visitor registration for any Python AST construct, including type annotations and function arguments.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that visitor behavior may be registered for any Python AST construct, including type annotations and function arguments, rather than only statements or calls.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-04."
+              }
+            ]
+          },
+          {
+            "node_id": "N18",
+            "title": "Dialect name resolution",
+            "description": "Identify unclear dialect-specific resolution and require explicit namespace prefixes visible to users and tooling.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Unclear dialect disambiguation",
+                "description": "Identify that dialect-specific name resolution and tooling-visible disambiguation are unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC leaves dialect-specific name resolution and tooling-visible disambiguation unclear.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md tkonolige Buffer question of 2022-08-03 and junrushao reply of 2022-08-04."
+              },
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Explicit dialect prefixes",
+                "description": "Use explicit prefixes such as T.Buffer and R.Buffer instead of hidden context-based symbol resolution.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify explicit dialect namespace prefixes, such as `T.Buffer` and `R.Buffer`, instead of hidden context-based resolution of the same symbol.",
+                "revision_reason": "Explicit prefixes make meaning clear and work better with Python tooling.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, junrushao reply of 2022-08-04."
+              }
+            ]
+          },
+          {
+            "node_id": "N19",
+            "title": "Transpiler identity and tradeoffs",
+            "description": "Identify the mischaracterized parser architecture and document its Python-AST dependency, benefits, and compatibility risks.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Undocumented transpiler tradeoffs",
+                "description": "Identify that the parser label obscures a Python-AST-to-TVM-IR transpiler and its compatibility and maintenance consequences.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC calls the architecture a parser while leaving its drawbacks/tradeoffs unexplained, although it is technically a Python-AST-to-TVM-IR transpiler whose dependency on Python's AST carries compatibility and maintenance consequences.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC empty Drawbacks/Rationale sections; discussion_thread.md tradeoffs response of 2022-07-28."
+              },
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "AST dependency risk",
+                "description": "Call the architecture a Python-AST-to-TVM-IR-AST transpiler and document Python AST breaking-change risk.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the architecture is a transpiler from Python AST to TVM IR AST and document that depending on Python's AST package risks breaking changes across supported Python versions.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Tradeoffs response of 2022-07-28."
+              },
+              {
+                "node_id": "L-R33a",
+                "rubric_id": "R33a",
+                "title": "Python parsing benefits",
+                "description": "State that Python AST supplies parsing and grammar disambiguation, avoiding custom-parser ambiguity and performance concerns.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that Python's AST package supplies parsing and grammar disambiguation, avoiding custom-parser ambiguity and performance concerns.",
+                "revision_reason": "Python's AST package was selected so that ambiguity, grammar, and parser-performance concerns would be handled by Python's established parser.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Tradeoffs response of 2022-07-28."
+              },
+              {
+                "node_id": "L-R33b",
+                "rubric_id": "R33b",
+                "title": "Smaller flexible layer",
+                "description": "State that Python-AST transformation yields a smaller, more Pythonic, flexible, and independently testable layer.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that transforming Python AST into TVM IR yields a smaller, more Pythonic and flexible layer whose behaviors can be tested independently of the former monolithic parser.",
+                "revision_reason": "The transpiler approach was preferred over the monolithic parser for easier testing, a more Pythonic interface, and greater flexibility.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Tradeoffs response of 2022-07-28 and junrushao review reply of 2022-07-05."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R47",
+            "rubric_id": "R47",
+            "title": "Bounded dialect motivation",
+            "description": "Identify that concrete motivation should cover TIR and Relax, with further dialect extensibility presented only as a benefit.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G19",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the concrete motivation should be bounded to TIR and Relax while presenting further dialect extensibility as a design benefit rather than an assumed requirement.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer suggested focusing on TIR and Relax, but the discussion did not accept a strict TIR/Relax-only rule and later responses continued to describe extensibility to future dialects.",
+            "evidence": "discussion_thread.md areusch YAGNI comment and later multi-dialect responses."
+          }
+        ]
+      },
+      {
+        "node_id": "N20",
+        "title": "Feature scope and design comparisons",
+        "description": "Requirements distinguishing ordinary TVMScript calls from host-helper metaprogramming and grounding the design against prior art and Python-language constraints.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N21",
+            "title": "TVMScript function-call scope",
+            "description": "Identify and clarify the boundary between F4 host-helper composition and ordinary calls among TVMScript functions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R40",
+                "rubric_id": "R40",
+                "title": "Unclear function-call boundary",
+                "description": "Identify that F4 host-helper composition is not clearly distinguished from TVMScript-to-TVMScript calls.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not clearly distinguish F4 host-helper composition from ordinary TVMScript-to-TVMScript function calls.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md xqdan request of 2022-07-12 and yelite reply of 2022-07-13."
+              },
+              {
+                "node_id": "L-R41",
+                "rubric_id": "R41",
+                "title": "Inter-function calls out of scope",
+                "description": "State that the parser will support TVMScript inter-function calls but this RFC excludes them as non-metaprogramming behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that mutual or inter-function calls between TVMScript functions will be supported by the new parser but are intentionally outside this RFC because they are not a metaprogramming feature.",
+                "revision_reason": "Inter-function calls were excluded from this RFC because they are not a metaprogramming feature and require no potentially controversial design decision.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite reply of 2022-07-13."
+              }
+            ]
+          },
+          {
+            "node_id": "N22",
+            "title": "Prior art and language constraints",
+            "description": "Identify missing comparisons to other metaprogramming and macro systems, then state TVMScript's governing Python constraints.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R48a",
+                "rubric_id": "R48a",
+                "title": "Missing system comparisons",
+                "description": "Identify that merely listing Taichi and Triton does not compare their metaprogramming approaches with TVMScript.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the Prior Art section merely lists Taichi and Triton without comparing their metaprogramming approaches with TVMScript.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, Prior Art; discussion_thread.md review comment and yelite reply of 2022-07-07."
+              },
+              {
+                "node_id": "L-R48b",
+                "rubric_id": "R48b",
+                "title": "Missing macro comparison",
+                "description": "Identify the missing explanation for why Lisp-style and C-style macros do not govern the TVMScript design.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not explain why Lisp-style and C-style macro systems are not the governing comparison for TVMScript.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC, Prior Art; discussion_thread.md review comment and yelite reply of 2022-07-07."
+              },
+              {
+                "node_id": "L-R49",
+                "rubric_id": "R49",
+                "title": "Python syntax constraint",
+                "description": "State that TVMScript follows Python syntax and semantics without foreign macro syntax or language extensions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that TVMScript's design is constrained to follow Python syntax and semantics and introduces no foreign macro syntax or language extension.",
+                "revision_reason": "This explains why Lisp- and C-style macro systems are not the governing design model for the proposed features.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, yelite replies of 2022-07-07."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by broad technical concern and then, where useful, by source issue; gap-identification and revision criteria remain distinct leaves."
+}

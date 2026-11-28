@@ -1,0 +1,299 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "The prediction alleges missing sentinel initialization, rather than identifying the existing signed -1 initialization and its missing explicit u64 cast."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction alleges missing sentinel initialization, rather than identifying the existing signed -1 initialization and its missing explicit u64 cast."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The revision specifies a 64-bit all-ones sentinel for each record, but does not explicitly specify replacing context_id with the ARM_SPE_CONTEXT packet payload."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision specifies a 64-bit all-ones sentinel for each record, but does not explicitly specify replacing context_id with the ARM_SPE_CONTEXT packet payload."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The prediction recognizes existing per-thread queue identity and inappropriate CPU lookup, but omits the CPU -1 failure and the RFC's unguarded CONTEXT-packet updates during timeless decoding."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction recognizes existing per-thread queue identity and inappropriate CPU lookup, but omits the CPU -1 failure and the RFC's unguarded CONTEXT-packet updates during timeless decoding."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions preserve per-thread identity and restrict scheduler attribution, but never guard hardware CONTEXT updates with !spe->timeless_decoding. Prediction 11 expressly permits hardware identity when timing is unavailable."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions preserve per-thread identity and restrict scheduler attribution, but never guard hardware CONTEXT updates with !spe->timeless_decoding. Prediction 11 expressly permits hardware identity when timing is unavailable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions preserve per-thread identity and restrict scheduler attribution, but never guard hardware CONTEXT updates with !spe->timeless_decoding. Prediction 11 expressly permits hardware identity when timing is unavailable."
+    },
+    {
+      "rubric_id": "R5a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies trace decoding through arm_spe__update_queues() inside the early-initialization arm_spe_process_auxtrace_info() callback."
+    },
+    {
+      "rubric_id": "R5b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "The prediction questions hardware-selection scope, but does not identify the first-record pre-scan or its failure to detect CONTEXT packets in later records or other queues."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction questions hardware-selection scope, but does not identify the first-record pre-scan or its failure to detect CONTEXT packets in later records or other queues."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision removes the auxtrace-info decoding call, the arm_spe_is_ctx_pkt_enabled() helper, and the up-front use_ctx_pkt_for_pid assignment."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions select each record's valid hardware TID and refresh task identity immediately before synthesizing every decoded record's samples, including initial and deferred records."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions select each record's valid hardware TID and refresh task identity immediately before synthesizing every decoded record's samples, including initial and deferred records."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the revisions select each record's valid hardware TID and refresh task identity immediately before synthesizing every decoded record's samples, including initial and deferred records."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revision explicitly forbids one observed CONTEXT packet from disabling fallback, contradicting the required runtime flag transition that suppresses subsequent switch-based task replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision explicitly forbids one observed CONTEXT packet from disabling fallback, contradicting the required runtime flag transition that suppresses subsequent switch-based task replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies the absent-CONTEXT warning's failure to distinguish exact per-thread attribution from approximate per-CPU fallback, capturing why warning for per-thread traces is spurious."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies the absent-CONTEXT warning's failure to distinguish exact per-thread attribution from approximate per-CPU fallback, capturing why warning for per-thread traces is spurious."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "PARTIAL",
+          "explanation": "The revision excludes per-thread traces from the warning, but does not preserve the direct timeless flush branch or place the warning after non-timeless queue processing when use_ctx_pkt_for_pid is false."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision excludes per-thread traces from the warning, but does not preserve the direct timeless flush branch or place the warning after non-timeless queue processing when use_ctx_pkt_for_pid is false."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency describes the opt-out relationship as unspecified, but does not identify that the unconditional assignment actually ignores the user's --no-switch-events selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency describes the opt-out relationship as unspecified, but does not identify that the unconditional assignment actually ignores the user's --no-switch-events selection."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision explicitly enables switch events for per-CPU SPE tracking only unless the user selected --no-switch-events, semantically specifying the required record-option guard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision explicitly enables switch events for per-CPU SPE tracking only unless the user selected --no-switch-events, semantically specifying the required record-option guard."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies changed automatic switch recording without corresponding documentation updates and explicitly notes that the existing documentation names only Intel PT and CoreSight."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies changed automatic switch recording without corresponding documentation updates and explicitly notes that the existing documentation names only Intel PT and CoreSight."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision extends perf-record's --switch-events documentation to include Arm SPE's automatic per-CPU recording and explains the --no-switch-events opt-out."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision extends perf-record's --switch-events documentation to include Arm SPE's automatic per-CPU recording and explains the --no-switch-events opt-out."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency identifies PID/TID terminology conflation, but does not identify arm_spe_set_tid() passing the hardware TID as both identifiers to machine__set_current_tid(), creating incorrect process identity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies PID/TID terminology conflation, but does not identify arm_spe_set_tid() passing the hardware TID as both identifiers to machine__set_current_tid(), creating incorrect process identity."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require unknown PID for TID-only information and reset cached PID to -1, but never specify passing PID -1 to machine__set_current_tid() on the CONTEXT path."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require unknown PID for TID-only information and reset cached PID to -1, but never specify passing PID -1 to machine__set_current_tid() on the CONTEXT path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions require unknown PID for TID-only information and reset cached PID to -1, but never specify passing PID -1 to machine__set_current_tid() on the CONTEXT path."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions preserve installing actual incoming switch PID/TID pairs into per-CPU machine state and maintaining those mappings even when hardware supplies the sampled TID."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions preserve installing actual incoming switch PID/TID pairs into per-CPU machine state and maintaining those mappings even when hardware supplies the sampled TID."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions preserve installing actual incoming switch PID/TID pairs into per-CPU machine state and maintaining those mappings even when hardware supplies the sampled TID."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the context-switch patch's incorrect German Gomez author metadata or the requirement to preserve Namhyung Kim as author."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the context-ID patch's carried-over Leo Yan and James Clark Signed-off-by attribution requiring correction."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies Namhyung Kim as the context-switch patch author while retaining both required Signed-off-by lines."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies removing inherited context-ID sign-offs, retaining German Gomez's sign-off, and recording Leo Yan's review and Namhyung Kim's acknowledgment with the appropriate trailers."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 22 rubric criteria.",
+  "notes": ""
+}

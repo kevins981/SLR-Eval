@@ -1,0 +1,221 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 says the RFC leaves the transport, tensor destination, and load_weights invocation unspecified. Pred 1 adds the missing rank and worker topology. Together they cover the topology and data-flow gap."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 says the RFC leaves the transport, tensor destination, and load_weights invocation unspecified. Pred 1 adds the missing rank and worker topology. Together they cover the topology and data-flow gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 says the RFC leaves the transport, tensor destination, and load_weights invocation unspecified. Pred 1 adds the missing rank and worker topology. Together they cover the topology and data-flow gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 2 covers destination buffers, shape/dtype checks, and the load_weights path. It omits Hugging Face-format weights broadcast from the training GPU to temporary tensors on separate vLLM GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 covers destination buffers, shape/dtype checks, and the load_weights path. It omits Hugging Face-format weights broadcast from the training GPU to temporary tensors on separate vLLM GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says the RFC does not define how vLLM's NCCL group maps to the training process group. Pred 8 adds that ZeRO-3 source-rank participation is unspecified."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says the RFC does not define how vLLM's NCCL group maps to the training process group. Pred 8 adds that ZeRO-3 source-rank participation is unspecified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 says the RFC does not define how vLLM's NCCL group maps to the training process group. Pred 8 adds that ZeRO-3 source-rank participation is unspecified."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 says no mapping is specified for partitioned, fused, renamed, or transformed weights across TP/PP. This is the missing representation contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 says no mapping is specified for partitioned, fused, renamed, or transformed weights across TP/PP. This is the missing representation contract."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Preds 1 and 8 expect training ranks to supply mapped shards, which conflicts with requiring one rank to send gathered, unsharded weights."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Preds 1 and 8 expect training ranks to supply mapped shards, which conflicts with requiring one rank to send gathered, unsharded weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 1 and 8 expect training ranks to supply mapped shards, which conflicts with requiring one rank to send gathered, unsharded weights."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 2 routes received tensors through a load_weights-compatible path. However, it never says vLLM handles sharding and transforms itself, and pred 3 places shard mapping on the API caller instead."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 2 routes received tensors through a load_weights-compatible path. However, it never says vLLM handles sharding and transforms itself, and pred 3 places shard mapping on the API caller instead."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 routes received tensors through a load_weights-compatible path. However, it never says vLLM handles sharding and transforms itself, and pred 3 places shard mapping on the API caller instead."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions LoRA adapter updates or hot-swapping."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses the load_checkpoint or disk-based alternative."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction compares direct NCCL transfer with disk/checkpoint loading."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed NCCL hang or the Cuda 'invalid argument' failure with DeepSpeed."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 7 flags the hardcoded NCCL choice and missing unsupported-platform behavior, and pred 5 covers timeouts for hangs. Neither addresses NCCL prerequisites, diagnostics, or fallback for NCCL failures."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 7 flags the hardcoded NCCL choice and missing unsupported-platform behavior, and pred 5 covers timeouts for hangs. Neither addresses NCCL prerequisites, diagnostics, or fallback for NCCL failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 flags the hardcoded NCCL choice and missing unsupported-platform behavior, and pred 5 covers timeouts for hangs. Neither addresses NCCL prerequisites, diagnostics, or fallback for NCCL failures."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the ambiguity between the LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction limits initial exposure to the LLM interface or defers server endpoints."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses whether vLLM or Ray orchestration glue owns synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the memory/speed tradeoff between whole-model and matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says rank mapping across multiple vLLM engines is undefined. Pred 6 adds missing group membership and uniqueness rules for concurrent engines."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says rank mapping across multiple vLLM engines is undefined. Pred 6 adds missing group membership and uniqueness rules for concurrent engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 says rank mapping across multiple vLLM engines is undefined. Pred 6 adds missing group membership and uniqueness rules for concurrent engines."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 17 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,206 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC adds streaming server-rendering support for Suspense but does not protect users of existing client-oriented third-party data-fetching libraries that suspend by throwing Promises: if such a library has no way to serialize or otherwise transfer its data to the client, it may appear to work on the server while producing a changed client result and hydration errors. Merely noting that Suspense data fetching is out of scope or that libraries may need SSR updates is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, 'New feature: Server-side rendering support with streaming'; discussion_thread.md, devknoll/sebmarkbage/gaearon exchange of 2022-03-23/24."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a third-party Suspense data API with no way to transfer its data to the client should explicitly throw when used on the server, causing React to deopt that content to client rendering and surface the appropriate client-side warning; it may avoid throwing when transferable initial data has been supplied through a mechanism such as getServerSideProps or getInitialProps. This rule applies to the data API lacking transfer support, not to every server-rendered Suspense boundary or renderer.",
+      "revision_reason": "Without transferred data, allowing the server render to proceed can create a subtle hydration failure; explicitly throwing preserves a clear signal and falls back to client rendering.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, sebmarkbage comment at 2022-03-24T00:22:02Z and gaearon agreement at 2022-03-24T00:43:40Z."
+    },
+    {
+      "rubric_id": "R3a",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC states only that layout effects are cleaned up and re-run when Suspense content is hidden and shown, without clarifying whether ref callbacks participate in or observe the hide/show transition.",
+      "revision_reason": "",
+      "unresolved_reason": "The React 18 behavior was clarified, but whether a future major release will also disconnect passive effects, such as after a long suspension, remains open.",
+      "evidence": "initial_rfc.md, 'Layout effects re-run when content reappears'; discussion_thread.md, voluntadpear question and gaearon reply/edit of 2022-03-24."
+    },
+    {
+      "rubric_id": "R3b",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC states only that layout effects are cleaned up and re-run when Suspense content is hidden and shown, without clarifying whether passive useEffect callbacks participate in or observe the hide/show transition.",
+      "revision_reason": "",
+      "unresolved_reason": "The React 18 behavior was clarified, but whether a future major release will also disconnect passive effects, such as after a long suspension, remains open.",
+      "evidence": "initial_rfc.md, 'Layout effects re-run when content reappears'; discussion_thread.md, voluntadpear question and gaearon reply/edit of 2022-03-24."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that ref callbacks participate in the Suspense hide/show behavior alongside useLayoutEffect, rather than limiting the replayed synchronous mechanisms to useLayoutEffect callbacks.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The React 18 behavior was clarified, but whether a future major release will also disconnect passive effects, such as after a long suspension, remains open.",
+      "evidence": "discussion_thread.md, gaearon reply at 2022-03-24T18:05:44Z: the behavior applies to useLayoutEffect 'as well as ref callbacks.'"
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that passive useEffect callbacks do not currently re-run merely because Suspense content is hidden and shown, while presenting this as current behavior rather than a permanent guarantee: a future major release may also disconnect passive effects, for example after a long suspension. A claim that useEffect is guaranteed never to be replayed is insufficient.",
+      "revision_reason": "The final clarification preserves the current React 18 scope while noting that, for related hidden-tree features such as Offscreen, disconnecting effects may cost less than maintaining subscriptions.",
+      "unresolved_reason": "The React 18 behavior was clarified, but whether a future major release will also disconnect passive effects, such as after a long suspension, remains open.",
+      "evidence": "discussion_thread.md, edited gaearon reply at 2022-03-24T18:05:44Z."
+    },
+    {
+      "rubric_id": "R6a",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC describes React's behavior after a component suspends but leaves the developer-facing protocol for making an arbitrary component suspend unspecified, as stating only that a component can throw or provide a Promise is not a usable public contract.",
+      "revision_reason": "",
+      "unresolved_reason": "Throwing a Promise is only a pragmatic current mechanism, not an official or final API or a complete contract; the supported protocol and data-fetching integration are deferred to future work.",
+      "evidence": "initial_rfc.md, recap and 'Unresolved questions'; discussion_thread.md, bennettdams/gaearon exchange of 2022-03-24."
+    },
+    {
+      "rubric_id": "R6b",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that reliably suspending a component requires external caching, stable Promise identity while pending, externally stored results, and immutable received data, such that Suspense data fetching is not officially supported by this RFC.",
+      "revision_reason": "",
+      "unresolved_reason": "Throwing a Promise is only a pragmatic current mechanism, not an official or final API or a complete contract; the supported protocol and data-fetching integration are deferred to future work.",
+      "evidence": "initial_rfc.md, recap and 'Unresolved questions'; discussion_thread.md, bennettdams/gaearon exchange of 2022-03-24."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC says React retries after suspended content becomes ready but does not state where the retry starts, permitting the mistaken performance inference that the old implementation could reuse an already-mounted ancestor such as Panel while only the new implementation must render it again.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, 'Committed trees are always consistent' retry sequences; discussion_thread.md, IDrissAitHafid/gaearon exchange of 2022-03-24."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that rendering a retry begins at the Suspense node, and that this was true under both the old behavior and the proposed behavior; merely saying that the discarded subtree renders again under the new design is insufficient.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, gaearon reply at 2022-03-24T20:27:22Z."
+    },
+    {
+      "rubric_id": "R9a",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the RFC describes streaming and selective hydration, it does not specify the severity or recovery semantics of a server/client hydration mismatch inside Suspense. This omission matters because an event presented as a warning can discard server-rendered content and trigger client rendering at a Suspense boundary; merely noting that hydration is selective is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, streaming SSR and hydration section; discussion_thread.md, wintercounter/gaearon/sebmarkbage exchange of 2022-03-25."
+    },
+    {
+      "rubric_id": "R9b",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify the production effect of suppressHydrationWarning for a server/client mismatch inside Suspense. In particular, it leaves unclear that suppressing an intentional mismatch can prevent the boundary's recovery switch to client rendering; merely saying the prop hides a development warning is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, streaming SSR and hydration section; discussion_thread.md, wintercounter question and gaearon reply of 2022-03-25."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a hydration mismatch is a recoverable error, not a harmless warning or a fatal error: React can recover by client rendering so the user need not see broken UI, but the mismatch remains an error that developers should fix.",
+      "revision_reason": "Client rendering can recover without exposing the failure to the user, while the mismatch remains erroneous and worth fixing.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, gaearon comment at 2022-03-25T11:57:53Z and sebmarkbage comment at 2022-03-25T19:17:28Z."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a hydration mismatch causes React to abandon hydration and perform a full client render at the granularity of the closest Suspense boundary above the mismatch, rather than necessarily rerendering the entire application or only the mismatched node.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, gaearon comment at 2022-03-25T11:57:53Z."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that suppressHydrationWarning has production behavior in this design: for an intentionally suppressed mismatch such as a timestamp, it prevents the mismatch from triggering the Suspense boundary's switch to client rendering. Merely saying that it hides a development warning is insufficient.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, wintercounter question and gaearon reply at 2022-03-25T11:57:53Z."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's immediate-feedback useTransition example obtains startTransition and claims that the old Photos UI remains visible with isPending feedback, but handleClick calls setTab directly. As written, the update is urgent, so the example does not demonstrate the claimed transition behavior and may show the Suspense fallback.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, 'Providing immediate feedback' example; discussion_thread.md, thysultan review and gaearon acceptance on 2022-03-23."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose revising the immediate-feedback example so that handleClick wraps setTab('comments') in the startTransition callback returned by useTransition, making isPending and preservation of the old UI correspond to an actual transition.",
+      "revision_reason": "The direct setTab call contradicts the example's claimed transition behavior, and the RFC author accepted the correction.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, thysultan's proposed startTransition wrapper and gaearon's 'yes' acceptance."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC explains how UNSAFE_componentWillMount can run multiple times without matching componentDidMount or componentWillUnmount calls when Suspense discards and retries work, but does not state whether or when React plans to remove the UNSAFE lifecycle methods. This leaves legacy codebases unable to distinguish continued availability with subtle Suspense risks from an upgrade-blocking removal.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, compatibility discussion under 'Committed trees are always consistent'; discussion_thread.md, Friss/gaearon review exchange of 2022-03-24."
+    },
+    {
+      "rubric_id": "R16a",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that there is no current plan to remove the UNSAFE lifecycle methods and that they will continue to fire; it must not imply that React 18 or Suspense makes their removal an upgrade blocker.",
+      "revision_reason": "Render-phase componentWillMount can run multiple times, and existing legacy code may not tolerate the unmatched calls produced when Suspense discards work; the established compatibility policy discourages new usage without breaking old code.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, gaearon reply at 2022-03-24T04:02:29Z."
+    },
+    {
+      "rubric_id": "R16b",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the adoption policy for UNSAFE lifecycles: prohibit them in new code and in code imported into new code via Strict Mode warnings, and exercise caution before using Suspense with legacy code.",
+      "revision_reason": "Render-phase componentWillMount can run multiple times, and existing legacy code may not tolerate the unmatched calls produced when Suspense discards work; the established compatibility policy discourages new usage without breaking old code.",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, compatibility discussion under 'Committed trees are always consistent'; discussion_thread.md, gaearon replies at 2022-03-24T04:02:29Z and 2022-03-24T18:02:23Z."
+    }
+  ],
+  "notes": "Split R9 and R16 into independently judgeable criteria, corrected R11's unsupported revision reason, and normalized R14 to a permitted revision-item opening."
+}

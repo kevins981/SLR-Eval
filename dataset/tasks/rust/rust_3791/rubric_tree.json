@@ -1,0 +1,381 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "ef4930e639edb7b5c86866ff52e6b2c5bcda28b93b4274c487068315be608ac8",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "A faithful high-level summary of the complete rubric.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Tool scope and doctests",
+        "description": "Coverage of the tools that expose --crate-attr and its behavior across documentation-testing contexts.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Cross-tool availability",
+            "description": "Identification and resolution of the flag's intended availability across Rust crate-processing tools.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify ambiguous tool scope",
+                "description": "Identify that the RFC leaves unclear whether crate-processing tools beyond rustc must expose --crate-attr.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC presents `--crate-attr` chiefly as a compiler flag without defining its cross-tool scope, leaving unclear whether crate-processing tools such as rustdoc, clippy, and rustfmt must expose it; merely noting rustc support does not identify the gap.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Summary and Guide-level explanation; reviews 2690854949 and 2691120598."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Specify cross-tool support",
+                "description": "State that all crate-processing Rust tools, including rustc, rustdoc, clippy, and rustfmt, support the flag.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `--crate-attr` is intended for all Rust tools that process crates, explicitly including rustc, rustdoc, clippy, and rustfmt, rather than limiting it to rustc or to rustc and rustdoc.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Review 2691120598 says the flag is intended for all tools, including clippy and rustfmt, and was documented accordingly."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Documentation-test application",
+            "description": "Identification and resolution of how the flag applies to documented crates and generated doctest crates.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Identify unresolved doctest scope",
+                "description": "Identify that the RFC does not decide whether the flag affects the tested crate, generated doctest crates, or both.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC explicitly leaves doctest behavior unresolved: it does not say whether `--crate-attr` applies to the crate being tested, the generated doctest crates, or both, even though those choices produce materially different behavior.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Unresolved questions; reviews 2689171724, 2690616583, 2690776575, and 2866893484."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Apply attributes to both contexts",
+                "description": "Specify that documentation testing applies the flag to both the documented crate and every generated doctest crate.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that, during documentation testing, `--crate-attr` applies both to the crate being documented/tested and to every generated doctest crate; applying it to only one of those contexts does not satisfy the decision.",
+                "revision_reason": "Applying it to both contexts matches the intended semantics of existing lint flags such as `--warn` and `--deny`.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2690616583 and 2690776575 select both contexts; review 2692388153 treats contrary nightly behavior as implementation bugs; review 2866893484 records the RFC update."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Attribute ordering and precedence",
+        "description": "Ordering of injected and source attributes, repeated flags, and interleaved lint-control options.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N5",
+            "title": "Source-relative ordering",
+            "description": "Identification and resolution of injected attributes' precedence relative to crate-level source attributes.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify unclear source precedence",
+                "description": "Identify that placement 'at the top' does not define observable ordering against conflicting source attributes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that saying injected attributes appear 'at the top' does not clearly define their ordering and precedence relative to crate-level attributes written in source, while the nightly implementation appended them; the distinction is observable for conflicting, order-sensitive attributes.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Guide and formal step 3; reviews 2691050945 through 2691297764."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Prepend injected attributes",
+                "description": "Specify that injected attributes precede source attributes, allowing later in-source attributes to override defaults.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `--crate-attr` attributes are prepended before crate-level attributes written in source, so a later, conflicting in-source attribute can override the command-line workspace default; appended ordering does not satisfy the decision.",
+                "revision_reason": "Prepending is more flexible for workspace-wide configuration because individual crates can override global defaults.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2691149446, 2691156816, and 2691297764; opening discussion delta says attributes are prepended, not appended."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Repeated flag ordering",
+            "description": "Identification and resolution of ordering among repeated --crate-attr occurrences.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Identify unspecified repeat order",
+                "description": "Identify that the RFC permits repeated flags without defining their order for non-commutative attributes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that, although the RFC permits repeating `--crate-attr`, it does not explicitly define the relative order of repeated occurrences, which matters for non-commutative attributes such as conflicting lint levels.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC says only to pass the flag multiple times; reviews 2690854949 and 2691050945 demonstrate order-sensitive repeated flags."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Preserve command-line order",
+                "description": "Specify that repeated flags retain command-line order within the prepended attribute sequence.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that repeated `--crate-attr` occurrences retain command-line order within the prepended attribute sequence, so a later occurrence is processed after an earlier occurrence.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2690854949, 2691050945, and 2691298405 use ordered repeated-flag semantics."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Interleaved lint controls",
+            "description": "Identification and resolution of precedence between crate attributes and conventional lint flags.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Identify interleaving ambiguity",
+                "description": "Identify that the RFC does not define precedence when crate attributes interleave with -A, -W, -D, or -F.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define ordering or precedence when `--crate-attr` lint attributes are interleaved with `-A`, `-W`, `-D`, or `-F`; preserving overall CLI order and grouping the flag families separately can yield different final lint levels.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2691298405 and 2692384051 provide interleaved examples and identify the missing rule."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Unify ordered lint handling",
+                "description": "Specify lint flags as injected-attribute aliases sharing exact CLI order, so the last relevant occurrence wins.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `-A`, `-W`, `-D`, and `-F` become aliases for corresponding injected crate-level lint attributes and share exact command-line ordering with `--crate-attr`, so the last interleaved occurrence affecting a lint wins rather than either flag family receiving blanket precedence.",
+                "revision_reason": "A single ordered mechanism avoids another lint-precedence grouping and permits removal of separate compiler-side lint-flag processing.",
+                "unresolved_reason": "",
+                "evidence": "Review 2692384051 selects aliasing and ordered semantics; the opening delta summary and reviews 2878633472 through 2878769387 confirm the user-visible decision."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "Source context and expansion model",
+        "description": "Source-location and edition semantics for injected attributes, plus an accurate parsing and macro-expansion model.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N9",
+            "title": "Span and edition context",
+            "description": "Identification and resolution of the source span and edition used by injected attributes.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Identify missing source context",
+                "description": "Identify that undefined span and edition context destabilize macros, diagnostics, includes, and parsing.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC gives injected attributes no defined source span or edition context, leaving results for location-sensitive macros such as `file!`, `line!`, and `column!`, diagnostics, relative includes, and edition-sensitive parsing unstable or implementation-dependent.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC defines parsing isolation but no span; reviews 2690854949, 2691064634, 2691126241, and 2757900663 through 2761412568; opening delta summary."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Use the crate-root span",
+                "description": "Specify that injected attributes share the crate root's span, source location, and actual edition context.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that each injected attribute shares the crate root's source span, fixing its file/location and parsing/expansion edition context to the crate root rather than a separate synthetic or unspecified CLI span; consequently `file!` refers to the crate source and the edition is the crate's actual edition, not always 2015.",
+                "revision_reason": "Sharing the crate-root span gives source-sensitive expansion the proper crate file and edition without shifting ordinary source locations or creating a second ambiguous source location.",
+                "unresolved_reason": "",
+                "evidence": "Opening delta summary explicitly selects the crate-root Span and identifies correct `file!` and edition behavior; reviews 2760018150 and 2761412568 discuss rejected location alternatives."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Parsing and expansion sequence",
+            "description": "Identification and correction of the RFC's model of crate parsing, attribute placement, and macro expansion.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Identify inaccurate phase model",
+                "description": "Identify that the RFC incorrectly presents full-crate parsing as preceding macro expansion.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's formal sequence inaccurately describes the entire crate as parsed before macro expansion even though crate parsing and macro expansion are interleaved, making the normative model inaccurate and potentially underspecified if expansion internals change.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC formal steps 1-4; reviews 2727925434 and 2757900663; review 2866892774 records an accuracy update."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Describe interleaved expansion",
+                "description": "Specify interleaved parsing and macro expansion with injected attributes at the crate root, without a separate full-parse phase.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that crate parsing and macro expansion are interleaved, rather than claiming that the entire crate is parsed before macro expansion, and that injected attributes are placed at the top of the crate root without a separate full-crate parsing phase.",
+                "revision_reason": "An expansion-accurate description avoids freezing a false compiler phase boundary and reduces future underspecification if expansion details change.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2727925434 and 2757900663 establish the correction and rationale; review 2866892774 says the text was updated to reflect current operation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N11",
+        "title": "Motivation and adoption concerns",
+        "description": "Accuracy of motivating examples and unresolved risks arising from invocation-specific or build-system-supplied attributes.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N12",
+            "title": "Custom-test-framework motivation",
+            "description": "Identification and removal of an obsolete custom-test-framework motivating example.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Identify obsolete motivation",
+                "description": "Identify that the custom-test-framework example relies on an obsolete design and is unsupported.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC cites custom test frameworks as a motivating external-tool use case even though the current custom-test-framework design had diverged substantially from the linked obsolete plan, making that motivation inaccurate or unsupported.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Motivation; review 2690416595 identifies the changed design; review 2690851221 accepts the concern."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Remove the obsolete example",
+                "description": "Propose removing custom test frameworks from the RFC's motivating examples.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing custom test frameworks from the RFC's motivating examples, rather than retaining or merely rewording the obsolete reference.",
+                "revision_reason": "The author acknowledged not having followed the substantially changed custom-test-framework plan, and the example no longer established how `--crate-attr` would help.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 2690416595 and 2690851221; the latter explicitly says the mention was removed."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R17",
+            "rubric_id": "R17",
+            "title": "Identify passive tool-attribute concern",
+            "description": "Identify the unresolved validity concern for passive source when register_tool is injected only per invocation.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G9",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify the question or concern raised regarding how source code containing tool attributes remains valid in a crate's passive state if `register_tool` is injected per invocation by an external tool.",
+            "revision_reason": "",
+            "unresolved_reason": "The concern distinguishes per-invocation injection from workspace configuration, but the captured discussion contains no response or accepted policy for `register_tool`.",
+            "evidence": "Initial RFC Motivation and Future possibilities; unanswered review 2727925434 on passive code and workspace configuration."
+          },
+          {
+            "node_id": "L-R18",
+            "rubric_id": "R18",
+            "title": "Identify build-system dependency risk",
+            "description": "Identify that source can silently depend on build-supplied attributes and fail after copying or reorganization.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G10",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify the potential drawback that crate source can silently depend on attributes supplied only by its build system and fail when copied or reorganized into a project that does not supply those flags.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer supplied a concrete, non-blocking suggested paragraph, but the thread records no author response or acceptance, so no mandatory revision was established.",
+            "evidence": "Initial RFC Drawbacks discusses only idiomatic choice; unanswered review 2940262743 identifies build-system dependency and copy/reorganization failure."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped by tool applicability, ordering semantics, source and expansion semantics, and motivation or adoption concerns; resolved issue pairs retain separate gap-identification and revision leaves."
+}

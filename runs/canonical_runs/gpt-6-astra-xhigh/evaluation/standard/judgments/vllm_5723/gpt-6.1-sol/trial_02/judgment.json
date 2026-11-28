@@ -1,0 +1,240 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The gaps cover group membership, receiver staging, and allocation, but do not fully identify the missing training-GPU source placement and temporary-receive-then-install data flow."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "The gaps cover group membership, receiver staging, and allocation, but do not fully identify the missing training-GPU source placement and temporary-receive-then-install data flow."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "The gaps cover group membership, receiver staging, and allocation, but do not fully identify the missing training-GPU source placement and temporary-receive-then-install data flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The gaps cover group membership, receiver staging, and allocation, but do not fully identify the missing training-GPU source placement and temporary-receive-then-install data flow."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full checkpoint tensors, staging buffers, matching receive metadata, and existing loaders, but do not explicitly establish direct NCCL transfer of Hugging Face-format weights from the training GPU to separate worker GPUs."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full checkpoint tensors, staging buffers, matching receive metadata, and existing loaders, but do not explicitly establish direct NCCL transfer of Hugging Face-format weights from the training GPU to separate worker GPUs."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full checkpoint tensors, staging buffers, matching receive metadata, and existing loaders, but do not explicitly establish direct NCCL transfer of Hugging Face-format weights from the training GPU to separate worker GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions specify full checkpoint tensors, staging buffers, matching receive metadata, and existing loaders, but do not explicitly establish direct NCCL transfer of Hugging Face-format weights from the training GPU to separate worker GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies independent trainer and inference distributed worlds, incompatible existing group membership, and undefined rendezvous and rank assignments for their shared update group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies independent trainer and inference distributed worlds, incompatible existing group membership, and undefined rendezvous and rank assignments for their shared update group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies ambiguous training versus checkpoint versus inference-shard representations, incompatible names, and the risk of applying sharding twice."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies ambiguous training versus checkpoint versus inference-shard representations, incompatible names, and the risk of applying sharding twice."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions require full unsharded tensors, gathering each parameter across training ranks, and transmission by one designated sender, releasing each gathered parameter before the next."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions require full unsharded tensors, gathering each parameter across training ranks, and transmission by one designated sender, releasing each gathered parameter before the next."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions require full unsharded tensors, gathering each parameter across training ranks, and transmission by one designated sender, releasing each gathered parameter before the next."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision routes received full tensors through existing model.load_weights mappings and rank-specific loaders, explicitly reusing vLLM's fusion, transposition, and sharding rules."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision routes received full tensors through existing model.load_weights mappings and rank-specific loaders, explicitly reusing vLLM's fusion, transposition, and sharding rules."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing runtime update or hot-swap contract for LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No deficiency identifies the omitted checkpoint-loading alternative or its tradeoff against direct transfer on every training step."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision explicitly makes checkpoint loading secondary and excludes it as the primary per-training-step synchronization handoff."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No deficiency identifies the observed vLLM/DeepSpeed NCCL hang or invalid-argument CUDA failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies mandatory NCCL initialization without a supported-device contract or defined behavior on non-NCCL devices, exposing missing prerequisites and unsupported-backend behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies mandatory NCCL initialization without a supported-device contract or defined behavior on non-NCCL devices, exposing missing prerequisites and unsupported-backend behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision documents NCCL_CUMEM_ENABLE=0 before initialization as an environment-dependent workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency identifies ambiguous ownership and forwarding between Worker and engine APIs, but does not identify ambiguity between Python LLM exposure and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies ambiguous ownership and forwarding between Worker and engine APIs, but does not identify ambiguity between Python LLM exposure and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "The revision exposes updates through Python LLM/LLMEngine interfaces but does not explicitly defer server or API endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision exposes updates through Python LLM/LLMEngine interfaces but does not explicitly defer server or API endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "RELATED",
+          "explanation": "The deficiency concerns missing customization hooks for training integrations, rather than the unresolved ownership boundary between vLLM synchronization and external orchestration glue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency concerns missing customization hooks for training integrations, rather than the unresolved ownership boundary between vLLM synchronization and external orchestration glue."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "The deficiency concerns receiver staging memory beside KV caches, rather than the training-side whole-model gathering versus matrix-at-a-time memory and performance tradeoff."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency concerns receiver staging memory beside KV caches, rather than the training-side whole-model gathering versus matrix-at-a-time memory and performance tradeoff."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency identifies undefined membership, source rank, and worker rank offsets across multiple independent tensor-parallel engines, directly exposing the missing multi-engine synchronization topology."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies undefined membership, source rank, and worker rank offsets across multiple independent tensor-parallel engines, directly exposing the missing multi-engine synchronization topology."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

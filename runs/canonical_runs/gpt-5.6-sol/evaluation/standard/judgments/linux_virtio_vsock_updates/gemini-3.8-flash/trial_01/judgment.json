@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 7 discuss headroom formulas and skb->len subtraction, but critique the RFC's API/organization rather than identifying the redundant subtraction bug."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 7 discuss headroom formulas and skb->len subtraction, but critique the RFC's API/organization rather than identifying the redundant subtraction bug."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 7 discuss headroom formulas and skb->len subtraction, but critique the RFC's API/organization rather than identifying the redundant subtraction bug."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that deriving credit from headroom and mutable skb pointers assumes caller pull behavior, causing underflow or over-credit on partially consumed skbs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that deriving credit from headroom and mutable skb pointers assumes caller pull behavior, causing underflow or over-credit on partially consumed skbs."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 7 propose an explicit released-length parameter for decrement accounting, but omit changing virtio_transport_inc_rx_pkt() and its buf_alloc bound check."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 7 propose an explicit released-length parameter for decrement accounting, but omit changing virtio_transport_inc_rx_pkt() and its buf_alloc bound check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 7 propose an explicit released-length parameter for decrement accounting, but omit changing virtio_transport_inc_rx_pkt() and its buf_alloc bound check."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies updating virtio_transport_recv_enqueue() to pass received payload length to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 specifies that STREAM should pass bytes actually consumed, contradicting the requirement to pass the full original header length when an skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies that STREAM should pass bytes actually consumed, contradicting the requirement to pass the full original header length when an skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 3 discuss seqpacket discard and skb_pull, but treat short-buffer discard as already known rather than identifying the credit leak from uncopied remainder."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 3 discuss seqpacket discard and skb_pull, but treat short-buffer discard as already known rather than identifying the credit leak from uncopied remainder."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 3 discuss seqpacket discard and skb_pull, but treat short-buffer discard as already known rather than identifying the credit leak from uncopied remainder."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 3 propose releasing all bytes charged for discarded SEQPACKET fragments in full, but omit obtaining pkt_len from le32_to_cpu(hdr->len) in virtio_transport_seqpacket_do_dequeue()."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 3 propose releasing all bytes charged for discarded SEQPACKET fragments in full, but omit obtaining pkt_len from le32_to_cpu(hdr->len) in virtio_transport_seqpacket_do_dequeue()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 3 propose releasing all bytes charged for discarded SEQPACKET fragments in full, but omit obtaining pkt_len from le32_to_cpu(hdr->len) in virtio_transport_seqpacket_do_dequeue()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that the proposed skb_pull(skb, skb->len) is an unnecessary mutation of data/len state immediately before freeing the skb just to satisfy headroom accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that the proposed skb_pull(skb, skb->len) is an unnecessary mutation of data/len state immediately before freeing the skb just to satisfy headroom accounting."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes replacing the full-length skb_pull() with explicit release of remaining payload, but fails to propose removing skb_pull(skb, bytes_to_copy) from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes replacing the full-length skb_pull() with explicit release of remaining payload, but fails to propose removing skb_pull(skb, bytes_to_copy) from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the RFC omits the SOCK_STREAM copy fault failure case, where consuming or crediting data without successful copy loses queued bytes retries should receive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the RFC omits the SOCK_STREAM copy fault failure case, where consuming or crediting data without successful copy loses queued bytes retries should receive."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 4 and 5 propose retaining the skb on queue without releasing credit on copy error, but do not specify inspecting with skb_peek() and unlinking via __skb_unlink() when len reaches zero."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 4 and 5 propose retaining the skb on queue without releasing credit on copy error, but do not specify inspecting with skb_peek() and unlinking via __skb_unlink() when len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 5 propose retaining the skb on queue without releasing credit on copy error, but do not specify inspecting with skb_peek() and unlinking via __skb_unlink() when len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that the reproducer relies on kernel pr_emerg() 'Negative len:' logging rather than being a self-contained test asserting observable forward progress."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that the reproducer relies on kernel pr_emerg() 'Negative len:' logging rather than being a self-contained test asserting observable forward progress."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 proposes adding an automated STREAM invalid-buffer retry in userspace tests where an invalid buffer read is retried to verify receipt of the original queued bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes adding an automated STREAM invalid-buffer retry in userspace tests where an invalid buffer read is retried to verify receipt of the original queued bytes."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes reading a next record after an invalid read, rather than verifying message discard via a nonblocking MSG_DONTWAIT receive returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes reading a next record after an invalid read, rather than verifying message discard via a nonblocking MSG_DONTWAIT receive returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

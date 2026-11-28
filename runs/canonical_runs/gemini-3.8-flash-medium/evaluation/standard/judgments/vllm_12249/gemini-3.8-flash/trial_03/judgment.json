@@ -1,0 +1,180 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 notes issues with placing processors in SamplingParams and PoolingParams, but focuses on IPC serialization failures rather than request-path transport and validation overhead introduced when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 notes issues with placing processors in SamplingParams and PoolingParams, but focuses on IPC serialization failures rather than request-path transport and validation overhead introduced when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that custom processors are unknown at startup and excluded from memory profiling during profile_run(), causing memory misallocation and GPU OOM risks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that custom processors are unknown at startup and excluded from memory profiling during profile_run(), causing memory misallocation and GPU OOM risks."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that custom processor callables passed via SamplingParams and PoolingParams cannot be serialized across process boundaries via standard pickle, referencing logits processor IPC handling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that custom processor callables passed via SamplingParams and PoolingParams cannot be serialized across process boundaries via standard pickle, referencing logits processor IPC handling."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than eliminating per-request selection and configuring the processor at engine startup, Prediction 9 explicitly retains per-request processors in SamplingParams and PoolingParams using cloudpickle IPC serialization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than eliminating per-request selection and configuring the processor at engine startup, Prediction 9 explicitly retains per-request processors in SamplingParams and PoolingParams using cloudpickle IPC serialization."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 addresses using the same model for generation and pooling via LLM.encode, but only identifies runner_type validation errors rather than mixed-task scheduling and memory accounting gaps."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 addresses using the same model for generation and pooling via LLM.encode, but only identifies runner_type validation errors rather than mixed-task scheduling and memory accounting gaps."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 identifies that the RFC suggests merging PoolingModelRunner and ModelRunner based on the flawed assumption that dummy KV caches are the only difference, leaving actual architectural differences unaddressed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 identifies that the RFC suggests merging PoolingModelRunner and ModelRunner based on the flawed assumption that dummy KV caches are the only difference, leaving actual architectural differences unaddressed."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 notes operational differences between PoolingModelRunner and ModelRunner, but fails to identify the entanglement with generative logic, memory-profiling/warmup/CUDA-graph complexity, or the absence of a decode phase in pooling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes operational differences between PoolingModelRunner and ModelRunner, but fails to identify the entanglement with generative logic, memory-profiling/warmup/CUDA-graph complexity, or the absence of a decode phase in pooling."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 and Prediction 12 contradict the rubric by advocating runner unification and enabling generative runners to handle encode requests, rather than retaining a separate dedicated pooling runner."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 and Prediction 12 contradict the rubric by advocating runner unification and enabling generative runners to handle encode requests, rather than retaining a separate dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 and Prediction 12 contradict the rubric by advocating runner unification and enabling generative runners to handle encode requests, rather than retaining a separate dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes that hidden states are passed as a flattened concatenated tensor lacking metadata to identify sequence boundaries, but does not identify the RFC's ambiguity between packed versus per-request tensor delivery."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that hidden states are passed as a flattened concatenated tensor lacking metadata to identify sequence boundaries, but does not identify the RFC's ambiguity between packed versus per-request tensor delivery."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 primarily proposes passing batch metadata to slice concatenated tensors, only mentioning passing per-request sliced tensors as an unelaborated parenthetical alternative without establishing runner-side extraction into per-request tensor lists."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 primarily proposes passing batch metadata to slice concatenated tensors, only mentioning passing per-request sliced tensors as an unelaborated parenthetical alternative without establishing runner-side extraction into per-request tensor lists."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 discusses MEAN pooling in the context of token reduction versus activation functions, but fails to identify cross-chunk accumulation semantics or state lifecycle issues under chunked prefill and prefix caching."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 discusses MEAN pooling in the context of token reduction versus activation functions, but fails to identify cross-chunk accumulation semantics or state lifecycle issues under chunked prefill and prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly identifies that TP/PP handling is left unresolved in the RFC, detailing pipeline stage limitations and TP rank-specific execution and sharding requirements."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly identifies that TP/PP handling is left unresolved in the RFC, detailing pipeline stage limitations and TP rank-specific execution and sharding requirements."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 12 rubric criteria.",
+  "notes": ""
+}

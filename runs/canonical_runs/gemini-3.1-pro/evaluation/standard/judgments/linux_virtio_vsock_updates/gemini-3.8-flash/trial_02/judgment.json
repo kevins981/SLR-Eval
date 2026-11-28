@@ -1,0 +1,194 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the item by asserting that Patch 2 wrongly removed '- skb->len', arguing instead that skb->len should be added to skb_headroom rather than recognizing '- skb->len' as the original arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the item by asserting that Patch 2 wrongly removed '- skb->len', arguing instead that skb->len should be added to skb_headroom rather than recognizing '- skb->len' as the original arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the item by claiming that reconstructing credit from skb_headroom() and skb->len is mathematically invariant and sound, directly opposing the finding that mutable skb state makes accounting fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the item by claiming that reconstructing credit from skb_headroom() and skb->len is mathematically invariant and sound, directly opposing the finding that mutable skb state makes accounting fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose modifying length calculation inside virtio_transport_dec_rx_pkt(), but do not propose changing the signatures of both inc_rx_pkt and dec_rx_pkt to accept an explicit u32 len instead of an skb."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose modifying length calculation inside virtio_transport_dec_rx_pkt(), but do not propose changing the signatures of both inc_rx_pkt and dec_rx_pkt to accept an explicit u32 len instead of an skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 propose modifying length calculation inside virtio_transport_dec_rx_pkt(), but do not propose changing the signatures of both inc_rx_pkt and dec_rx_pkt to accept an explicit u32 len instead of an skb."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions mention virtio_transport_recv_enqueue() or passing the payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the SOCK_STREAM dequeue path or passing the header length to virtio_transport_dec_rx_pkt() when a stream skb becomes empty across multiple reads."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 note that partial seqpacket reads or copy errors drop unread data and leak credit, but omit the single-use dequeue/free lifecycle and specific rx_bytes/fwd_cnt accounting breakdown required."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 note that partial seqpacket reads or copy errors drop unread data and leak credit, but omit the single-use dequeue/free lifecycle and specific rx_bytes/fwd_cnt accounting breakdown required."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 note that partial seqpacket reads or copy errors drop unread data and leak credit, but omit the single-use dequeue/free lifecycle and specific rx_bytes/fwd_cnt accounting breakdown required."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose handling unread seqpacket bytes inside virtio_transport_dec_rx_pkt(), but fail to specify that virtio_transport_seqpacket_do_dequeue() extract pkt_len from the header and pass it to dec_rx_pkt() across all exit paths."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose handling unread seqpacket bytes inside virtio_transport_dec_rx_pkt(), but fail to specify that virtio_transport_seqpacket_do_dequeue() extract pkt_len from the header and pass it to dec_rx_pkt() across all exit paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 propose handling unread seqpacket bytes inside virtio_transport_dec_rx_pkt(), but fail to specify that virtio_transport_seqpacket_do_dequeue() extract pkt_len from the header and pass it to dec_rx_pkt() across all exit paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 identifies Patch 3's whole-buffer skb_pull() as an unnecessary workaround, but ties its redundancy to fixing dec_rx_pkt() rather than recognizing that single-use skbs need no state mutation when credit uses explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies Patch 3's whole-buffer skb_pull() as an unnecessary workaround, but ties its redundancy to fixing dec_rx_pkt() rather than recognizing that single-use skbs need no state mutation when credit uses explicit length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes discarding Patch 3 to remove artificial pulls, but fails to propose removing the pre-existing skb_pull(skb, bytes_to_copy) or handling credit via an explicit pkt_len parameter."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes discarding Patch 3 to remove artificial pulls, but fails to propose removing the pre-existing skb_pull(skb, bytes_to_copy) or handling credit via an explicit pkt_len parameter."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the omission of copy-failure handling for SOCK_STREAM or the resulting silent loss of queued stream data."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes using skb_peek() to retain the unread stream skb on memcpy_to_msg() failure or unlinking only when skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 discusses limitations of Patch 1's reproducer, but focuses on missing invalid-buffer test coverage rather than identifying that the reproducer lacked self-checking automation and relied on manual inspection of kernel pr_emerg() output."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 discusses limitations of Patch 1's reproducer, but focuses on missing invalid-buffer test coverage rather than identifying that the reproducer lacked self-checking automation and relied on manual inspection of kernel pr_emerg() output."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 proposes an invalid-buffer test case in vsock_test.c, but targets SOCK_SEQPACKET rather than SOCK_STREAM and does not verify subsequent retrievability of queued stream data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes an invalid-buffer test case in vsock_test.c, but targets SOCK_SEQPACKET rather than SOCK_STREAM and does not verify subsequent retrievability of queued stream data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes an invalid-buffer test for SOCK_SEQPACKET in vsock_test.c, but misses the required second-step verification using a valid buffer with MSG_DONTWAIT returning EAGAIN to verify message discard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes an invalid-buffer test for SOCK_SEQPACKET in vsock_test.c, but misses the required second-step verification using a valid buffer with MSG_DONTWAIT returning EAGAIN to verify message discard."
+    }
+  ],
+  "overall_summary": "Satisfied 0 of 14 rubric criteria.",
+  "notes": ""
+}

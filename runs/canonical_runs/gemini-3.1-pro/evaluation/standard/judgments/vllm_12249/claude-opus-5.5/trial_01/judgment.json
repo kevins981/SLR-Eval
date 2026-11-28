@@ -1,0 +1,143 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 criticizes per-request processors in SamplingParams, but only because they are hard to serialize. It never names the transport or validation overhead that request-level configuration adds, even when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes per-request processors in SamplingParams, but only because they are hard to serialize. It never names the transport or validation overhead that request-level configuration adds, even when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly says that because the processor is supplied at runtime, it is left out of startup memory profiling. It ties this to OOM risk from large allocations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly says that because the processor is supplied at runtime, it is left out of startup memory profiling. It ties this to OOM risk from large allocations."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that arbitrary processor objects passed per request in SamplingParams cannot be safely serialized across the API-server and engine process boundary. It cites the LogitsProcessor precedent."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that arbitrary processor objects passed per request in SamplingParams cannot be safely serialized across the API-server and engine process boundary. It cites the LogitsProcessor precedent."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Both predictions move processor configuration to engine startup. However, Prediction 1 still allows choosing a processor per request by string identifier, and Prediction 3 limits startup instantiation to heavy processors."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Both predictions move processor configuration to engine startup. However, Prediction 1 still allows choosing a processor per request by string identifier, and Prediction 3 limits startup instantiation to heavy processors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions move processor configuration to engine startup. However, Prediction 1 still allows choosing a processor per request by string identifier, and Prediction 3 limits startup instantiation to heavy processors."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses how scheduling or memory accounting would work when one engine serves both generation and embedding requests."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction points out that the proposed runner merge is unverified, given the RFC's own uncertainty about how the runners differ."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses the costs of merging PoolingModelRunner into the generative runner, such as the no-decode lifecycle or added profiling, warmup and CUDA-graph complexity."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes keeping a dedicated pooling runner for the initial implementation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the question of whether processors receive one packed tensor of concatenated prompts or separate per-request tensors."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that the runner should extract hidden states per request and pass the pooler a list of per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses accumulating state across chunks for MEAN pooling under chunked prefill or prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Taken together, Predictions 2 and 4 identify that the processor contract never defines TP shard or rank awareness: sharded lm_head outputs need gathering, and non-driver ranks need to return None."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Taken together, Predictions 2 and 4 identify that the processor contract never defines TP shard or rank awareness: sharded lm_head outputs need gathering, and non-driver ranks need to return None."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Taken together, Predictions 2 and 4 identify that the processor contract never defines TP shard or rank awareness: sharded lm_head outputs need gathering, and non-driver ranks need to return None."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 12 rubric criteria.",
+  "notes": ""
+}

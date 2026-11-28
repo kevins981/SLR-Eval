@@ -1,0 +1,179 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 says per-request callables can't be serialized across the process boundary. It never names the transport and validation overhead that request-level configuration adds even when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says per-request callables can't be serialized across the process boundary. It never names the transport and validation overhead that request-level configuration adds even when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the processor is unknown at startup, so it is left out of memory profiling, which risks OOM when it calls large model parts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the processor is unknown at startup, so it is left out of memory profiling, which risks OOM when it calls large model parts."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says arbitrary per-request callables in msgspec Structs can't be serialized across the frontend/engine process boundary. It cites the existing LogitsProcessor msgspec limitation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says arbitrary per-request callables in msgspec Structs can't be serialized across the frontend/engine process boundary. It cites the existing LogitsProcessor msgspec limitation."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 2 register processors at startup but keep per-request selection by name. The rubric requires no per-request processor selection."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 2 register processors at startup but keep per-request selection by name. The rubric requires no per-request processor selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 register processors at startup but keep per-request selection by name. The rubric requires no per-request processor selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction covers how one engine would schedule and account memory for mixed generation and embedding requests under a single token budget."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 says the runner merge is treated as an afterthought. It also says the 'only difference is dummy KV caches' claim is incomplete, so the merge's scope is unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 says the runner merge is treated as an afterthought. It also says the 'only difference is dummy KV caches' claim is incomplete, so the merge's scope is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 discusses the runner merge but argues for it. It never names the entanglement, the extra profiling, warmup, and CUDA-graph complexity, or the lifecycle difference from having no decode phase."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 discusses the runner merge but argues for it. It never names the entanglement, the extra profiling, warmup, and CUDA-graph complexity, or the lifecycle difference from having no decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 12 makes the unified runner a prerequisite. The rubric instead requires keeping a dedicated pooling runner for now."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 makes the unified runner a prerequisite. The rubric instead requires keeping a dedicated pooling runner for now."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 5 notes the processor gets a flattened batch it can't split per request. It assumes the packed format rather than flagging that packed versus per-request input is undefined, or that different algorithms need different forms."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 notes the processor gets a flattened batch it can't split per request. It assumes the packed format rather than flagging that packed versus per-request input is undefined, or that different algorithms need different forms."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 5 keeps the flattened tensor and adds a metadata argument. That conflicts with the runner extracting hidden states per request and passing a list of per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 keeps the flattened tensor and adds a metadata argument. That conflicts with the runner extracting hidden states per request and passing a list of per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 says MEAN/ALL pooling can't get all prompt hidden states under chunked prefill or prefix caching. It calls for accumulation across chunks before a final processor call."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 says MEAN/ALL pooling can't get all prompt hidden states under chunked prefill or prefix caching. It calls for accumulation across chunks before a final processor call."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 note the TP/PP question is left open. They add the specifics: vocab-sharded logits under TP, and modules existing only on the last PP rank."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 note the TP/PP question is left open. They add the specifics: vocab-sharded logits under TP, and modules existing only on the last PP rank."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 4 note the TP/PP question is left open. They add the specifics: vocab-sharded logits under TP, and modules existing only on the last PP rank."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 12 rubric criteria.",
+  "notes": ""
+}

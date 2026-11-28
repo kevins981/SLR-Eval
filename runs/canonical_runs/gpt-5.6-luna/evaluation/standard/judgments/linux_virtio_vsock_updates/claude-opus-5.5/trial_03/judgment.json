@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions that removing skb->len is a one-line fix, but it never says the extra `- skb->len` subtraction is the arithmetic error that causes credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions that removing skb->len is a one-line fix, but it never says the extra `- skb->len` subtraction is the arithmetic error that causes credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Both predictions call accounting derived from skb headroom or the remaining skb->len fragile for partially pulled skbs, because it depends on mutable skb state."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Both predictions call accounting derived from skb headroom or the remaining skb->len fragile for partially pulled skbs, because it depends on mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions call accounting derived from skb headroom or the remaining skb->len fragile for partially pulled skbs, because it depends on mutable skb state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It proposes an explicit length argument only for virtio_transport_dec_rx_pkt(). It never changes virtio_transport_inc_rx_pkt() or applies the length to the buf_alloc bound."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes an explicit length argument only for virtio_transport_dec_rx_pkt(). It never changes virtio_transport_inc_rx_pkt() or applies the length to the buf_alloc bound."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received length to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "For SOCK_STREAM, the predictions credit only the bytes actually consumed, not the full header length when the skb empties. The rubric explicitly calls this approach insufficient."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "For SOCK_STREAM, the predictions credit only the bytes actually consumed, not the full header length when the skb empties. The rubric explicitly calls this approach insufficient."
+        }
+      ],
+      "context_locations": [],
+      "justification": "For SOCK_STREAM, the predictions credit only the bytes actually consumed, not the full header length when the skb empties. The rubric explicitly calls this approach insufficient."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions note that seqpacket fragments are discarded after one dequeue and that credits can become inconsistent. They never state that copying only a prefix leaves the uncopied remainder charged in rx_bytes and missing from fwd_cnt."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions note that seqpacket fragments are discarded after one dequeue and that credits can become inconsistent. They never state that copying only a prefix leaves the uncopied remainder charged in rx_bytes and missing from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions note that seqpacket fragments are discarded after one dequeue and that credits can become inconsistent. They never state that copying only a prefix leaves the uncopied remainder charged in rx_bytes and missing from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions credit the original payload length of every freed seqpacket fragment, including when memcpy_to_msg() fails, and capture that length (hdr.len) before passing it to the credit helper."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions credit the original payload length of every freed seqpacket fragment, including when memcpy_to_msg() fails, and capture that length (hdr.len) before passing it to the credit helper."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions credit the original payload length of every freed seqpacket fragment, including when memcpy_to_msg() fails, and capture that length (hdr.len) before passing it to the credit helper."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions credit the original payload length of every freed seqpacket fragment, including when memcpy_to_msg() fails, and capture that length (hdr.len) before passing it to the credit helper."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 criticizes the whole-buffer skb_pull() as ambiguous, but it still allows pulling as an option and never says the pull is unnecessary for a single-use skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 criticizes the whole-buffer skb_pull() as ambiguous, but it still allows pulling as an option and never says the pull is unnecessary for a single-use skb."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "It offers pulling the remaining payload as one alternative rather than removing skb_pull(skb, bytes_to_copy) with no replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It offers pulling the remaining payload as one alternative rather than removing skb_pull(skb, bytes_to_copy) with no replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies the missing SOCK_STREAM handling when memcpy_to_msg() fails: the skb gets detached without being requeued, leaving queue ownership and credits out of sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies the missing SOCK_STREAM handling when memcpy_to_msg() fails: the skb gets detached without being requeued, leaving queue ownership and credits out of sync."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "It proposes requeueing the skb with credits retained, but it does not use skb_peek() with unlink-only-when-empty. It also allows freeing the whole packet as an alternative."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes requeueing the skb with credits retained, but it does not use skb_peek() with unlink-only-when-empty. It also allows freeing the whole packet as an alternative."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 says the negative-length print is not a stable test oracle and that the test must not depend on pr_emerg() or kernel log output."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 says the negative-length print is not a stable test oracle and that the test must not depend on pr_emerg() or kernel log output."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "It proposes a SOCK_STREAM invalid-buffer test in vsock_test.c that asserts errno and then retries to verify the unread data can still be read. It does not name ENOMEM explicitly."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes a SOCK_STREAM invalid-buffer test in vsock_test.c that asserts errno and then retries to verify the unread data can still be read. It does not name ENOMEM explicitly."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Its seqpacket test checks the next valid receive. It does not require a MSG_DONTWAIT receive to fail with EAGAIN to confirm the message was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Its seqpacket test checks the next valid receive. It does not require a MSG_DONTWAIT receive to fail with EAGAIN to confirm the message was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

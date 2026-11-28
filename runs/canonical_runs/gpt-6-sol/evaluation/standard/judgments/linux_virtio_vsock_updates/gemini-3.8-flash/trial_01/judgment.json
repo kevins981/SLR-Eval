@@ -1,0 +1,217 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that the existing subtraction of skb->len in the credit calculation causes negative deltas when an skb has unread data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the existing subtraction of skb->len in the credit calculation causes negative deltas when an skb has unread data."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss credit calculation and skb mutations, but fail to identify that reconstructing credit from mutable skb state across partial reads is fundamentally fragile."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss credit calculation and skb mutations, but fail to identify that reconstructing credit from mutable skb state across partial reads is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss credit calculation and skb mutations, but fail to identify that reconstructing credit from mutable skb state across partial reads is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the rubric by proposing to continue calculating credit from skb_headroom instead of passing an explicit u32 payload length to the accounting helpers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the rubric by proposing to continue calculating credit from skb_headroom instead of passing an explicit u32 payload length to the accounting helpers."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses virtio_transport_recv_enqueue() or specifies passing the received payload length directly to the enqueue credit increment helper."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 discusses SOCK_STREAM credit for partial reads, but fails to specify passing the original full header payload length upon emptying the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 discusses SOCK_STREAM credit for partial reads, but fails to specify passing the original full header payload length upon emptying the skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions note that short user buffers or failed copies discard unread seqpacket bytes, but fail to identify that accounting only copied bytes leaves discarded bytes charged in rx_bytes."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions note that short user buffers or failed copies discard unread seqpacket bytes, but fail to identify that accounting only copied bytes leaves discarded bytes charged in rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions note that short user buffers or failed copies discard unread seqpacket bytes, but fail to identify that accounting only copied bytes leaves discarded bytes charged in rx_bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss crediting discarded payload on seqpacket dequeue, but fail to specify obtaining pkt_len from hdr->len and passing it to virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss crediting discarded payload on seqpacket dequeue, but fail to specify obtaining pkt_len from hdr->len and passing it to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss crediting discarded payload on seqpacket dequeue, but fail to specify obtaining pkt_len from hdr->len and passing it to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions accept and extend whole-buffer pulling rather than identifying that mutating the skb via skb_pull is unnecessary once credit uses header length."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Predictions accept and extend whole-buffer pulling rather than identifying that mutating the skb via skb_pull is unnecessary once credit uses header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions accept and extend whole-buffer pulling rather than identifying that mutating the skb via skb_pull is unnecessary once credit uses header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 2 contradicts the rubric by proposing to advance the data pointer through all remaining payload rather than eliminating pointer manipulation on seqpacket dequeue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 contradicts the rubric by proposing to advance the data pointer through all remaining payload rather than eliminating pointer manipulation on seqpacket dequeue."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that failing a copy into userspace on SOCK_STREAM under the proposed changes would lose queued bytes and return credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that failing a copy into userspace on SOCK_STREAM under the proposed changes would lose queued bytes and return credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes keeping unread stream skbs queued on copy failure without credit advance, but omits the concrete implementation of using skb_peek() and __skb_unlink() upon reaching zero len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes keeping unread stream skbs queued on copy failure without credit advance, but omits the concrete implementation of using skb_peek() and __skb_unlink() upon reaching zero len."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that the reproducer relies on temporary pr_emerg Negative len diagnostics rather than an automated pass/fail assertion of credit behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that the reproducer relies on temporary pr_emerg Negative len diagnostics rather than an automated pass/fail assertion of credit behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 proposes testing an invalid receive buffer to verify stream preserves unread bytes for a valid retry, but omits the required ENOMEM and expected length assertions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 proposes testing an invalid receive buffer to verify stream preserves unread bytes for a valid retry, but omits the required ENOMEM and expected length assertions."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 proposes an invalid buffer test verifying seqpacket discards the faulted record, but omits the MSG_DONTWAIT returning EAGAIN check and ENOMEM assertion."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 proposes an invalid buffer test verifying seqpacket discards the faulted record, but omits the MSG_DONTWAIT returning EAGAIN check and ENOMEM assertion."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

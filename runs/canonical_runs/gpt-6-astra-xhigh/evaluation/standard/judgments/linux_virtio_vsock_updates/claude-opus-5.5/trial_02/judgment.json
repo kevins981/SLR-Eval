@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 brings up the RFC's 'redundant skb->len' claim and offers a corrected formula. It never states that the original '- skb->len' subtraction is the arithmetic error causing credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 brings up the RFC's 'redundant skb->len' claim and offers a corrected formula. It never states that the original '- skb->len' subtraction is the arithmetic error causing credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States that credit recovery depends on advancing skb->data. It notes that untouched or partly consumed skbs can keep unreturned credit, which is the fragility of reconstructing credit from mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that credit recovery depends on advancing skb->data. It notes that untouched or partly consumed skbs can keep unreturned credit, which is the fragility of reconstructing credit from mutable skb state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Still computes the released length from skb headroom and len rather than changing inc/dec_rx_pkt to take an explicit u32 len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Still computes the released length from skb headroom and len rather than changing inc/dec_rx_pkt to take an explicit u32 len."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Releases the full payload on the final release, but derives it from skb state, not the header length le32_to_cpu(hdr->len) in the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Releases the full payload on the final release, but derives it from skb state, not the header length le32_to_cpu(hdr->len) in the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that a seqpacket skb discarded after a partial or failed copy keeps unreturned credit. Requires accounting regardless of how much reached userspace."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that a seqpacket skb discarded after a partial or failed copy keeps unreturned credit. Requires accounting regardless of how much reached userspace."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that a seqpacket skb discarded after a partial or failed copy keeps unreturned credit. Requires accounting regardless of how much reached userspace."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Requires accounting for every skb outside the copy-success condition, but does not use pkt_len from hdr->len."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Requires accounting for every skb outside the copy-success condition, but does not use pkt_len from hdr->len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires accounting for every skb outside the copy-success condition, but does not use pkt_len from hdr->len."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Calls the seqpacket pull 'performed solely to manufacture that length' unnecessary once accounting no longer depends on pulled state."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Calls the seqpacket pull 'performed solely to manufacture that length' unnecessary once accounting no longer depends on pulled state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Calls the seqpacket pull 'performed solely to manufacture that length' unnecessary once accounting no longer depends on pulled state."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing the seqpacket credit-only skb_pull with no replacement, with credit computed independently of how far the skb was pulled."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing the seqpacket credit-only skb_pull with no replacement, with credit computed independently of how far the skb was pulled."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing the seqpacket credit-only skb_pull with no replacement, with credit computed independently of how far the skb was pulled."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that a stream skb removed before a failing copy loses retryable data and strands its credit, which the RFC never addressed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that a stream skb removed before a failing copy loses retryable data and strands its credit, which the RFC never addressed."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes requeueing at the head, keeping the credit and offset. It does not specify skb_peek or unlinking and consuming only once skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes requeueing at the head, keeping the credit and offset. It does not specify skb_peek or unlinking and consuming only once skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the only failure check is reading 'Negative len:' in the kernel log via pr_emerg instrumentation, not a self-checking test."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the only failure check is reading 'Negative len:' in the kernel log via pr_emerg instrumentation, not a self-checking test."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the only failure check is reading 'Negative len:' in the kernel log via pr_emerg instrumentation, not a self-checking test."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Stream invalid-buffer case: require ENOMEM, then a valid receive must return the original queued bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Stream invalid-buffer case: require ENOMEM, then a valid receive must return the original queued bytes."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes a seqpacket invalid-buffer case with ENOMEM, but checks for a later patterned message rather than a MSG_DONTWAIT receive failing with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a seqpacket invalid-buffer case with ENOMEM, but checks for a later patterned message rather than a MSG_DONTWAIT receive failing with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 14 rubric criteria.",
+  "notes": ""
+}

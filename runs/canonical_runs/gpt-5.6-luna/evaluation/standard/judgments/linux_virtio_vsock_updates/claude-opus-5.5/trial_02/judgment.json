@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 criticizes the headroom/skb->len formula but never says the extra `- skb->len` subtraction is itself an arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes the headroom/skb->len formula but never says the extra `- skb->len` subtraction is itself an arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 states that credit accounting depending on skb_headroom/skb->len is fragile for partially pulled skbs and depends on skb layout."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 states that credit accounting depending on skb_headroom/skb->len is fragile for partially pulled skbs and depends on skb layout."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 gives only dec_rx_pkt an explicit length argument; it does not cover inc_rx_pkt or the buf_alloc bound."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 gives only dec_rx_pkt an explicit length argument; it does not cover inc_rx_pkt or the buf_alloc bound."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received length to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 passes the bytes successfully consumed for SOCK_STREAM, which is the per-read approach the rubric rejects, instead of the full header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 passes the bytes successfully consumed for SOCK_STREAM, which is the per-read approach the rubric rejects, instead of the full header length."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions mention seqpacket fragments discarded after one dequeue, but do not explain that uncopied remainder stays charged in rx_bytes and missing from fwd_cnt."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions mention seqpacket fragments discarded after one dequeue, but do not explain that uncopied remainder stays charged in rx_bytes and missing from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions mention seqpacket fragments discarded after one dequeue, but do not explain that uncopied remainder stays charged in rx_bytes and missing from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions together require crediting the original hdr-length payload for every freed seqpacket fragment, including when the copy fails."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions together require crediting the original hdr-length payload for every freed seqpacket fragment, including when the copy fails."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions together require crediting the original hdr-length payload for every freed seqpacket fragment, including when the copy fails."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions together require crediting the original hdr-length payload for every freed seqpacket fragment, including when the copy fails."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 questions the whole-buffer pull but still allows pulling; it never says the mutation is unnecessary for a single-use skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 questions the whole-buffer pull but still allows pulling; it never says the mutation is unnecessary for a single-use skb."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 offers pulling the remaining bytes as an option instead of requiring removal of skb_pull with no replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 offers pulling the remaining bytes as an option instead of requiring removal of skb_pull with no replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 says a stream copy failure detaches the skb without requeueing it, losing the data and leaving stale credits."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 says a stream copy failure detaches the skb without requeueing it, losing the data and leaving stale credits."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes dequeue-then-requeue and allows an option to free the packet, rather than skb_peek with unlink only once skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes dequeue-then-requeue and allows an option to free the packet, rather than skb_peek with unlink only once skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 says the negative-length diagnostic print is not a stable oracle and that the test must not depend on pr_emerg."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 says the negative-length diagnostic print is not a stable oracle and that the test must not depend on pr_emerg."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a SOCK_STREAM invalid-buffer test that asserts errno, then retries to verify the unread data is still retrievable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a SOCK_STREAM invalid-buffer test that asserts errno, then retries to verify the unread data is still retrievable."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5's seqpacket test checks the next valid receive, not a MSG_DONTWAIT receive failing with EAGAIN to show the message was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5's seqpacket test checks the next valid receive, not a MSG_DONTWAIT receive failing with EAGAIN to show the message was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

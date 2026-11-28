@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss skb headroom and mutable state, but fail to identify the specific arithmetic error of redundant subtraction of - skb->len in virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss skb headroom and mutable state, but fail to identify the specific arithmetic error of redundant subtraction of - skb->len in virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss skb headroom and mutable state, but fail to identify the specific arithmetic error of redundant subtraction of - skb->len in virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 collectively identify that credit accounting is fragile because calculating credit from mutable skb state (skb_headroom minus header, mutable data/len) breaks across partial reads and copy failures."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 collectively identify that credit accounting is fragile because calculating credit from mutable skb state (skb_headroom minus header, mutable data/len) breaks across partial reads and copy failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 collectively identify that credit accounting is fragile because calculating credit from mutable skb state (skb_headroom minus header, mutable data/len) breaks across partial reads and copy failures."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose accounting by original payload length rather than skb state, but do not specify changing both virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt() signatures to accept u32 len."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose accounting by original payload length rather than skb state, but do not specify changing both virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt() signatures to accept u32 len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions propose accounting by original payload length rather than skb state, but do not specify changing both virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt() signatures to accept u32 len."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions using original payload length recorded when queued, but does not specify that virtio_transport_recv_enqueue() pass that length to virtio_transport_inc_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions using original payload length recorded when queued, but does not specify that virtio_transport_recv_enqueue() pass that length to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 specifies that stream credit release must occur only when the complete skb payload is consumed and dequeued, calculating credit from the packet's original payload length rather than partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies that stream credit release must occur only when the complete skb payload is consumed and dequeued, calculating credit from the packet's original payload length rather than partial reads."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that seqpacket dequeue discards remainder bytes affecting credit, but misses that single-use dequeue after a short buffer copies only a prefix, leaving remainder leaked in rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that seqpacket dequeue discards remainder bytes affecting credit, but misses that single-use dequeue after a short buffer copies only a prefix, leaving remainder leaked in rx_bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 specifies that when a seqpacket record is dequeued, including after copy faults, the full original payload length must be subtracted/added from rx_bytes/fwd_cnt rather than post-pull skb len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies that when a seqpacket record is dequeued, including after copy faults, the full original payload length must be subtracted/added from rx_bytes/fwd_cnt rather than post-pull skb len."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 criticizes advancing the skb over the entire payload to release credit, but does not identify that whole-buffer skb_pull() is unnecessary state mutation given single-use skb lifecycle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes advancing the skb over the entire payload to release credit, but does not identify that whole-buffer skb_pull() is unnecessary state mutation given single-use skb lifecycle."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses not deriving credit from post-pull len, but does not propose removing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses not deriving credit from post-pull len, but does not propose removing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 notes failed copies must not release credit, but does not identify the RFC's omission of stream copy-failure handling where dequeuing/freeing the skb silently loses queued data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes failed copies must not release credit, but does not identify the RFC's omission of stream copy-failure handling where dequeuing/freeing the skb silently loses queued data."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes leaving credit unchanged on copy failure, but does not propose inspecting with skb_peek(), retaining unread offset, or unlinking via __skb_unlink() only on empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes leaving credit unchanged on copy failure, but does not propose inspecting with skb_peek(), retaining unread offset, or unlinking via __skb_unlink() only on empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 notes the pr_emerg diagnostic as temporary instrumentation and 4 notes test limits, but neither identifies that the reproducer lacked automated self-checking pass/fail validation."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 notes the pr_emerg diagnostic as temporary instrumentation and 4 notes test limits, but neither identifies that the reproducer lacked automated self-checking pass/fail validation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 notes the pr_emerg diagnostic as temporary instrumentation and 4 notes test limits, but neither identifies that the reproducer lacked automated self-checking pass/fail validation."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 proposes extending tests with faulting buffers, but does so for SOCK_SEQPACKET records, completely omitting the required SOCK_STREAM invalid-buffer retrievability test case."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes extending tests with faulting buffers, but does so for SOCK_SEQPACKET records, completely omitting the required SOCK_STREAM invalid-buffer retrievability test case."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose testing seqpacket copy faults, but omit testing a NULL/invalid buffer failing with ENOMEM followed by a MSG_DONTWAIT receive returning EAGAIN."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose testing seqpacket copy faults, but omit testing a NULL/invalid buffer failing with ENOMEM followed by a MSG_DONTWAIT receive returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions propose testing seqpacket copy faults, but omit testing a NULL/invalid buffer failing with ENOMEM followed by a MSG_DONTWAIT receive returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

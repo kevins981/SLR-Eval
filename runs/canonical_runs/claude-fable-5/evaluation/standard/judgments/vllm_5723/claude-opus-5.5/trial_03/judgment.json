@@ -1,0 +1,250 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 4 says the RFC never states that each worker receives the full tensor and reshards it locally. Pred 10 covers rank layout. Neither names the GPU placement or the source/receive tensor locations in the gap."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 4 says the RFC never states that each worker receives the full tensor and reshards it locally. Pred 10 covers rank layout. Neither names the GPU placement or the source/receive tensor locations in the gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 says the RFC never states that each worker receives the full tensor and reshards it locally. Pred 10 covers rank layout. Neither names the GPU placement or the source/receive tensor locations in the gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4's revision has every vLLM worker receive the full weight into a temporary buffer of the given dtype/shape, then pass it to model.load_weights. That matches the required flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4's revision has every vLLM worker receive the full weight into a temporary buffer of the given dtype/shape, then pass it to model.load_weights. That matches the required flow."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Pred 1 covers creating the group with an external trainer, and pred 11 covers ZeRO-3 gathering. Neither says how DeepSpeed's training ranks set up or work with an NCCL group that includes the vLLM engines."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Pred 1 covers creating the group with an external trainer, and pred 11 covers ZeRO-3 gathering. Neither says how DeepSpeed's training ranks set up or work with an NCCL group that includes the vLLM engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 covers creating the group with an external trainer, and pred 11 covers ZeRO-3 gathering. Neither says how DeepSpeed's training ranks set up or work with an NCCL group that includes the vLLM engines."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 identifies the unspecified tensor-parallel sharding and fused-weight handling. Pred 11 identifies the missing trainer/vLLM responsibility boundary for the weight representation."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 identifies the unspecified tensor-parallel sharding and fused-weight handling. Pred 11 identifies the missing trainer/vLLM responsibility boundary for the weight representation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 identifies the unspecified tensor-parallel sharding and fused-weight handling. Pred 11 identifies the missing trainer/vLLM responsibility boundary for the weight representation."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 11 has the trainer gather each full parameter (GatheredParameters per param) before broadcasting. vLLM only receives full tensors. Pred 10 makes the trainer master the single broadcast source."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 11 has the trainer gather each full parameter (GatheredParameters per param) before broadcasting. vLLM only receives full tensors. Pred 10 makes the trainer master the single broadcast source."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 11 has the trainer gather each full parameter (GatheredParameters per param) before broadcasting. vLLM only receives full tensors. Pred 10 makes the trainer master the single broadcast source."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 sends received weights through model.load_weights so the existing weight_loader handles TP narrowing and the QKV/gate_up merges, with no new resharding code."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 sends received weights through model.load_weights so the existing weight_loader handles TP narrowing and the QKV/gate_up merges, with no new resharding code."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating or hot-swapping LoRA adapters at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction weighs the load_checkpoint/disk alternative against direct NCCL transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that checkpoint loading is secondary and in-memory NCCL is the per-step sync path."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the vLLM/DeepSpeed NCCL hang or the 'invalid argument' CUDA failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Pred 9 objects to mandating NCCL because it is unavailable on non-GPU hardware. Pred 12 covers general failure semantics. Neither identifies missing NCCL prerequisites, diagnostics, or fallback for interoperability failures."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Pred 9 objects to mandating NCCL because it is unavailable on non-GPU hardware. Pred 12 covers general failure semantics. Neither identifies missing NCCL prerequisites, diagnostics, or fallback for interoperability failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 9 objects to mandating NCCL because it is unavailable on non-GPU hardware. Pred 12 covers general failure semantics. Neither identifies missing NCCL prerequisites, diagnostics, or fallback for interoperability failures."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 asks which internal class hosts the API. It does not raise whether the API is exposed through the Python LLM interface, the OpenAI-compatible server, or both."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 asks which internal class hosts the API. It does not raise whether the API is exposed through the Python LLM interface, the OpenAI-compatible server, or both."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 2 exposes the method on LLMEngine/LLM but never explicitly defers server or API endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 exposes the method on LLMEngine/LLM but never explicitly defers server or API endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 notes the example only works with Ray actors, and pred 11 separates trainer-framework concerns. Neither asks whether vLLM or the Ray glue layer owns cross-framework synchronization."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 notes the example only works with Ray actors, and pred 11 separates trainer-framework concerns. Neither asks whether vLLM or the Ray glue layer owns cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 notes the example only works with Ray actors, and pred 11 separates trainer-framework concerns. Neither asks whether vLLM or the Ray glue layer owns cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Pred 8 raises per-parameter RPC overhead and suggests batching. It does not identify the trade-off between whole-model gathering (risk of out-of-memory) and slow matrix-at-a-time sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 8 raises per-parameter RPC overhead and suggests batching. It does not identify the trade-off between whole-model gathering (risk of out-of-memory) and slow matrix-at-a-time sync."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 10 identifies that group membership and rank layout across multiple engines are undefined. Pred 2 addresses fanning the call out to all workers."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 10 identifies that group membership and rank layout across multiple engines are undefined. Pred 2 addresses fanning the call out to all workers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 10 identifies that group membership and rank layout across multiple engines are undefined. Pred 2 addresses fanning the call out to all workers."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 17 rubric criteria.",
+  "notes": ""
+}

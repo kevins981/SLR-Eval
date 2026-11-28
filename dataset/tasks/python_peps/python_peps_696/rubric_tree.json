@@ -1,0 +1,683 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "64cb7364780fbbbd50c71d283b1fa659dd12e3a3c130a50e16a25b99bcc07bb4",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "A faithful high-level summary of the complete rubric.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Default application semantics",
+        "description": "Analysis and revisions covering when defaults apply in specialization and constraint solving, their independence from runtime parameter defaults, and unresolved function-default soundness.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Function default rules",
+            "description": "Identification and correction of the RFC's missing specialization and constraint-solving rules and its improper coupling of runtime parameter defaults to type-parameter defaults.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1a",
+                "rubric_id": "R1a",
+                "title": "Missing specialization rule",
+                "description": "Identify that the Function Defaults section does not clearly say that omitted explicit type arguments use their declared defaults.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's Function Defaults section does not clearly state the explicit-specialization rule that a TypeVar-like default is used when a type argument is omitted.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Function Defaults, lines 266-279; discussion_thread.md lines 53-90 and 976-985."
+              },
+              {
+                "node_id": "L-R1b",
+                "rubric_id": "R1b",
+                "title": "Missing constraint-solving rule",
+                "description": "Identify that the section does not clearly make a default a fallback only for an unsolved parameter, after inference.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's Function Defaults section does not clearly state the call-expression constraint-solving rule that a TypeVar-like default is used only when a type parameter remains unsolved and that an inferred solution takes precedence.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Function Defaults, lines 266-279; discussion_thread.md lines 53-90 and 976-985."
+              },
+              {
+                "node_id": "L-R1c",
+                "rubric_id": "R1c",
+                "title": "Unclear runtime-default independence",
+                "description": "Identify that the section fails to separate a function parameter's runtime default from the TypeVar-like default in its annotation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's Function Defaults section fails to clarify that a function parameter's runtime default is independent of and does not act as a restriction on the TypeVar-like default.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Function Defaults, lines 266-279; discussion_thread.md lines 53-90 and 976-985."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Apply omitted specialization defaults",
+                "description": "State that explicit specialization fills an omitted trailing type argument with its TypeVar-like default.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that a TypeVar-like default is used during explicit specialization when a trailing type argument is omitted, for example `Foo[S, T = int]` specialized as `Foo[str]` supplies `int` for `T`.",
+                "revision_reason": "Defaults fill omitted type arguments rather than overriding supplied or inferred information.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 65-76, Eric Traut's Case 1."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Prefer inferred solutions",
+                "description": "Specify that constraint solving uses a default only for a still-unsolved parameter and preserves any inferred solution.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that during call-expression constraint solving a TypeVar-like default is used only if that TypeVar-like remains unsolved; an inferred solution takes precedence over the declared default.",
+                "revision_reason": "A default is a fallback and must not discard a solution obtained from call arguments.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 78-90, including the `foo(1)` and `foo()` examples."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Remove runtime-default coupling",
+                "description": "Propose deleting the special Function Defaults rule and state that runtime parameter defaults neither restrict TypeVar-like defaults nor independently cause a type error.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose deleting the RFC's special Function Defaults rule and state that the presence or compatibility of a function parameter's runtime default imposes no restriction on a TypeVar-like default in its annotation; this relationship must not itself be reported as a type error.",
+                "revision_reason": "Runtime argument defaults and static type-parameter defaults are independent concepts, and coupling them creates unjustified restrictions and annotation-shape edge cases.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 53-64 and 90, where deletion is recommended and the two defaults are declared unrelated."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Dependent constraint solving",
+            "description": "The underspecified call-solving behavior of a default that references another type parameter and the partially established propagation rule.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Missing dependent call semantics",
+                "description": "Identify the undefined call-solving case where dependent T2 is solved while referenced T1 remains unsolved, including the resulting dependency behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC demonstrates dependent defaults only under explicit subscription and does not define call-expression constraint solving when `T2` defaults to `T1` in the case where `T2` is solved while `T1` remains unsolved, including any resulting dependency behavior.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion settles the case where `T1` is solved and `T2` remains unsolved, but the author only tentatively says the converse does not make sense and invites correction, so the converse remains undefined.",
+                "evidence": "initial_rfc.md lines 177-191; discussion_thread.md lines 1167 and 1176."
+              },
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Propagate solved referenced type",
+                "description": "Specify that an unsolved T2 defaulting to T1 adopts T1's solution when constraint solving has solved T1.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that if call-expression constraint solving finds a solution for referenced `T1` but leaves dependent `T2` unsolved and `T2` defaults to `T1`, then `T2` adopts the solved value of `T1`.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "The discussion settles the case where `T1` is solved and `T2` remains unsolved, but the author only tentatively says the converse does not make sense and invites correction, so the converse remains undefined.",
+                "evidence": "discussion_thread.md lines 1167 and 1176."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R32",
+            "rubric_id": "R32",
+            "title": "Unresolved runtime-default soundness",
+            "description": "Identify the distinct unresolved cross-checker question of whether a runtime default for a TypeVar-annotated function parameter requires a compatible declared TypeVar default, without reversing the earlier deletion.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G19",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify the unresolved cross-checker soundness question for ordinary generic function parameters with runtime defaults: whether a parameter annotated by a TypeVar should be allowed a runtime default only when the TypeVar itself has a compatible declared default. This later proposal is distinct from, and must not be converted into a reversal of, the resolved deletion of the RFC's original Function Defaults coupling.",
+            "revision_reason": "",
+            "unresolved_reason": "A later participant proposed a compatibility rule to reconcile Pyright and mypy behavior, but the supplied discussion contains no response or adoption of that rule.",
+            "evidence": "discussion_thread.md lines 781-809."
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Runtime and static boundaries",
+        "description": "Criteria separating static type-parameter rules from generic-alias runtime behavior, including default substitution, arity validation, and default-order enforcement.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N5",
+            "title": "Generic-alias runtime machinery",
+            "description": "Identification and removal of unjustified runtime default substitution and type-argument-count validation while retaining declared-default introspection.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5a",
+                "rubric_id": "R5a",
+                "title": "Unjustified runtime substitution",
+                "description": "Identify the RFC's special default substitution in GenericAlias or class subscription hooks as orthogonal runtime machinery.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC adds special default substitution to `typing._GenericAlias`, `types.GenericAlias`, or `__class_getitem__`, introducing orthogonal runtime machinery that is unjustified by the static-typing feature.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 92-96 and 282-298; discussion_thread.md lines 359-393, 523-530, 592-599, and 643-657."
+              },
+              {
+                "node_id": "L-R5b",
+                "rubric_id": "R5b",
+                "title": "Unjustified runtime arity checks",
+                "description": "Identify the added runtime subscription-arity validation and its conflict with ordinary aliases, C types, and the GenericAlias class-getitem pattern.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC adds subscription-arity validation to `typing._GenericAlias`, `types.GenericAlias`, or `__class_getitem__`, even though runtime generic aliases ordinarily do not validate type arguments, complicating C-implemented types and the `__class_getitem__ = GenericAlias` pattern.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 92-96 and 282-298; discussion_thread.md lines 359-393, 523-530, 592-599, and 643-657."
+              },
+              {
+                "node_id": "L-R6a",
+                "rubric_id": "R6a",
+                "title": "Remove runtime substitution",
+                "description": "Propose removing alias-subscription default substitution while preserving runtime exposure of an explicitly declared default through __default__.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing special runtime default substitution from `GenericAlias` and `__class_getitem__` subscription machinery, while preserving runtime exposure of an explicitly declared type-parameter default through `__default__`.",
+                "revision_reason": "Runtime default substitution in generic-alias subscription is unnecessary, implementation-heavy, and orthogonal to the static-typing feature.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 387-393, 592-599, and 643-657; initial_rfc.md lines 285-298 distinguishes `__default__` exposure from alias subscription machinery."
+              },
+              {
+                "node_id": "L-R6b",
+                "rubric_id": "R6b",
+                "title": "Remove runtime arity checks",
+                "description": "Propose removing special subscription-arity and type-argument-count validation from GenericAlias and class subscription machinery.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing special runtime subscription-arity or type-argument-count validation from `GenericAlias` and `__class_getitem__` machinery.",
+                "revision_reason": "Runtime generic aliases ordinarily do not validate type-argument counts, and adding that validation is unnecessary and orthogonal to the static-typing feature.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 285-298; discussion_thread.md lines 359-393, 523-530, 592-599, and 643-657."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Default ordering enforcement",
+            "description": "The RFC's mistaken runtime enforcement of non-default-after-default ordering and its correction to static-only enforcement.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Misplaced runtime ordering error",
+                "description": "Identify that the RFC proposes a runtime TypeError for non-default-after-default ordering instead of clearly limiting it to type checkers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC says a non-default type parameter following a defaulted one should ideally raise a runtime `TypeError` in `typing._GenericAlias` or `types.GenericAlias`, rather than clearly limiting this ordering violation to a static type-checker error.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 89-106; discussion_thread.md lines 145-155 and 265-279."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Enforce ordering statically",
+                "description": "Specify that non-default-after-default ordering is a static type-checker error, not a runtime generic-alias subscription error.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the rule forbidding a non-default type parameter after a defaulted one is enforced as a static type-checker error and does not raise a runtime `TypeError` through generic-alias subscription hooks.",
+                "revision_reason": "Runtime aliases do not generally validate type arguments, while ordering validity is a static typing rule.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 145-155 and 265-279; the broader runtime alias machinery was removed at lines 643-657."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R9",
+            "rubric_id": "R9",
+            "title": "Contested ordering restriction",
+            "description": "Identify that retaining the static non-default-after-default rule is itself unsettled, reflecting both the implicit-Any objection and the author's defense.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G4",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the rule forbidding a non-default type parameter after a defaulted one is itself contested: a reviewer argued that implicit `Any` means the distinction and ordering check are unnecessary, while the author defended the rule by analogy to positional defaults in other languages and to avoid changing meanings such as `dict[str]`. Credit requires recognizing that whether to retain the static rule is unsettled, not merely discussing where it is enforced.",
+            "revision_reason": "",
+            "unresolved_reason": "The reviewer recommended deleting the ordering rule and the author explicitly defended it; the supplied discussion records no final agreement on whether the static restriction should remain.",
+            "evidence": "initial_rfc.md lines 89-131; discussion_thread.md lines 960-963 and 1013-1025."
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "Admissible default forms",
+        "description": "Criteria defining or questioning accepted ParamSpec, TypeVarTuple, and Any defaults.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "ParamSpec Concatenate defaults",
+            "description": "The missing rule for Concatenate as a ParamSpec default and the revision that excludes it.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Unclear Concatenate eligibility",
+                "description": "Identify that the listed ParamSpec forms do not clarify whether Concatenate is an admissible parameter-list default.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC lists several `ParamSpec` default forms but does not say whether `Concatenate[...]` is permitted as a default, leaving unclear whether a construct involving a ParamSpec is itself an admissible parameter-list value.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 137-151; discussion_thread.md lines 993-995 and 1051-1052."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Disallow Concatenate defaults",
+                "description": "Specify that Concatenate is not permitted as a ParamSpec default.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `Concatenate[...]` is not permitted as a `ParamSpec` default.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 993-995 and the author's `Good idea, done` at lines 1051-1052."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R12",
+            "rubric_id": "R12",
+            "title": "Unsettled ParamSpec representation",
+            "description": "Identify that list and tuple ParamSpec default spellings lack a settled canonical representation or defined difference, without claiming either syntax won.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC permits both list and tuple spellings for a `ParamSpec` default and uses tuple syntax in examples, but does not settle a canonical representation or explain how the spellings differ. Claims that the review conclusively selected list-only or tuple-only syntax do not earn credit.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread contains competing list, tuple, `tuple[...]`, and unpack-based proposals, and later explicitly asks whether the default should be a tuple or a list without recording a final choice.",
+            "evidence": "initial_rfc.md lines 140-151 and 317-319; discussion_thread.md lines 341-377, 544-630, 681-682, and 1184."
+          },
+          {
+            "node_id": "N9",
+            "title": "TypeVarTuple default expressions",
+            "description": "The RFC's underspecified TypeVarTuple default boundary and the accepted family of unpacked tuple expressions.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Unclear variadic default boundary",
+                "description": "Identify that the lone fixed TypeVarTuple example leaves unbounded, variadic, and nested-unpack default forms unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC shows only a simple fixed `Unpack[tuple[str, int]]` default for `TypeVarTuple` and does not clearly delimit whether unbounded, variadic, or nested-unpack tuple expressions are valid defaults.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 153-166; discussion_thread.md lines 367-377 and 986-989, with acceptance at 1042-1045."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Allow tuple-expression family",
+                "description": "Specify that TypeVarTuple defaults accept the fixed, unbounded, and nested-unpack tuple-expression forms allowed as TypeVarTuple arguments.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a `TypeVarTuple` default may use the unpacked tuple-expression forms accepted as TypeVarTuple arguments, including fixed, unbounded, and nested-unpack forms such as `*tuple[int, str]`, `*tuple[int, ...]`, `*tuple[int, *tuple[str, ...], int]`, or `Unpack[tuple[int]]`.",
+                "revision_reason": "Using the existing TypeVarTuple argument-expression family gives defaults the same expressive boundary as explicit specialization.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 367-377, 986-989, and 1042-1045."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Explicit Any defaults",
+            "description": "The diagnostic risk of explicit Any defaults and guidance discouraging, but not prohibiting, their use.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Missing Any-default guidance",
+                "description": "Identify that permitting explicit Any without diagnostic guidance can mask errors and differs from an implicit unknown fallback in some checkers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC permits an explicit `Any` default without guidance about its diagnostic consequences, even though some checkers distinguish explicit `Any` from an implicit unknown fallback and an explicit default can mask useful type errors.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 998-999 and 1054-1055; initial_rfc.md discusses implicit `Any` only in rejected alternatives."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Discourage explicit Any",
+                "description": "Propose discouraging library authors from explicit Any defaults without forbidding them or equating them with implicit Unknown.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose explicitly discouraging library authors from declaring `Any` as a TypeVar-like default, without claiming that explicit `Any` is forbidden or identical to a checker's implicit `Unknown` fallback.",
+                "revision_reason": "Explicit `Any` can suppress type errors, and the author expressly agreed with the requested caution while declining a broader `typing.Unknown` feature.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 998-999 and 1054-1055."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N11",
+        "title": "Dependent default expressions",
+        "description": "Criteria governing the form, scope, ordering, runtime construction, and generic contexts of defaults that reference other type parameters.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N12",
+            "title": "Compound dependent defaults",
+            "description": "The ambiguity around compound defaults containing another parameter and the revision that permits such expressions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Unspecified compound references",
+                "description": "Identify that the RFC addresses only a bare referenced TypeVar-like and leaves compound defaults such as list[T1] unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's statement about one TypeVar-like defaulting to another is ambiguous and covers only a bare reference, leaving compound defaults that contain another type parameter, such as `list[T1]`, unspecified.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 168-175; discussion_thread.md lines 1160-1163 and 1171-1173."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Permit compound references",
+                "description": "Specify that a default may be a compound type expression parameterized by another in-scope type parameter, not only a bare TypeVar-like.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a default may be a compound type expression parameterized by another in-scope type parameter, for example `T2 = TypeVar('T2', default=list[T1])`, rather than only a bare TypeVar-like object.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 1163 and 1173."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Enclosing-scope references",
+            "description": "The missing outer-scope rule and the revision permitting references under normal type-parameter scoping.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Unspecified enclosing scopes",
+                "description": "Identify that the RFC does not say whether a dependent default may reference a parameter from an enclosing class or function.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC discusses dependent defaults only among parameters in the same class signature and does not specify whether a default may reference a type parameter from an enclosing class or function.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 168-196; discussion_thread.md lines 243-255 and 1164, with the author's answer at 1174."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Allow enclosing-scope references",
+                "description": "Specify that dependent defaults may reference type parameters available from an enclosing class or function under normal scoping.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a dependent default may reference a type parameter available from an enclosing class or function under normal type-parameter scoping.",
+                "revision_reason": "The author confirmed that normal TypeVar scoping permits the outer-scope case.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 1164 and 1174."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R19",
+            "rubric_id": "R19",
+            "title": "Ambiguous parameter ordering",
+            "description": "Identify that 'used earlier' is ambiguous when textual order differs from Generic or Protocol parameterization order and no governing order was settled.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G10",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC's requirement that a referenced type parameter be used earlier in a class signature is ambiguous because textual occurrence order may differ from the explicit parameterization order supplied by `Generic` or `Protocol`, and the discussion does not define the governing order precisely.",
+            "revision_reason": "",
+            "unresolved_reason": "The author tentatively assumed checkers could handle any order and promised a wording PR, but the supplied discussion does not establish the corrected ordering rule.",
+            "evidence": "initial_rfc.md lines 171-196; discussion_thread.md lines 1165 and 1175-1178."
+          },
+          {
+            "node_id": "L-R20",
+            "rubric_id": "R20",
+            "title": "Runtime construction-order problem",
+            "description": "Identify the PEP 695 allocation problem for referenced parameter names and the unresolved choice between removing dependent defaults and multi-phase construction.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G11",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that a PEP 695 default expression referring to another type parameter creates a runtime construction-order problem because all type-parameter objects must be allocated before their names can be referenced; the RFC does not choose between removing dependent defaults and a multi-phase allocation-and-injection implementation.",
+            "revision_reason": "",
+            "unresolved_reason": "Constructing all parameters first and later injecting `__default__` was offered only as a possible workaround, while removal was a competing proposal; no final implementation rule is recorded.",
+            "evidence": "discussion_thread.md lines 395-420."
+          },
+          {
+            "node_id": "L-R23",
+            "rubric_id": "R23",
+            "title": "Unspecified generic contexts",
+            "description": "Identify that dependent defaults are described only for classes, leaving their applicability to generic functions and type aliases unspecified.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G13",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC describes dependent TypeVar-like defaults only for classes and does not specify whether the same feature applies to generic functions and generic type aliases.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer explicitly asked about generic functions and type aliases, and the supplied author response does not answer that question.",
+            "evidence": "initial_rfc.md lines 168-196; discussion_thread.md line 1166 and the response at 1171-1178."
+          },
+          {
+            "node_id": "L-R24",
+            "rubric_id": "R24",
+            "title": "Unspecified out-of-scope references",
+            "description": "Identify that the RFC does not explicitly address defaults containing an unbound or otherwise out-of-scope type parameter.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G14",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not explicitly state whether a default type expression may contain an unbound or otherwise out-of-scope type parameter, such as `default=T` or `default=list[T]` when `T` has no applicable scope.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer proposed making such uses invalid, but the author did not accept that prohibition and instead responded with a general observation about other languages supporting generics in defaults.",
+            "evidence": "initial_rfc.md lines 168-196; discussion_thread.md lines 970-975 and 1030-1031."
+          }
+        ]
+      },
+      {
+        "node_id": "N14",
+        "title": "Subscription and checker policy",
+        "description": "Open subscription interpretation and checker-specific policies for rendering defaulted arguments and reporting omitted generic arguments.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R29",
+            "rubric_id": "R29",
+            "title": "Ambiguous variadic argument division",
+            "description": "Identify the undefined division of explicit subscription arguments when a TypeVarTuple is adjacent to a defaulted ordinary parameter, including prefix versus suffix arrangements.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G17",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not specify how explicit subscription arguments are divided when a `TypeVarTuple` is adjacent to a defaulted ordinary type parameter, particularly whether prefix and suffix arrangements follow the same explicit-argument interpretation.",
+            "revision_reason": "",
+            "unresolved_reason": "The reviewer identified competing policies and requested prefix/suffix consistency, but the author's reply corrected an example without establishing a general suffix rule.",
+            "evidence": "initial_rfc.md does not address adjacency in its TypeVarTuple rules; discussion_thread.md lines 991-992 and 1047-1049."
+          },
+          {
+            "node_id": "N15",
+            "title": "Type display policy",
+            "description": "The unspecified rendering of defaulted type arguments and the decision to leave expanded versus shortened displays to checkers.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Unspecified defaulted-argument display",
+                "description": "Identify that the RFC does not choose between displaying all defaulted arguments and a shorter generic form in diagnostics and revealed types.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify whether diagnostics and revealed types should display all type arguments supplied by defaults or a shortened generic form, creating a tradeoff between verbose output and hiding parameters relevant to an error.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 690-706."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Leave display to checkers",
+                "description": "State that expansion or shortening of defaulted arguments in diagnostics and revealed types is an implementation choice for each type checker.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that whether diagnostic and revealed-type output expands defaulted arguments or uses a shortened generic form is left to each type checker rather than standardized by the RFC.",
+                "revision_reason": "Expanded parameters can aid errors involving omitted arguments, while compact output can be easier to read, so the discussion deliberately leaves the presentation tradeoff to implementations.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 690-706, especially the author's response at 693-694."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Missing-type-argument diagnostics",
+            "description": "The unspecified treatment of optional missing-argument diagnostics when defaults exist and the decision to leave it to checkers.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Unspecified missing-argument warning",
+                "description": "Identify that the RFC does not say whether an existing optional missing-type-argument diagnostic should fire when omitted parameters have declared defaults.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify whether an existing optional diagnostic for a generic annotation missing type arguments, such as Pyright's `reportMissingTypeArgument`, should still fire when the omitted arguments now have declared defaults. This is distinct from how an inferred type is rendered.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 996-999 and 1057-1058."
+              },
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Leave diagnostics to checkers",
+                "description": "State that missing-type-argument diagnostics in the presence of declared defaults are left to individual type checkers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that handling existing missing-type-argument diagnostics when declared defaults are available is left to individual type checkers rather than standardized by the RFC.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 996-999 and 1057-1058."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by technical concern and then by source issue where multiple gap-identification and revision leaves address the same concern; unresolved and partially resolved questions remain distinct leaves."
+}

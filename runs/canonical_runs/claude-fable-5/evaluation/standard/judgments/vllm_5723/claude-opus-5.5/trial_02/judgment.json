@@ -1,0 +1,261 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 4 notes the RFC never says workers receive the full tensor and reshard it locally, and pred 10 notes rank layout is missing. Neither addresses device placement or where source and receive tensors reside."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 4 notes the RFC never says workers receive the full tensor and reshard it locally, and pred 10 notes rank layout is missing. Neither addresses device placement or where source and receive tensors reside."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 notes the RFC never says workers receive the full tensor and reshard it locally, and pred 10 notes rank layout is missing. Neither addresses device placement or where source and receive tensors reside."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Trainer rank 0 broadcasts to every vLLM worker into temporary buffers of matching dtype and shape, which are then fed to model.load_weights to update the model."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Trainer rank 0 broadcasts to every vLLM worker into temporary buffers of matching dtype and shape, which are then fed to model.load_weights to update the model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Trainer rank 0 broadcasts to every vLLM worker into temporary buffers of matching dtype and shape, which are then fed to model.load_weights to update the model."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "These cover generic trainer group setup and isolation from vLLM groups, plus ZeRO-3 gathering. None identifies how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "These cover generic trainer group setup and isolation from vLLM groups, plus ZeRO-3 gathering. None identifies how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "These cover generic trainer group setup and isolation from vLLM groups, plus ZeRO-3 gathering. None identifies how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These cover generic trainer group setup and isolation from vLLM groups, plus ZeRO-3 gathering. None identifies how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 flags the undefined TP-sharding and fused-weight semantics. Pred 11 flags the undefined responsibility boundary for gathering the full weight before transfer."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 flags the undefined TP-sharding and fused-weight semantics. Pred 11 flags the undefined responsibility boundary for gathering the full weight before transfer."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 flags the undefined TP-sharding and fused-weight semantics. Pred 11 flags the undefined responsibility boundary for gathering the full weight before transfer."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer gathers each full parameter (GatheredParameters per parameter) before broadcasting from rank 0. vLLM only receives a full tensor, so training shards never map themselves to inference shards."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer gathers each full parameter (GatheredParameters per parameter) before broadcasting from rank 0. vLLM only receives a full tensor, so training shards never map themselves to inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The trainer gathers each full parameter (GatheredParameters per parameter) before broadcasting from rank 0. vLLM only receives a full tensor, so training shards never map themselves to inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Received full weights are routed through model.load_weights, which reuses the weight_loader's sharding and QKV/gate_up fusing logic, so no new resharding code is needed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Received full weights are routed through model.load_weights, which reuses the weight_loader's sharding and QKV/gate_up fusing logic, so no new resharding code is needed."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating LoRA adapter weights at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the checkpoint/disk-loading alternative or the tradeoff against direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says file loading is secondary to in-memory NCCL transfer for per-step sync."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "These mention generic NCCL hangs and backend scope. Neither identifies the observed vLLM/DeepSpeed failure that hangs or raises 'Cuda failure invalid argument'."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "These mention generic NCCL hangs and backend scope. Neither identifies the observed vLLM/DeepSpeed failure that hangs or raises 'Cuda failure invalid argument'."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These mention generic NCCL hangs and backend scope. Neither identifies the observed vLLM/DeepSpeed failure that hangs or raises 'Cuda failure invalid argument'."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 9 says the RFC mandates NCCL without stating hardware scope or a fallback. It proposes scoping to GPUs plus a backend parameter that allows gloo."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 9 says the RFC mandates NCCL without stating hardware scope or a fallback. It proposes scoping to GPUs plus a backend parameter that allows gloo."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 asks which internal class hosts the API. It does not raise the ambiguity between the in-process Python LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 asks which internal class hosts the API. It does not raise the ambiguity between the in-process Python LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 exposes the API on LLM/LLMEngine but does not limit initial exposure to LLM or defer server endpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 exposes the API on LLM/LLMEngine but does not limit initial exposure to LLM or defer server endpoints."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "These cover the trainer-to-vLLM boundary and Ray-only dispatch. Neither raises whether vLLM or orchestration glue such as Ray owns cross-framework synchronization."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "These cover the trainer-to-vLLM boundary and Ray-only dispatch. Neither raises whether vLLM or orchestration glue such as Ray owns cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These cover the trainer-to-vLLM boundary and Ray-only dispatch. Neither raises whether vLLM or orchestration glue such as Ray owns cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 8 notes per-parameter round-trip overhead and buffer memory and suggests batching. It does not identify the tradeoff where whole-model gathering risks OOM while matrix-at-a-time is slow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 8 notes per-parameter round-trip overhead and buffer memory and suggests batching. It does not identify the tradeoff where whole-model gathering risks OOM while matrix-at-a-time is slow."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 10 identifies that group membership and rank layout across multiple engines are undefined, and defines a fan-out topology."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 10 identifies that group membership and rank layout across multiple engines are undefined, and defines a fan-out topology."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

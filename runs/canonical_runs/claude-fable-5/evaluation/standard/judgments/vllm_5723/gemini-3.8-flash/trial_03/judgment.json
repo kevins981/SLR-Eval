@@ -1,0 +1,245 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 10 discuss sharded tensor receipt and multi-engine rank assignment, but fail to identify the missing data-flow topology, device placement, tensor residence, or temporary destination tensor staging."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 10 discuss sharded tensor receipt and multi-engine rank assignment, but fail to identify the missing data-flow topology, device placement, tensor residence, or temporary destination tensor staging."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 10 discuss sharded tensor receipt and multi-engine rank assignment, but fail to identify the missing data-flow topology, device placement, tensor residence, or temporary destination tensor staging."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 specifies receiving unsharded weights into temporary buffers and calling `model.load_weights`, but omits specifying Hugging Face-format weights on the training GPU broadcast directly to separate vLLM worker GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies receiving unsharded weights into temporary buffers and calling `model.load_weights`, but omits specifying Hugging Face-format weights on the training GPU broadcast directly to separate vLLM worker GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1, 3, and 11 discuss group creation, distributed isolation, and ZeRO-3 materialization, but do not identify how a distributed training backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1, 3, and 11 discuss group creation, distributed isolation, and ZeRO-3 materialization, but do not identify how a distributed training backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1, 3, and 11 discuss group creation, distributed isolation, and ZeRO-3 materialization, but do not identify how a distributed training backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1, 3, and 11 discuss group creation, distributed isolation, and ZeRO-3 materialization, but do not identify how a distributed training backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the RFC omits how broadcast weights interact with tensor-parallel shards and local resharding, while Prediction 11 identifies the missing trainer-side parameter materialization contract."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the RFC omits how broadcast weights interact with tensor-parallel shards and local resharding, while Prediction 11 identifies the missing trainer-side parameter materialization contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the RFC omits how broadcast weights interact with tensor-parallel shards and local resharding, while Prediction 11 identifies the missing trainer-side parameter materialization contract."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 11 requires the trainer to materialize unsharded parameters and Prediction 10 defines the broadcast source, but they do not state that gathering is allowed parameter-wise specifically when whole-model gathering exceeds memory."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 11 requires the trainer to materialize unsharded parameters and Prediction 10 defines the broadcast source, but they do not state that gathering is allowed parameter-wise specifically when whole-model gathering exceeds memory."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 requires the trainer to materialize unsharded parameters and Prediction 10 defines the broadcast source, but they do not state that gathering is allowed parameter-wise specifically when whole-model gathering exceeds memory."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 explicitly specifies feeding received weights through `model.load_weights` so vLLM's existing per-parameter weight loader performs tensor-parallel sharding and fusion transformations without duplicating them in the caller."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly specifies feeding received weights through `model.load_weights` so vLLM's existing per-parameter weight loader performs tensor-parallel sharding and fusion transformations without duplicating them in the caller."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address runtime updates or hot-swapping for LoRA adapter weights; Prediction 2 only mentions `add_lora` as an existing executor method."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction evaluates `load_checkpoint(path)` or addresses the tradeoff between in-memory NCCL broadcast and disk checkpoint synchronization."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses disk or checkpoint loading as a secondary alternative or contrasts it with runtime in-memory NCCL updates."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the observed NCCL hang or `Cuda failure 'invalid argument'` interoperability failure between vLLM and DeepSpeed."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 critiques mandating NCCL from a multi-hardware portability perspective, but does not identify missing prerequisites, diagnostics, or fallback behavior for NCCL failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 critiques mandating NCCL from a multi-hardware portability perspective, but does not identify missing prerequisites, diagnostics, or fallback behavior for NCCL failures."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents setting `NCCL_CUMEM_ENABLE=0` as a workaround for NCCL hangs or CUDA invalid argument failures."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses API placement across internal classes like `LLM` and `LLMEngine`, but does not identify ambiguity between the Python `LLM` interface and OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses API placement across internal classes like `LLM` and `LLMEngine`, but does not identify ambiguity between the Python `LLM` interface and OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 surfaces an engine-level method on `LLMEngine`/`LLM`, but does not explicitly scope initial exposure to the `LLM` interface while deferring server or API endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 surfaces an engine-level method on `LLMEngine`/`LLM`, but does not explicitly scope initial exposure to the `LLM` interface while deferring server or API endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 11 discuss executor abstractions and vLLM's loading contract, but do not address the ownership boundary between vLLM and orchestration frameworks like Ray or Ray Compiled Graph."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 11 discuss executor abstractions and vLLM's loading contract, but do not address the ownership boundary between vLLM and orchestration frameworks like Ray or Ray Compiled Graph."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 11 discuss executor abstractions and vLLM's loading contract, but do not address the ownership boundary between vLLM and orchestration frameworks like Ray or Ray Compiled Graph."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 notes per-parameter RPC round-trip overhead and suggests batching, but does not identify the scalability policy tradeoff between whole-model gathering OOM and matrix-at-a-time synchronization speed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes per-parameter RPC round-trip overhead and suggests batching, but does not identify the scalability policy tradeoff between whole-model gathering OOM and matrix-at-a-time synchronization speed."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 10 identifies undefined group membership and rank offsets across multiple engines, but does not identify fan-out semantics or efficient multi-server synchronization mechanisms."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 identifies undefined group membership and rank offsets across multiple engines, but does not identify fan-out semantics or efficient multi-server synchronization mechanisms."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 17 rubric criteria.",
+  "notes": ""
+}

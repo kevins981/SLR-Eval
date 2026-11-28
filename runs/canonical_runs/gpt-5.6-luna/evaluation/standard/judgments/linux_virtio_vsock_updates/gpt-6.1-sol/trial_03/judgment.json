@@ -1,0 +1,207 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Mentions removing skb->len and fragile accounting, but does not identify the redundant subtraction or arithmetic error in the specified expression."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Mentions removing skb->len and fragile accounting, but does not identify the redundant subtraction or arithmetic error in the specified expression."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies accounting dependence on mutable headroom and remaining length, specifically explaining its fragility for partially pulled stream skbs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies accounting dependence on mutable headroom and remaining length, specifically explaining its fragility for partially pulled stream skbs."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes explicit-length decrement accounting, but omits changing the increment helper and its buf_alloc bound check to use an explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes explicit-length decrement accounting, but omits changing the increment helper and its buf_alloc bound check to use an explicit length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prescribes successfully consumed stream bytes rather than the original header-declared payload length when an skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prescribes successfully consumed stream bytes rather than the original header-declared payload length when an skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Recognizes single-dequeue seqpacket disposal and accounting differences, but does not identify short-buffer prefix copying and the discarded remainder remaining charged in rx_bytes and missing from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Recognizes single-dequeue seqpacket disposal and accounting differences, but does not identify short-buffer prefix copying and the discarded remainder remaining charged in rx_bytes and missing from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Requires crediting original payload lengths for discarded fragments, including copy failures, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) in the revision."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Requires crediting original payload lengths for discarded fragments, including copy failures, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) in the revision."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Requires crediting original payload lengths for discarded fragments, including copy failures, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) in the revision."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires crediting original payload lengths for discarded fragments, including copy failures, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) in the revision."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Criticizes ambiguous whole-buffer pulling and header hazards, but does not identify that pulling is unnecessary because explicit-length accounting precedes freeing a single-use skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Criticizes ambiguous whole-buffer pulling and header hazards, but does not identify that pulling is unnecessary because explicit-length accounting precedes freeing a single-use skb."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Offers direct-length accounting as an alternative, but also permits pulling remaining payload bytes and never concretely requires removing skb_pull(skb, bytes_to_copy) without replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Offers direct-length accounting as an alternative, but also permits pulling remaining payload bytes and never concretely requires removing skb_pull(skb, bytes_to_copy) without replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies removal before a failed stream copy, leaving the unread skb detached and credits outstanding, exposing lost queue access and inconsistent receive state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies removal before a failed stream copy, leaving the unread skb detached and credits outstanding, exposing lost queue access and inconsistent receive state."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes requeuing after failure, but omits skb_peek() and unlink-only-on-empty ownership, and permits freeing an incompletely consumed stream packet."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes requeuing after failure, but omits skb_peek() and unlink-only-on-empty ownership, and permits freeing an incompletely consumed stream packet."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the reproducer's diagnostic negative-length print as an inadequate oracle and its dependency on pr_emerg() or kernel logs instead of socket-level assertions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the reproducer's diagnostic negative-length print as an inadequate oracle and its dependency on pr_emerg() or kernel logs instead of socket-level assertions."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an automated stream invalid-buffer test with a retry verifying unread data, but does not require ENOMEM or an expected-length result from the valid receive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an automated stream invalid-buffer test with a retry verifying unread data, but does not require ENOMEM or an expected-length result from the valid receive."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes seqpacket invalid-buffer coverage, but omits ENOMEM and the subsequent MSG_DONTWAIT receive returning -1 with EAGAIN to establish that no message remains readable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes seqpacket invalid-buffer coverage, but omits ENOMEM and the subsequent MSG_DONTWAIT receive returning -1 with EAGAIN to establish that no message remains readable."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

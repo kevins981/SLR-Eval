@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 criticizes the RFC's removal of the subtraction, and its formula implies the original was wrong. It never explicitly calls the original `- skb->len` an arithmetic error that miscounts seqpacket credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes the RFC's removal of the subtraction, and its formula implies the original was wrong. It never explicitly calls the original `- skb->len` an arithmetic error that miscounts seqpacket credit."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It notes that correctness depends on pointer manipulation at discard sites, but it still rebuilds credit from skb headroom and len. It does not say that reconstructing credit from mutable skb state is itself fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It notes that correctness depends on pointer manipulation at discard sites, but it still rebuilds credit from skb headroom and len. It does not say that reconstructing credit from mutable skb state is itself fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 keeps computing the length from live skb state (headroom - hdr + len). This conflicts with the required explicit `u32 len` parameter for both helpers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 keeps computing the length from live skb state (headroom - hdr + len). This conflicts with the required explicit `u32 len` parameter for both helpers."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses passing the received payload length from `virtio_transport_recv_enqueue()` to `inc_rx_pkt()`."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "It retires the full payload, but computes it from skb headroom and len. It does not use `le32_to_cpu(hdr->len)` when the stream skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It retires the full payload, but computes it from skb headroom and len. It does not use `le32_to_cpu(hdr->len)` when the stream skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they say discarded seqpacket bytes and fragments, including no-copy and error paths, must return credit, because accounting only the successful-copy portion leaves the remainder charged."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they say discarded seqpacket bytes and fragments, including no-copy and error paths, must return credit, because accounting only the successful-copy portion leaves the remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they say discarded seqpacket bytes and fragments, including no-copy and error paths, must return credit, because accounting only the successful-copy portion leaves the remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "They require full-payload accounting for every fragment, including error paths. However, the length comes from skb headroom and len rather than `pkt_len` from `le32_to_cpu(hdr->len)`."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "They require full-payload accounting for every fragment, including error paths. However, the length comes from skb headroom and len rather than `pkt_len` from `le32_to_cpu(hdr->len)`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They require full-payload accounting for every fragment, including error paths. However, the length comes from skb headroom and len rather than `pkt_len` from `le32_to_cpu(hdr->len)`."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "It calls the RFC's full-buffer pull an artificial pointer manipulation done only for accounting, and says it is unnecessary once the full payload is accounted correctly."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It calls the RFC's full-buffer pull an artificial pointer manipulation done only for accounting, and says it is unnecessary once the full payload is accounted correctly."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It removes the artificial full-buffer pull, but does not propose removing the existing `skb_pull(skb, bytes_to_copy)` from the seqpacket copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It removes the artificial full-buffer pull, but does not propose removing the existing `skb_pull(skb, bytes_to_copy)` from the seqpacket copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "It identifies that a stream skb removed from the queue before a failed copy can lose data and leave its credit permanently charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It identifies that a stream skb removed from the queue before a failed copy can lose data and leave its credit permanently charged."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "It keeps the stream skb on failure with no pull and no credit release, but allows detaching and requeueing it. It does not specify `skb_peek()` with `__skb_unlink()` only once the skb is empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It keeps the stream skb on failure with no pull and no credit release, but allows detaching and requeueing it. It does not specify `skb_peek()` with `__skb_unlink()` only once the skb is empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "They identify that the reproducer depends on `pr_emerg` instrumentation and on reading 'Negative len:' from logs, rather than producing an automated pass/fail result."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "They identify that the reproducer depends on `pr_emerg` instrumentation and on reading 'Negative len:' from logs, rather than producing an automated pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They identify that the reproducer depends on `pr_emerg` instrumentation and on reading 'Negative len:' from logs, rather than producing an automated pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "It proposes a stream invalid-buffer test that checks the data is retained, but does not require the failed recv to return `ENOMEM` or the valid recv to return the expected length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes a stream invalid-buffer test that checks the data is retained, but does not require the failed recv to return `ENOMEM` or the valid recv to return the expected length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "It proposes a seqpacket invalid-buffer test, but checks that a second record is readable. It lacks the `ENOMEM` failure and the `MSG_DONTWAIT` `EAGAIN` check showing no message remains."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes a seqpacket invalid-buffer test, but checks that a second record is readable. It lacks the `ENOMEM` failure and the `MSG_DONTWAIT` `EAGAIN` check showing no message remains."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 14 rubric criteria.",
+  "notes": ""
+}

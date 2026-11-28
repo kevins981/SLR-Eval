@@ -1,0 +1,376 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether a Profiler `id` must be unique or whether React assigns operational meaning to duplicate IDs; merely restating that `id` is a string or may change between renders is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md `id: string`; discussion_thread.md:91-95, 142-147."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `id` need not be unique: React neither interprets nor validates it and only passes it to `onRender` for the consumer's bookkeeping or tree identification.",
+      "revision_reason": "The ID labels measurements for application logging rather than serving as a React-managed identity key.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:145-147."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's statement that `onRender` runs when a component within a Profiler renders does not define callback cardinality, leaving unclear whether callbacks are per rendered child, per shared ID, or once per Profiler instance.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Detailed design opening; discussion_thread.md:91-95, 142-145."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `onRender` is called once for each Profiler instance in a commit when at least one descendant in that Profiler's subtree rendered; instances sharing an `id` are not coalesced.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:145-147."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the phrase 'a component within the Profiler' does not explicitly establish whether updates at arbitrary descendant depth, rather than only immediate-child updates, trigger `onRender`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Detailed design opening; discussion_thread.md:193-195, 221-223."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that an update to any descendant at any depth in a Profiler subtree qualifies to trigger that Profiler's `onRender`; it is not limited to immediate children.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:193-195, 221-223."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether `onRender` fires for work rendered and then discarded before commit, such as a Profiler removed by an exception or Suspense-style fallback, nor how to measure that transition.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:197-213, 229-231."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a Profiler inside a subtree that is not committed does not receive `onRender`; to measure the committed cost of the enclosing fallback transition, place a Profiler around the boundary that remains in the commit.",
+      "revision_reason": "A callback tied to the removed, uncommitted Profiler is unavailable to report that abandoned subtree.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:229-231."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the six-value `onRender` signature uses ordered positional arguments without addressing the ergonomics and evolution tradeoff raised in review: same-typed timing values are easy to reorder, subset consumption is awkward, and an object would be easier to extend but would allocate.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md callback signature; discussion_thread.md:504-574, 584-600."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `onRender` retains separate positional parameters rather than receiving a wrapper/options object.",
+      "revision_reason": "Per-Profiler, per-commit wrapper allocations would accumulate in large applications and their garbage-collection pressure could skew profiling results.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:520-522, 542-552, 621-627."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the RFC mentions ordinary production and a production-profiling bundle, it does not give a complete development/ordinary-production/profiling-production activation matrix for `onRender`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Motivation; discussion_thread.md:173-175."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that profiling callbacks are on in development and production-profiling builds, off in the ordinary production build, and that production-wide activation is selected by choosing the regular or profiling renderer bundle.",
+      "revision_reason": "Build selection lets ordinary production avoid profiling overhead while allowing explicit production measurement.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:173-175."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC defines no built-in runtime or per-instance control for selectively enabling or disabling Profiler measurement, such as an `enabled` prop or a specified DevTools/browser-extension toggle; build selection alone does not resolve this runtime-control gap.",
+      "revision_reason": "",
+      "unresolved_reason": "A caller-authored HOC is only suggested and a DevTools toggle is only described as planned; the thread adopts no public runtime-toggle contract.",
+      "evidence": "discussion_thread.md:111-129, 173-183."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC names a production-profiling bundle but does not specify concrete entry points, import paths, or bundler remapping needed to opt into it.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Motivation; discussion_thread.md:237-251, 290-292, 351."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that production profiling is selected through a profiling entry point such as `react-dom/profiling` or `react-dom/cjs/react-dom.profiling.min.js`, including by aliasing ordinary `react-dom` imports where needed; regular production keeps callbacks disabled.",
+      "revision_reason": "A dedicated opt-in preserves standard production performance while making production timing collection available.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:237-251, 290-292, 351."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not name its clock source or explain compatibility and fallback behavior in environments lacking modern high-resolution timing APIs; generic overhead concerns do not satisfy this gap.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:311-327."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Profiler does not require `PerformanceObserver`: it uses `performance.now()` when available and falls back to `Date.now()` otherwise, like React's scheduler.",
+      "revision_reason": "The fallback retains functionality in older environments without universal high-resolution timing support.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:325-327."
+    },
+    {
+      "rubric_id": "R18a",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define Profiler behavior for the reconciler-based `react-test-renderer`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:473-493."
+    },
+    {
+      "rubric_id": "R18b",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define Profiler behavior for the shallow renderer.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:473-493."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the full reconciler-based `react-test-renderer` supports Profiler and `onRender` once the temporary `enableProfilerTimer` flag is removed for stable release; its then-current silence was feature-flag behavior, not a fundamental limitation.",
+      "revision_reason": "The test renderer uses the reconciler and can execute profiling like other reconciler-based renderers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:487-491."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that shallow rendering does not support Profiler timing or `onRender`; support in the full reconciler-based test renderer must not be generalized to the shallow renderer.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:493."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's six-argument callback is outdated after interaction-tracking integration because it omits the implemented `interactions` argument; merely mentioning interaction tracking without identifying the missing callback field is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md callback signature; discussion_thread.md:298-306, 416-431, 638-657."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a seventh positional `interactions` parameter, represented as a `Set` of interaction records with numeric `id`, string `name`, and numeric `timestamp` fields.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:416-431, 638-657."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not clearly bound whether core Profiler should interpret application-specific 'meaningful' or settled states such as loading props and network completion, rather than remaining a low-level timing primitive.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:267-286."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Profiler remains a low-level provider of renderer timings that user space cannot collect accurately, while application-specific definitions of meaningful or settled state belong in abstractions built on that API.",
+      "revision_reason": "Meaningfulness depends on domain signals that React cannot infer generically, whereas accurate async renderer timing requires core support.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:269-286."
+    },
+    {
+      "rubric_id": "R25a",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion defers these capabilities to future DevTools or userland work and adopts no reporter, aggregation API, or DevTools integration design in this RFC.",
+      "rubric_item": "The agent must identify that the RFC supplies no concrete beginner-friendly, zero-setup reporter or default `onRender` implementation, despite soliciting higher-level abstractions; suggestions of a future separate package do not establish such a contract.",
+      "evidence": "initial_rfc.md:118-128; discussion_thread.md:10-13, 111-113, 169-171."
+    },
+    {
+      "rubric_id": "R25b",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion defers these capabilities to future DevTools or userland work and adopts no reporter, aggregation API, or DevTools integration design in this RFC.",
+      "rubric_item": "The agent must identify that the RFC lacks a reusable aggregation or reporting abstraction or API independent of production policy.",
+      "evidence": "initial_rfc.md:124-128; discussion_thread.md:267-296."
+    },
+    {
+      "rubric_id": "R25c",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion defers these capabilities to future DevTools or userland work and adopts no reporter, aggregation API, or DevTools integration design in this RFC.",
+      "rubric_item": "The agent must identify that the RFC leaves DevTools discovery and visualization integration without a concrete adopted design; planned or prototype DevTools work does not resolve the RFC-level contract.",
+      "evidence": "initial_rfc.md:118-128; discussion_thread.md:10-13, 47-55, 169-183."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC recommends production profiling for real users without establishing a concrete telemetry policy for sampling strategies, retention or transport expectations, or acceptable measurement overhead.",
+      "revision_reason": "",
+      "unresolved_reason": "The author advises consumers to use some sampling or aggregation, but the RFC adopts no mechanism, rate, retention rule, transport API, default, or overhead budget.",
+      "evidence": "discussion_thread.md:261-296."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the timing-only RFC defines no trustworthy diagnostic for 'useless' or unnecessary updates: a binary wasted flag can misclassify useful work and miss expensive low-effect work, while the suggested cost-versus-output-effects scale was never adopted.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread sketches a possible future scale and triggering-update attribution but explicitly leaves its inclusion open and establishes no callback field or algorithm.",
+      "evidence": "discussion_thread.md:35, 57-75."
+    },
+    {
+      "rubric_id": "R29a",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must identify that the RFC mentions a React Native production-profiling bundle without making React Native support for the Profiler component itself an explicit normative scope commitment.",
+      "evidence": "initial_rfc.md:61-65; discussion_thread.md:101, 155-159, 189."
+    },
+    {
+      "rubric_id": "R30a",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "revision_reason": "React Native was harder to profile than React DOM and was explicitly treated as a central focus rather than deferred support.",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must state that React Native support for the Profiler component is in scope from the start.",
+      "evidence": "discussion_thread.md:155-159, 189."
+    },
+    {
+      "rubric_id": "R30b",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "revision_reason": "React Native was harder to profile than React DOM and was explicitly treated as a central focus rather than deferred support.",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must state separately that React Native support is a central requirement for the related DevTools profiler work.",
+      "evidence": "discussion_thread.md:155-159."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC still describes an experimental `React.unstable_Profiler` slated for React 16.4 after the component shipped and entered stabilization/final-comment work, leaving its final public name and status stale.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Summary note; discussion_thread.md:375-381, 487-499."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the stabilized component as `React.Profiler`, removing the `unstable_` prefix rather than retaining `React.unstable_Profiler` as the final API name.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:375-381, 487-499."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC lacks guidance or examples explaining how consumers can use `phase` and `commitTime` to implement an application-defined settling measurement pattern.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md `phase` and `commitTime`; discussion_thread.md:101-103, 161-163."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the first callback with `phase` equal to `mount` provides the starting render, subsequent `update` callbacks represent settling renders, the application (not `Profiler`) determines which update is the final relevant settling update, and their `commitTime` values can be used to compute the elapsed interval through that final relevant update.",
+      "revision_reason": "Existing phase labels distinguish initial mount from later renders, and commit timestamps provide comparable endpoints without adding application semantics to core Profiler.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:161-163."
+    }
+  ],
+  "notes": "Applied the quality audit's four atomicity splits and replaced five unsupported revision rationales with `No reason provided` after verification against the RFC and discussion."
+}

@@ -1,0 +1,248 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the predictions flag the `skb_headroom - hdr - skb->len` formula as buggy for SOCK_SEQPACKET callers, show it can go negative (8 - 24 = -16) and note that this corrupts credit."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the predictions flag the `skb_headroom - hdr - skb->len` formula as buggy for SOCK_SEQPACKET callers, show it can go negative (8 - 24 = -16) and note that this corrupts credit."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the predictions flag the `skb_headroom - hdr - skb->len` formula as buggy for SOCK_SEQPACKET callers, show it can go negative (8 - 24 = -16) and note that this corrupts credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the predictions flag the `skb_headroom - hdr - skb->len` formula as buggy for SOCK_SEQPACKET callers, show it can go negative (8 - 24 = -16) and note that this corrupts credit."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Says credit is derived from skb geometry that depends on skb_pull() calls. Also says inc and dec use different quantities, and that this coupling caused the bug."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says credit is derived from skb geometry that depends on skb_pull() calls. Also says inc and dec use different quantities, and that this coupling caused the bug."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 len for rx_bytes/fwd_cnt accounting, not skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 len for rx_bytes/fwd_cnt accounting, not skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Says inc_rx_pkt must be passed the packet's received header length, not an skb-derived value, so increments match decrements."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Says inc_rx_pkt must be passed the packet's received header length, not an skb-derived value, so increments match decrements."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says inc_rx_pkt must be passed the packet's received header length, not an skb-derived value, so increments match decrements."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue. For stream, this happens once skb->len reaches 0, before consume_skb."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue. For stream, this happens once skb->len reaches 0, before consume_skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue. For stream, this happens once skb->len reaches 0, before consume_skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Says a truncated or failed seqpacket read frees the skb while counting only the copied bytes or none, so the remainder stays in rx_bytes and fwd_cnt never advances."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Says a truncated or failed seqpacket read frees the skb while counting only the copied bytes or none, so the remainder stays in rx_bytes and fwd_cnt never advances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says a truncated or failed seqpacket read frees the skb while counting only the copied bytes or none, so the remainder stays in rx_bytes and fwd_cnt never advances."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Calls dec_rx_pkt with pkt_len = le32_to_cpu(hdr->len) on every iteration, outside the copy-success logic, covering the truncation and -EFAULT paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Calls dec_rx_pkt with pkt_len = le32_to_cpu(hdr->len) on every iteration, outside the copy-success logic, covering the truncation and -EFAULT paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Explains that once accounting uses the header length, the skb is freed in the same iteration, so pulling it to make the accounting work is pointless."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Explains that once accounting uses the header length, the skb is freed in the same iteration, so pulling it to make the accounting work is pointless."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explains that once accounting uses the header length, the skb is freed in the same iteration, so pulling it to make the accounting work is pointless."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explains that once accounting uses the header length, the skb is freed in the same iteration, so pulling it to make the accounting work is pointless."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing skb_pull() from seqpacket dequeue entirely, relying on the explicit pkt_len for accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing skb_pull() from seqpacket dequeue entirely, relying on the explicit pkt_len for accounting."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that stream dequeue removes the skb before the copy, so on copy failure the data is lost and the credit is never released."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that stream dequeue removes the skb before the copy, so on copy failure the data is lost and the credit is never released."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Uses skb_peek(), leaves the skb queued on copy failure, and unlinks and consumes it only when skb->len reaches 0. Prediction 4 keeps the seqpacket path different, dropping the message there."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Uses skb_peek(), leaves the skb queued on copy failure, and unlinks and consumes it only when skb->len reaches 0. Prediction 4 keeps the seqpacket path different, dropping the message there."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Uses skb_peek(), leaves the skb queued on copy failure, and unlinks and consumes it only when skb->len reaches 0. Prediction 4 keeps the seqpacket path different, dropping the message there."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Says the failure only shows up as a 'Negative len:' pr_emerg line in dmesg, so the test is not self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says the failure only shows up as a 'Negative len:' pr_emerg line in dmesg, so the test is not self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes the stream invalid-buffer test, then a valid read, but says the invalid-buffer recv() must fail with EFAULT, which conflicts with the required ENOMEM."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes the stream invalid-buffer test, then a valid read, but says the invalid-buffer recv() must fail with EFAULT, which conflicts with the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes the stream invalid-buffer test, then a valid read, but says the invalid-buffer recv() must fail with EFAULT, which conflicts with the required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Requires EAGAIN on the second seqpacket read, but says the first, invalid-buffer recv() must fail with EFAULT, not the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires EAGAIN on the second seqpacket read, but says the first, invalid-buffer recv() must fail with EFAULT, not the required ENOMEM."
+    }
+  ],
+  "overall_summary": "Satisfied 12 of 14 rubric criteria.",
+  "notes": ""
+}

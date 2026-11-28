@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover process-group rendezvous and sharding, not the missing topology or data flow. Neither covers device placement, where tensors reside, or temporary receive tensors that are installed into the model only afterward."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover process-group rendezvous and sharding, not the missing topology or data flow. Neither covers device placement, where tensors reside, or temporary receive tensors that are installed into the model only afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cover process-group rendezvous and sharding, not the missing topology or data flow. Neither covers device placement, where tensors reside, or temporary receive tensors that are installed into the model only afterward."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Unsharded weights from training rank 0 are handled by the workers' load_weights or weight_loader. However, broadcasting from the training GPU into matching-shape and matching-dtype temporary tensors on separate vLLM GPUs is not specified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Unsharded weights from training rank 0 are handled by the workers' load_weights or weight_loader. However, broadcasting from the training GPU into matching-shape and matching-dtype temporary tensors on separate vLLM GPUs is not specified."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 raises how the NCCL group is set up with external training processes, but only generically. It does not cover how a distributed backend like DeepSpeed and its training ranks would set up or work with that group."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 raises how the NCCL group is set up with external training processes, but only generically. It does not cover how a distributed backend like DeepSpeed and its training ranks would set up or work with that group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 raises how the NCCL group is set up with external training processes, but only generically. It does not cover how a distributed backend like DeepSpeed and its training ranks would set up or work with that group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "States that the RFC does not specify whether broadcast weights are full or pre-sharded per TP rank, or how stacked parameters such as qkv_proj and gate_up_proj are handled."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that the RFC does not specify whether broadcast weights are full or pre-sharded per TP rank, or how stacked parameters such as qkv_proj and gate_up_proj are handled."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Unsharded weights come from training rank 0 and are gathered one parameter at a time via GatheredParameters([param]). vLLM's weight_loader does the partitioning, so training shards do not have to map themselves."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Unsharded weights come from training rank 0 and are gathered one parameter at a time via GatheredParameters([param]). vLLM's weight_loader does the partitioning, so training shards do not have to map themselves."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Unsharded weights come from training rank 0 and are gathered one parameter at a time via GatheredParameters([param]). vLLM's weight_loader does the partitioning, so training shards do not have to map themselves."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires each worker's load_weights or weight_loader to partition unsharded weights by TP rank and apply stacked-parameter mappings, so vLLM performs the transformations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires each worker's load_weights or weight_loader to partition unsharded weights by TP rank and apply stacked-parameter mappings, so vLLM performs the transformations."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating or hot-swapping LoRA adapters at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction evaluates the load_checkpoint alternative or the tradeoff between disk and direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that checkpoint or disk loading is secondary to in-memory NCCL transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL hang or the Cuda 'invalid argument' failure seen with vLLM and DeepSpeed."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises missing NCCL prerequisites, diagnostics, or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Covers which engine-level abstraction exposes the API, but not the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers which engine-level abstraction exposes the API, but not the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Exposes the API on LLMEngine and AsyncLLMEngine. It does not limit initial exposure to the LLM interface or explicitly defer the server endpoint."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Exposes the API on LLMEngine and AsyncLLMEngine. It does not limit initial exposure to the LLM interface or explicitly defer the server endpoint."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Criticizes the design's tie to Ray actors, but does not ask whether vLLM or the orchestration glue owns cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Criticizes the design's tie to Ray actors, but does not ask whether vLLM or the orchestration glue owns cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Covers per-parameter RPC overhead and receive-buffer memory. It does not cover the tradeoff between fast whole-model gathering that can OOM and slow matrix-at-a-time gathering."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Covers per-parameter RPC overhead and receive-buffer memory. It does not cover the tradeoff between fast whole-model gathering that can OOM and slow matrix-at-a-time gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers per-parameter RPC overhead and receive-buffer memory. It does not cover the tradeoff between fast whole-model gathering that can OOM and slow matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses synchronization across multiple independent vLLM engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 17 rubric criteria.",
+  "notes": ""
+}

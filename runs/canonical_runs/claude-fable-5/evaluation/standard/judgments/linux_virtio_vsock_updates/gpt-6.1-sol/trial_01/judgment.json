@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiencies discuss dropping skb->len and an incomplete correctness argument, but do not identify the subtraction itself as the arithmetic error causing incorrect credit before skb->len reaches zero."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiencies discuss dropping skb->len and an incomplete correctness argument, but do not identify the subtraction itself as the arithmetic error causing incorrect credit before skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies discuss dropping skb->len and an incomplete correctness argument, but do not identify the subtraction itself as the arithmetic error causing incorrect credit before skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies credit reconstruction from mutable skb head/data/len state as fragile, including skb_pull during partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies credit reconstruction from mutable skb head/data/len state as fragile, including skb_pull during partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes explicit u32 length parameters for both helpers, but does not specify using that argument for the buf_alloc bound check and all required accounting updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes explicit u32 length parameters for both helpers, but does not specify using that argument for the buf_alloc bound check and all required accounting updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Generally directs callers to supply explicit payload lengths, but does not specify recv_enqueue passing its received length to inc_rx_pkt for the bound check and rx_bytes increment."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Generally directs callers to supply explicit payload lengths, but does not specify recv_enqueue passing its received length to inc_rx_pkt for the bound check and rx_bytes increment."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions specify header-derived payload lengths and require stream dequeue at skb->len zero to decrement the full payload amount originally added, covering packets spanning multiple reads."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions specify header-derived payload lengths and require stream dequeue at skb->len zero to decrement the full payload amount originally added, covering packets spanning multiple reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the revisions specify header-derived payload lengths and require stream dequeue at skb->len zero to decrement the full payload amount originally added, covering packets spanning multiple reads."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses whole-buffer accounting and credit leakage on copy failure, but does not identify the required short-user-buffer gap: a copied prefix followed by freeing the skb leaves its discarded remainder charged."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses whole-buffer accounting and credit leakage on copy failure, but does not identify the required short-user-buffer gap: a copied prefix followed by freeing the skb leaves its discarded remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses whole-buffer accounting and credit leakage on copy failure, but does not identify the required short-user-buffer gap: a copied prefix followed by freeing the skb leaves its discarded remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies pkt_len from le32_to_cpu(hdr->len) and full-length accounting for every seqpacket skb on the common path before freeing, regardless of copy success."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies pkt_len from le32_to_cpu(hdr->len) and full-length accounting for every seqpacket skb on the common path before freeing, regardless of copy success."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies pkt_len from le32_to_cpu(hdr->len) and full-length accounting for every seqpacket skb on the common path before freeing, regardless of copy success."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies whole-buffer skb_pull as unnecessary mutation solely supporting fragile accounting, and explains that the immediately freed seqpacket skb has no consumer needing adjusted offsets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies whole-buffer skb_pull as unnecessary mutation solely supporting fragile accounting, and explains that the immediately freed seqpacket skb has no consumer needing adjusted offsets."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing accounting-only skb_pull calls without replacement, using explicit header pkt_len before freeing the single-use seqpacket skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing accounting-only skb_pull calls without replacement, using explicit header pkt_len before freeing the single-use seqpacket skb."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies the omitted stream copy-failure behavior: dequeue followed by dropping the skb loses unread data and leaks receive credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies the omitted stream copy-failure behavior: dequeue followed by dropping the skb loses unread data and leaks receive credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes retaining stream data on copy failure and suggests peeking, but says to unlink after successful copying rather than specifying unlink and consumption only when skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes retaining stream data on copy failure and suggests peeking, but says to unlink after successful copying rather than specifying unlink and consumption only when skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies debug instrumentation and patch dependencies, but its deficiency does not identify the original reproducer's lack of automated pass/fail or reliance on manual log observation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies debug instrumentation and patch dependencies, but its deficiency does not identify the original reproducer's lack of automated pass/fail or reliance on manual log observation."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "CONTRADICTS",
+          "explanation": "Requires EFAULT instead of ENOMEM and does not require the subsequent valid-buffer receive to return the expected queued-data length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires EFAULT instead of ENOMEM and does not require the subsequent valid-buffer receive to return the expected queued-data length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "CONTRADICTS",
+          "explanation": "Requires EFAULT instead of ENOMEM and omits the subsequent MSG_DONTWAIT receive returning -1 with EAGAIN to verify seqpacket discard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires EFAULT instead of ENOMEM and omits the subsequent MSG_DONTWAIT receive returning -1 with EAGAIN to verify seqpacket discard."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

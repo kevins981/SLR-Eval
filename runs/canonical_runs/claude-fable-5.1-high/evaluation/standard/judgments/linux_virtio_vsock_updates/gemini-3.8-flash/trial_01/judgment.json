@@ -1,0 +1,242 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 notes the negative length issue and explains the formula error in revision, while Prediction 1 notes dropping skb->len, but neither deficiency directly identifies the redundant subtraction error in the original code."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 notes the negative length issue and explains the formula error in revision, while Prediction 1 notes dropping skb->len, but neither deficiency directly identifies the redundant subtraction error in the original code."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes the negative length issue and explains the formula error in revision, while Prediction 1 notes dropping skb->len, but neither deficiency directly identifies the redundant subtraction error in the original code."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly identifies that deriving credit from mutable skb pointer state tied to skb_pull() is fundamentally fragile and corrupts accounting across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly identifies that deriving credit from mutable skb pointer state tied to skb_pull() is fundamentally fragile and corrupts accounting across partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes changing virtio_transport_dec_rx_pkt() to accept explicit length u32 len, but does not propose updating virtio_transport_inc_rx_pkt() to accept an explicit integer payload length as well."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes changing virtio_transport_dec_rx_pkt() to accept explicit length u32 len, but does not propose updating virtio_transport_inc_rx_pkt() to accept an explicit integer payload length as well."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes modifying virtio_transport_recv_enqueue() to pass the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a stream skb is fully read (skb->len reaches zero), it is unlinked and dec_rx_pkt() is called with the header length."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a stream skb is fully read (skb->len reaches zero), it is unlinked and dec_rx_pkt() is called with the header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that when a stream skb is fully read (skb->len reaches zero), it is unlinked and dec_rx_pkt() is called with the header length."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that SOCK_SEQPACKET skbs are freed after a single dequeue, so partial user copies or failures leave uncopied bytes charged in credit."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that SOCK_SEQPACKET skbs are freed after a single dequeue, so partial user copies or failures leave uncopied bytes charged in credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 identify that SOCK_SEQPACKET skbs are freed after a single dequeue, so partial user copies or failures leave uncopied bytes charged in credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 specify passing full header length to virtio_transport_dec_rx_pkt() for every dequeued seqpacket skb before freeing, including truncated and copy-failure paths."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 specify passing full header length to virtio_transport_dec_rx_pkt() for every dequeued seqpacket skb before freeing, including truncated and copy-failure paths."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 specify passing full header length to virtio_transport_dec_rx_pkt() for every dequeued seqpacket skb before freeing, including truncated and copy-failure paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1, 2, and 4 specify passing full header length to virtio_transport_dec_rx_pkt() for every dequeued seqpacket skb before freeing, including truncated and copy-failure paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 9 identify that the whole-buffer skb_pull() workaround in seqpacket dequeue is unnecessary state manipulation once credit uses explicit header length."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 9 identify that the whole-buffer skb_pull() workaround in seqpacket dequeue is unnecessary state manipulation once credit uses explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 9 identify that the whole-buffer skb_pull() workaround in seqpacket dequeue is unnecessary state manipulation once credit uses explicit header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 9 propose completely removing the skb_pull() call from virtio_transport_seqpacket_do_dequeue() without replacement pointer manipulation."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 9 propose completely removing the skb_pull() call from virtio_transport_seqpacket_do_dequeue() without replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 9 propose completely removing the skb_pull() call from virtio_transport_seqpacket_do_dequeue() without replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC omits stream copy-to-user failures, which drop/leak the skb from the queue, lose queued data, and corrupt credit accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC omits stream copy-to-user failures, which drop/leak the skb from the queue, lose queued data, and corrupt credit accounting."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 propose using skb_peek() in stream dequeue, retaining the skb on copy failure, and unlinking only after skb->len reaches zero."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 propose using skb_peek() in stream dequeue, retaining the skb on copy failure, and unlinking only after skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 4 propose using skb_peek() in stream dequeue, retaining the skb on copy failure, and unlinking only after skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 5 and 6 identify that the RFC's reproducer relied on kernel pr_emerg() dmesg logging rather than an automated userspace pass/fail criterion."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 5 and 6 identify that the RFC's reproducer relied on kernel pr_emerg() dmesg logging rather than an automated userspace pass/fail criterion."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 5 and 6 identify that the RFC's reproducer relied on kernel pr_emerg() dmesg logging rather than an automated userspace pass/fail criterion."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes the invalid buffer followed by valid buffer retrievability test structure for SOCK_STREAM, but expects EFAULT instead of ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes the invalid buffer followed by valid buffer retrievability test structure for SOCK_STREAM, but expects EFAULT instead of ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes a seqpacket test expecting EFAULT rather than ENOMEM, and tests sending subsequent messages rather than verifying MSG_DONTWAIT returns EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a seqpacket test expecting EFAULT rather than ENOMEM, and tests sending subsequent messages rather than verifying MSG_DONTWAIT returns EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 14 rubric criteria.",
+  "notes": ""
+}

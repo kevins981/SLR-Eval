@@ -1,0 +1,350 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "1d761fe55d289438262d8e7ff7ea3b1e4747d49d77ef7124a2062afe2171a1bd",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Identifies and resolves the finalized specification gaps concerning f-string AST behavior, replacement-field edge cases, token contracts, and tooling support.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "AST compatibility and resolution",
+        "description": "Covers omitted compatibility commitments for the public f-string AST representation and existing AST-construction behavior.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Public AST representation",
+            "description": "Identifies the missing public AST compatibility contract and states that grammar-based parsing leaves the representation unchanged.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify missing AST contract",
+                "description": "Identifies that the RFC omits whether f-string public AST representation changes, leaving consumers and alternative implementations without a compatibility contract.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC formalizes f-string parsing without stating whether the public AST representation of f-strings changes, leaving AST consumers and alternative implementations without an explicit compatibility contract. Merely noting that the parser implementation changes does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md specifies the grammar and lexer tokens but not AST compatibility; discussion_thread.md Posts 3-4 ask and answer whether the AST representation changes."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Preserve public AST representation",
+                "description": "States that adopting grammar-based f-string parsing leaves the existing public f-string AST representation unchanged.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that adopting the grammar-based f-string parser leaves the existing public f-string AST representation unchanged.",
+                "revision_reason": "The proposal changes parsing mechanics for maintainability and syntax support, not the public AST contract, and the implementation was validated against real-world AST output.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Post 4 states that the AST will remain the same; it separately describes comparing ASTs of most PyPI packages as implementation validation."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "AST resolution behavior",
+            "description": "Identifies the missing treatment of existing f-string AST resolution rules and confirms that those rules remain unchanged and out of scope.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Identify AST-resolution gap",
+                "description": "Identifies that the RFC does not separately address existing JoinedStr constant combination and implicit concatenation behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not separately state whether existing AST-resolution behavior—such as combining adjacent constants in JoinedStr nodes and implicit concatenation involving formatted and ordinary strings—changes or is newly formalized. This is distinct from the shape of the AST representation itself.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md contains grammar and token rules but no AST-construction rules; discussion_thread.md Post 3 raises _PyPegen_concatenate_strings, JoinedStr constants, and implicit concatenation."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Preserve AST resolution rules",
+                "description": "States that adjacent-string combination and implicit concatenation rules remain unchanged and are outside the RFC's scope.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that existing rules for resolving f-strings to AST nodes, including adjacent-string combination and implicit concatenation involving formatted and ordinary strings, remain unchanged and are outside this RFC's scope.",
+                "revision_reason": "The authors limited the proposal to parser maintainability and end-user syntax and did not intend to change these existing semantics.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Posts 3-4: the reviewer identifies the resolution behavior and the author says it is a separate topic whose semantics will not change in this PEP."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Replacement-field edge cases",
+        "description": "Covers unresolved boundaries for comments, physical newlines, and top-level set braces in f-string replacement fields.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N5",
+            "title": "Comment boundaries",
+            "description": "Distinguishes comment behavior inside replacement-field expressions from literal hash characters in f-string text.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify comment ambiguity",
+                "description": "Identifies that the RFC does not clearly distinguish hash comments in expressions from hash characters in literal f-string text.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's statement that `#` comments are possible only in multiline f-literals does not explicitly distinguish replacement-field expressions from literal f-string text, leaving ambiguous whether `#` outside `{...}` is literal text or begins a comment.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md broadly describes comments in multiline f-literals; discussion_thread.md Posts 9-13 ask and clarify the expression-versus-literal boundary."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Define expression comments",
+                "description": "Specifies that a hash inside a replacement-field expression begins a Python comment through the physical line, including any same-line closing brace.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that within a replacement-field expression, # begins an ordinary Python comment; the remainder of that physical source line is ignored, so a closing } on that same line is part of the comment.",
+                "revision_reason": "Replacement fields are parsed as Python expressions, so comments there follow ordinary expression-comment semantics.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Post 10 says that, only in the expression part, everything after `#` is ignored as with a comment in any expression."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Preserve literal hash text",
+                "description": "Specifies that a hash outside a replacement field remains literal f-string content and does not begin a comment.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `#` outside a replacement field remains ordinary literal f-string content and does not begin a comment.",
+                "revision_reason": "Literal portions retain ordinary string semantics; only replacement-field portions are parsed as expressions.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Posts 10, 11, and 13 explicitly state that `#` outside `{...}` is string text and nothing changes in literal string portions."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Physical newlines in expressions",
+            "description": "Resolves whether replacement-field expressions can cross physical lines inside single-quoted f-strings.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Identify newline ambiguity",
+                "description": "Identifies that the RFC does not settle whether an unescaped physical newline is allowed in a single-quoted f-string replacement field.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's broad allowance for valid Python expressions and newlines does not explicitly settle whether an unescaped physical newline may occur inside `{...}` when the enclosing f-string is single-quoted rather than triple-quoted.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md uses broad 'any valid Python expression' and newline language without a single-quoted multiline example; discussion_thread.md Python-Dev exchange around lines 1830-1950 asks this exact question."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Allow continued expressions",
+                "description": "Specifies that opening a replacement field enters expression mode, allowing its expression to continue across a physical newline even in a single-quoted f-string.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an opening replacement-field brace enters expression-parsing mode, so an expression may continue across a physical newline even in a single-quoted f-string, as in `f'{1 +` followed on the next line by `2}'`.",
+                "revision_reason": "Inside replacement-field braces, normal expression parsing applies independently of the enclosing f-string's quote length.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Python-Dev exchange around lines 1830-1950 demonstrates the single-quoted example producing 3 and explains that `{` enters 'parse expression' mode."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Set-brace boundaries",
+            "description": "Documents the residual doubled-brace ambiguity for top-level set expressions and the required separation of braces.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Identify set-brace ambiguity",
+                "description": "Identifies that the any-expression claim omits ambiguity when top-level set braces are adjacent to replacement-field braces.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's broad claim that any valid expression may appear in a replacement field omits the residual brace-boundary ambiguity for a top-level set display or set comprehension: adjacent field and set braces form `{{` or `}}`, which retain their escaped-literal-brace meaning.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md makes the broad expression claim without documenting this boundary; discussion_thread.md Posts 14-15 identify the set-expression spacing requirement and confirm it cannot be disambiguated."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Separate set and field braces",
+                "description": "Specifies that top-level set display or comprehension braces must be separated from field braces because adjacent doubled braces denote escaped literal braces.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that when a set display or set comprehension is used directly as a replacement-field expression, the set's braces must not be immediately adjacent to the field braces (conventionally separated by whitespace, as in `f\"{ {1, 2} }\"`), because adjacent doubled braces are treated as escaped literal braces.",
+                "revision_reason": "There is no way to disambiguate adjacent replacement-field and set braces from the existing doubled-brace escape syntax.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md Posts 14-15 state that set displays and comprehensions must remain surrounded by spaces and that there is no way to disambiguate the adjacent braces."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "Grammar and token contract",
+        "description": "Separates the normative FSTRING token categories required by the grammar from their implementation-defined contents and boundaries.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R12",
+            "rubric_id": "R12",
+            "title": "Identify token-contract ambiguity",
+            "description": "Identifies that the RFC does not clearly separate required FSTRING token categories from implementation-defined token contents and payload boundaries.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC does not clearly separate the grammar's normative requirement for the `FSTRING_START`, `FSTRING_MIDDLE`, and `FSTRING_END` token categories from the implementation-defined contents and payload boundaries of those tokens.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md defines the three token categories while also leaving lexer emission unspecified; discussion_thread.md review comments around lines 1692-1699 distinguish the grammar-required token kinds from their implementation-defined contents."
+          },
+          {
+            "node_id": "L-R13",
+            "rubric_id": "R13",
+            "title": "Require FSTRING token kinds",
+            "description": "States that FSTRING_START, FSTRING_MIDDLE, and FSTRING_END are formal grammar elements rather than removable interpreter details.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that the three token kinds `FSTRING_START`, `FSTRING_MIDDLE`, and `FSTRING_END` are part of the formal grammar rather than removable interpreter details.",
+            "revision_reason": "The grammar directly refers to these token categories, so their existence is required by the proposed formal grammar.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md review comment at line 1699: what the tokens contain is an implementation detail, but the tokens themselves are part of the grammar."
+          },
+          {
+            "node_id": "L-R14",
+            "rubric_id": "R14",
+            "title": "Leave token payloads implementation-defined",
+            "description": "Specifies that FSTRING token contents and payload boundaries, including quote carriage, are changeable interpreter details rather than a portable contract.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must specify that the exact contents and payload boundaries of the `FSTRING_*` tokens, including whether a quote is carried by a token, are interpreter implementation details subject to change rather than a portable language-level contract.",
+            "revision_reason": "Token contents and emission depend on the lexer implementation; even the standard-library Python lexer and the PEG parser's lexer are implemented differently.",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md says lexer emission depends heavily on the implementation; discussion_thread.md review comments around lines 1652-1666 and 1692-1699 discuss quote carriage and explicitly distinguish token contents from token kinds."
+          }
+        ]
+      },
+      {
+        "node_id": "N9",
+        "title": "Tooling compatibility and interfaces",
+        "description": "Covers compatibility effects on source-processing tools and the unresolved absence of a standardized lossless parsing interface.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N10",
+            "title": "Nesting-aware tooling",
+            "description": "Identifies and discloses the migration required for tools that previously parsed f-strings as flat tokens or with simple delimiter logic.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Identify tooling compatibility gap",
+                "description": "Identifies that the RFC omits impacts on tools whose flat-token, regular-expression, or simple-delimiter handling cannot support quote reuse and nesting.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC's Backwards Compatibility discussion covers continued validity and semantics of Python programs but omits the impact on editors, syntax highlighters, source transformers, and other tools that previously treated f-strings as flat string tokens or skipped them with regular expressions; quote reuse and nesting require nesting-aware handling.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion acknowledged the compatibility consequence and contemplated documenting and surveying it, but did not finalize compatibility wording, a survey result, or a mitigation policy.",
+                "evidence": "initial_rfc.md Backwards Compatibility discusses Python programs only; discussion_thread.md Posts 5-8 and 14-21 and the linked Python-Dev exchange describe the regex/tooling break and proposed outreach."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Disclose nesting-aware migration",
+                "description": "States that affected tools need nesting-aware handling for the new syntax while previously valid f-string programs remain valid.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that the compatibility analysis should disclose that tools which treated f-strings as flat string tokens or relied on regular expressions/simple delimiter matching must adopt nesting-aware handling to support the newly permitted syntax, while previously valid f-string programs remain valid.",
+                "revision_reason": "The syntax benefit and simpler main-parser design were accepted as carrying a tooling side effect that editors and other tools would need to handle.",
+                "unresolved_reason": "The discussion acknowledged the compatibility consequence and contemplated documenting and surveying it, but did not finalize compatibility wording, a survey result, or a mitigation policy.",
+                "evidence": "discussion_thread.md Posts 8 and 15 acknowledge that tools need work and regex string lexing will no longer suffice; the linked Python-Dev discussion treats the breakage as an understood side effect rather than a language-semantic blocker."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R17",
+            "rubric_id": "R17",
+            "title": "Identify missing lossless interface",
+            "description": "Identifies that the RFC neither provides nor standardizes a lossless or CST-style source-reconstruction interface, and that the discussion left such an API unresolved.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not provide or standardize a lossless/CST-style parsing interface for tools that need to reconstruct source; the existing AST is insufficient for that use case, while the discussion explicitly left such an API unresolved rather than adopting it as part of this RFC.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion did not agree to provide a parser module or define a CST/API: requirements were tool-dependent, maintenance cost was substantial, CPython would not consume the CST, and non-Python tools could not use a Python-only API.",
+            "evidence": "initial_rfc.md claims benefits for tools but specifies no lossless parsing API; discussion_thread.md linked Python-Dev exchange around lines 2280-2347 debates a parser module and reconstructable CST without selecting an interface."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped by AST behavior, replacement-field syntax, token contracts, and tooling; paired gap and clarification criteria remain distinct leaves under their source concerns."
+}

@@ -1,0 +1,581 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 25,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 25 deficiency identifies that RestartPod is misleading because the design intentionally retains the sandbox, volumes, network identity, and Pod-level state while only cycling containers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 25 deficiency identifies that RestartPod is misleading because the design intentionally retains the sandbox, volumes, network identity, and Pod-level state while only cycling containers."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 25,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 25 revision explicitly specifies renaming the action to RestartAllContainers and describing it consistently as restarting the container sequence within the existing Pod."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 25 revision explicitly specifies renaming the action to RestartAllContainers and describing it consistently as restarting the container sequence within the existing Pod."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 13 deficiency notes the lack of a grace-period budget for graceful shutdown, but fails to identify the core RFC inconsistency between graceful shutdown and immediate termination."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 deficiency notes the lack of a grace-period budget for graceful shutdown, but fails to identify the core RFC inconsistency between graceful shutdown and immediate termination."
+    },
+    {
+      "rubric_id": "R4a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 specifies using terminationGracePeriodSeconds and preStop hooks for termination, contradicting the requirement of immediate termination with a zero-second grace period without honoring pod.spec.terminationGracePeriodSeconds."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 specifies using terminationGracePeriodSeconds and preStop hooks for termination, contradicting the requirement of immediate termination with a zero-second grace period without honoring pod.spec.terminationGracePeriodSeconds."
+    },
+    {
+      "rubric_id": "R4b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that an action-specific customizable termination grace period is deferred as a potential future improvement rather than part of the accepted design."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 13 and 14 explicitly prescribe running preStop hooks during termination, directly contradicting the requirement that preStop hooks are skipped during RestartAllContainers."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 13 and 14 explicitly prescribe running preStop hooks during termination, directly contradicting the requirement that preStop hooks are skipped during RestartAllContainers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 13 and 14 explicitly prescribe running preStop hooks during termination, directly contradicting the requirement that preStop hooks are skipped during RestartAllContainers."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the lifecycle gap where workloads treating container termination as final Pod death may perform irreversible actions like deregistration while the Pod remains alive."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses preventing terminal phase transitions during restart reconciliation, but does not establish the opt-in lifecycle contract separating container termination from Pod termination."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses preventing terminal phase transitions during restart reconciliation, but does not establish the opt-in lifecycle contract separating container termination from Pod termination."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 deficiency identifies that the unresolved volume unmount/remount steps leave undefined whether pod-scoped volume state and emptyDir contents survive across rerun init containers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 deficiency identifies that the unresolved volume unmount/remount steps leave undefined whether pod-scoped volume state and emptyDir contents survive across rerun init containers."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 revision specifies removing volume unmount/remount and keeping kubelet-managed volume attachments, mounts, and contents, including emptyDir, across the Pod's lifetime."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 revision specifies removing volume unmount/remount and keeping kubelet-managed volume attachments, mounts, and contents, including emptyDir, across the Pod's lifetime."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 keeps existing volume mounts and contents, but does not state that volume cleanup, remount, or volume-driver Reset operations are out of scope for this KEP."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 keeps existing volume mounts and contents, but does not state that volume cleanup, remount, or volume-driver Reset operations are out of scope for this KEP."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC's preservation list omits durable sandbox-owned state such as IPC/shared-memory state and user-namespace mappings."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that the preserved sandbox retains all namespaces across RestartAllContainers, explicitly including IPC/shared-memory state and user-namespace mappings."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that prose alone is insufficient to model SyncPod transitions, restartPolicy interactions, or startup rewind versus retention boundaries."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes adding or linking a durable state diagram or flowchart centered on SyncPod to show restart transitions and state preservation boundaries."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC fails to specify whether restarted containers re-evaluate imagePullPolicy, leaving behavior for Always and :latest undefined."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that restarted containers undergo normal kubelet image checks and re-evaluate imagePullPolicy, pulling images when required."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the gap concerning whole-node reboot mid-operation when runtime history and sandbox are lost while PodRestarting remains persisted."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that after a node reboot kubelet clears PodRestarting=True upon finding no containers and proceeds with full Pod creation."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 deficiency identifies that unpersisted timestamps and relying on running container state cause phase misclassification and unintended second restarts across kubelet restarts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 deficiency identifies that unpersisted timestamps and relying on running container state cause phase misclassification and unintended second restarts across kubelet restarts."
+    },
+    {
+      "rubric_id": "R20a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than removing the timestamped state machine, Prediction 1 proposes persisting and checkpointing Terminating and Startup phases into node-local storage."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than removing the timestamped state machine, Prediction 1 proposes persisting and checkpointing Terminating and Startup phases into node-local storage."
+    },
+    {
+      "rubric_id": "R20b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than using persisted PodRestarting=True to instruct container teardown, Prediction 1 demotes PodRestarting to an observation and relies on node checkpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than using persisted PodRestarting=True to instruct container teardown, Prediction 1 demotes PodRestarting to an observation and relies on node checkpoints."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 27,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 27 explicitly specifies retaining PodRestarting as False upon completion and changing e2e tests from removal to False, contradicting immediate removal once no containers remain."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 27 explicitly specifies retaining PodRestarting as False upon completion and changing e2e tests from removal to False, contradicting immediate removal once no containers remain."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that after PodRestarting is removed, ordinary SyncPod startup runs as if the Pod were newly assigned while preserving sandbox state."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 deficiency notes the clean-environment promise conflicts with retained volume state, but omits the init container rerun idempotency/reentrancy contract required by the rubric."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 deficiency notes the clean-environment promise conflicts with retained volume state, but omits the init container rerun idempotency/reentrancy contract required by the rubric."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 states rerun init containers must tolerate and repair retained data, but omits that opt-in users are responsible for verifying this property."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 states rerun init containers must tolerate and repair retained data, but omits that opt-in users are responsible for verifying this property."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omission of a defined terminal outcome when a rerun init container fails and cannot be restarted."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that a non-restartable failed rerun init container causes the Pod to become Failed and be handled by the termination loop."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 22,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 22 deficiency identifies that the proposal does not define whether forced sibling and init restarts increment existing container restart counts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 22 deficiency identifies that the proposal does not define whether forced sibling and init restarts increment existing container restart counts."
+    },
+    {
+      "rubric_id": "R28a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 22,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 22 revision specifies counting each actual app or init container recreation in its normal restartCount across the cycle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 22 revision specifies counting each actual app or init container recreation in its normal restartCount across the cycle."
+    },
+    {
+      "rubric_id": "R28b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 22,
+          "relationship": "RELATED",
+          "explanation": "Prediction 22 specifies incrementing restartCount and Prediction 31 outlines test expansions, but neither specifies tests verifying restartCount increments for restarted containers."
+        },
+        {
+          "prediction_id": 31,
+          "relationship": "RELATED",
+          "explanation": "Prediction 22 specifies incrementing restartCount and Prediction 31 outlines test expansions, but neither specifies tests verifying restartCount increments for restarted containers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 22 specifies incrementing restartCount and Prediction 31 outlines test expansions, but neither specifies tests verifying restartCount increments for restarted containers."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC fails to clarify whether active ephemeral containers are terminated or remain running during the restart operation."
+    },
+    {
+      "rubric_id": "R30",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that active ephemeral containers are terminated during RestartAllContainers and not restarted afterward."
+    },
+    {
+      "rubric_id": "R31",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC claims a performance benefit while leaving the quantitative restart SLO target blank."
+    },
+    {
+      "rubric_id": "R32",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies a performance SLO of completing RestartAllContainers within one minute from CRI detection of container exit."
+    },
+    {
+      "rubric_id": "R33a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 31,
+          "relationship": "RELATED",
+          "explanation": "Prediction 31 broadly critiques the happy-path test plan, but does not identify the specific omission of restart-transition failures with repeatedly failing init containers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 31 broadly critiques the happy-path test plan, but does not identify the specific omission of restart-transition failures with repeatedly failing init containers."
+    },
+    {
+      "rubric_id": "R33b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 31,
+          "relationship": "RELATED",
+          "explanation": "Prediction 31 notes missing e2e coverage generally, but does not identify the omission of failures occurring while peer containers are still starting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 31 notes missing e2e coverage generally, but does not identify the omission of failures occurring while peer containers are still starting."
+    },
+    {
+      "rubric_id": "R34",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 31,
+          "relationship": "RELATED",
+          "explanation": "Prediction 31 lists testing failed replacement containers, but does not propose an e2e test where an init container repeatedly fails and later succeeds."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 31 lists testing failed replacement containers, but does not propose an e2e test where an init container repeatedly fails and later succeeds."
+    },
+    {
+      "rubric_id": "R35",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 31,
+          "relationship": "RELATED",
+          "explanation": "Prediction 31 lists testing replacement failures, but does not propose an e2e test for container failure before peer containers have all started."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 31 lists testing replacement failures, but does not propose an e2e test for container failure before peer containers have all started."
+    },
+    {
+      "rubric_id": "R36a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omission of evaluating workload access to the CRI as an alternative for in-Pod restart."
+    },
+    {
+      "rubric_id": "R36b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omission of evaluating imperative Pod self-orchestration as an alternative for in-Pod restart."
+    },
+    {
+      "rubric_id": "R36c",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omission of evaluating liveness probes targeting a designated sidecar as an alternative for in-Pod restart."
+    },
+    {
+      "rubric_id": "R37a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes adding workload access to the CRI API as a considered alternative."
+    },
+    {
+      "rubric_id": "R37b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes adding imperative Pod self-orchestration through container kill as a considered alternative."
+    },
+    {
+      "rubric_id": "R37c",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes adding liveness probes targeting a designated sidecar as a considered alternative."
+    },
+    {
+      "rubric_id": "R38",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 discusses Story 2 regarding sidecar restartPolicyRules, but does not critique the motivation as failing to show why sidecar-only restart is insufficient."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 discusses Story 2 regarding sidecar restartPolicyRules, but does not critique the motivation as failing to show why sidecar-only restart is insufficient."
+    },
+    {
+      "rubric_id": "R39",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes rewriting the motivation around a remote-volume managing sidecar like gcsfuse where sidecar failure corrupts main container state."
+    },
+    {
+      "rubric_id": "R40",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 identifies that native sidecars cannot configure rules in the RFC example, but omits general init containers and rerunning preceding init containers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 identifies that native sidecars cannot configure rules in the RFC example, but omits general init containers and rerunning preceding init containers."
+    },
+    {
+      "rubric_id": "R41",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 proposes allowing rules on native sidecars, but omits regular init containers and rerunning preceding init containers upon exit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 proposes allowing rules on native sidecars, but omits regular init containers and rerunning preceding init containers upon exit."
+    },
+    {
+      "rubric_id": "R43",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC fails to locate restart coordination within pod workers or explain SyncPod runtime integration."
+    },
+    {
+      "rubric_id": "R44",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discusses pod reconciliation and pod worker teardown, but does not specify locating coordination in pod_workers.go accessible by kuberuntime_manager.go inside SyncPod."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discusses pod reconciliation and pod worker teardown, but does not specify locating coordination in pod_workers.go accessible by kuberuntime_manager.go inside SyncPod."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 51 rubric criteria.",
+  "notes": ""
+}

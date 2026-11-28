@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 discusses the formula and implicitly replaces '- skb->len' with '+ skb->len'. It never explicitly calls the original subtraction an arithmetic error that causes seqpacket credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses the formula and implicitly replaces '- skb->len' with '+ skb->len'. It never explicitly calls the original subtraction an arithmetic error that causes seqpacket credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It notes that correctness depends on pointer manipulation at discard sites. Yet it still rebuilds credit from headroom and skb->len, so it misses the core fragility of reconstructing credit from mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It notes that correctness depends on pointer manipulation at discard sites. Yet it still rebuilds credit from headroom and skb->len, so it misses the core fragility of reconstructing credit from mutable skb state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "It proposes computing the retired payload from skb_headroom and skb->len, not passing an explicit u32 length. That conflicts with decoupling the helpers from live skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes computing the retired payload from skb_headroom and skb->len, not passing an explicit u32 length. That conflicts with decoupling the helpers from live skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the enqueue path should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "It retires the full payload, counting both pulled and unread bytes, but uses a formula derived from the skb, not the header le32_to_cpu(hdr->len) in the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It retires the full payload, counting both pulled and unread bytes, but uses a formula derived from the skb, not the header le32_to_cpu(hdr->len) in the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they identify that discarded seqpacket fragments go uncredited when the buffer is exhausted or the copy fails, because accounting is tied to a successful copy. That leaves the remainder charged."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they identify that discarded seqpacket fragments go uncredited when the buffer is exhausted or the copy fails, because accounting is tied to a successful copy. That leaves the remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they identify that discarded seqpacket fragments go uncredited when the buffer is exhausted or the copy fails, because accounting is tied to a successful copy. That leaves the remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "They require unconditional full-fragment accounting on error paths, but never specify taking pkt_len from le32_to_cpu(hdr->len). Prediction 1 uses a formula derived from the skb instead."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "They require unconditional full-fragment accounting on error paths, but never specify taking pkt_len from le32_to_cpu(hdr->len). Prediction 1 uses a formula derived from the skb instead."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "They require unconditional full-fragment accounting on error paths, but never specify taking pkt_len from le32_to_cpu(hdr->len). Prediction 1 uses a formula derived from the skb instead."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They require unconditional full-fragment accounting on error paths, but never specify taking pkt_len from le32_to_cpu(hdr->len). Prediction 1 uses a formula derived from the skb instead."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "It says depending on the full-buffer pull makes correctness rely on pointer manipulation, and proposes removing that accounting-only pull because the retirement computation makes it unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It says depending on the full-buffer pull makes correctness rely on pointer manipulation, and proposes removing that accounting-only pull because the retirement computation makes it unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It removes only the RFC's artificial full-buffer pull. It does not propose removing the existing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It removes only the RFC's artificial full-buffer pull. It does not propose removing the existing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "It identifies that a stream skb removed before copying can be lost on a failed user copy, losing data and leaving its credit permanently charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It identifies that a stream skb removed before copying can be lost on a failed user copy, losing data and leaving its credit permanently charged."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The stream skb stays queued with its current offset and no credit release on failure, and is consumed only once fully read. That is equivalent to peek plus unlink-on-empty. Seqpacket keeps its discard behavior."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The stream skb stays queued with its current offset and no credit release on failure, and is consumed only once fully read. That is equivalent to peek plus unlink-on-empty. Seqpacket keeps its discard behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The stream skb stays queued with its current offset and no credit release on failure, and is consumed only once fully read. That is equivalent to peek plus unlink-on-empty. Seqpacket keeps its discard behavior."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "It notes the reproducer relies on seeing 'Negative len:' from pr_emerg instrumentation and lacks an automated pass/fail check."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "It notes the reproducer relies on seeing 'Negative len:' from pr_emerg instrumentation and lacks an automated pass/fail check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It notes the reproducer relies on seeing 'Negative len:' from pr_emerg instrumentation and lacks an automated pass/fail check."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "It proposes a stream invalid-buffer test checking that the data is retained on a later read. It does not require the failed recv to return ENOMEM, nor that the valid receive returns the expected length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes a stream invalid-buffer test checking that the data is retained on a later read. It does not require the failed recv to return ENOMEM, nor that the valid receive returns the expected length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Its seqpacket test expects the next read to resume at a second record. It does not require ENOMEM, nor that a MSG_DONTWAIT read returns -1 with EAGAIN to confirm nothing is readable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Its seqpacket test expects the next read to resume at a second record. It does not require ENOMEM, nor that a MSG_DONTWAIT read returns -1 with EAGAIN to confirm nothing is readable."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

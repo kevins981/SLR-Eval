@@ -1,0 +1,767 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "94ff8cc8add8fedd179162846a98e262cb2360bafcdc6700d3c7cca74559dff4",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of the Collage specification across compiler integration, candidate rules, search and costing, and partition export and replay.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Compiler pipeline and integration",
+        "description": "Requirements concerning pass placement, partitioning terminology, coexistence with manual flows, target interfaces, and backend dispatch.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Pass ordering",
+            "description": "Identification and revision requirements for placing shared and target-specific transformations around Collage partitioning.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify pass-order conflict",
+                "description": "Identify why placing CollageFuseOps immediately before FuseOps conflicts with required and backend-interfering rewrites.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that placing `CollageFuseOps` immediately before `FuseOps` does not define a workable ordering with target-specific and BYOC-oriented rewrites: passes such as `FoldScaleAxis` or layout canonicalization may be needed before BYOC pattern matching, while TVM-specific or target-specific rewrites can interfere with other backends. Merely saying pass ordering matters does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion introduces ordering principles and a pass taxonomy, but does not classify every pass, choose among all proposed canonicalization strategies, or specify migration fixes for every BYOC pattern.",
+                "evidence": "initial_rfc.md:256-262; discussion_thread.md: top-level 2022-03-16 pass-ordering comment and 440-464."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Classify pass placement",
+                "description": "Propose a pass-placement taxonomy including a safe-global prefix without claiming complete classification or repair.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose a taxonomy for reasoning about pass placement, including a `safe global` class for passes that may run in the standard prefix before Collage, without claiming that every existing pass or BYOC pattern has already been classified or repaired.",
+                "revision_reason": "A taxonomy supplies a principled basis for deciding which transformations can be shared before partitioning without silently breaking backend pattern assumptions.",
+                "unresolved_reason": "The discussion introduces ordering principles and a pass taxonomy, but does not classify every pass, choose among all proposed canonicalization strategies, or specify migration fixes for every BYOC pattern.",
+                "evidence": "discussion_thread.md:451-464, 482."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Place partition preparation",
+                "description": "Place target-specific preparation after CollagePartition selects partitions and before lowering.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose that, after recasting Collage as partitioning, target-specific passes that prepare an already selected partition run after `CollagePartition` but before lowering.",
+                "revision_reason": "This placement lets Collage select partitions before backend-specific preparation and prevents one backend's preparatory rewrites from contaminating another backend's candidate matching.",
+                "unresolved_reason": "The discussion introduces ordering principles and a pass taxonomy, but does not classify every pass, choose among all proposed canonicalization strategies, or specify migration fixes for every BYOC pattern.",
+                "evidence": "discussion_thread.md:408-414."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Partitioning terminology",
+            "description": "Requirements to recognize misleading fusion language and adopt terminology that covers arbitrary TVM and BYOC partitioning.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify fusion misnomers",
+                "description": "Identify that fusion-oriented names mischaracterize arbitrary subgraph selection for targets that may not fuse operators.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that fusion terminology (`CollageFuseOps`, `FusionSpec`, and `CandidateKernel`) mischaracterizes a facility whose general role is selecting and partitioning arbitrary Relay subgraphs for TVM and BYOC targets, including targets that do not explicitly fuse operators.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:256-270, 482-484; discussion_thread.md:279, 408-414."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Adopt partitioning names",
+                "description": "Replace the core fusion names with CollagePartition, PartitionSpec, and CandidatePartition.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose partitioning terminology for the core design, including `CollagePartition`, `PartitionSpec`, and `CandidatePartition` in place of `CollageFuseOps`, `FusionSpec`, and `CandidateKernel`.",
+                "revision_reason": "Partitioning accurately describes target assignment and arbitrary subgraph selection for backends whether or not they perform explicit fusion.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:408-414, 518-524."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Manual partitioning coexistence",
+            "description": "Requirements limiting claims that Collage immediately replaces established per-toolchain manual partitioning flows.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Identify subsumption overclaim",
+                "description": "Identify that manual partitioning can avoid search and retain target-specific global preparation despite the RFC's subsumption claim.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC overstates immediate subsumption of existing `partition_for_<toolchain>` flows even though explicit manual partitioning can avoid search and retain target-specific global preparation.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:43-46, 630-632; discussion_thread.md:518-524."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Retain manual flows",
+                "description": "State that traditional partition_for flows remain available and are not yet claimed to be subsumed.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the revised design does not yet claim to subsume traditional `partition_for_<toolchain>` flows and retains them for users who want explicit control.",
+                "revision_reason": "The claim is deferred until Collage can reproduce single-backend partitioning without expensive search and without losing required backend preparation.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:518-524, 550-559."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R20",
+            "rubric_id": "R20",
+            "title": "Identify target API ambiguity",
+            "description": "Identify the unresolved compatibility between multiple same-device targets, composite targets, and the public build interface.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G9",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that changing build inputs to accept multiple `Target`s for one `DLDeviceType` is not reconciled with TVM's existing composite-target representation, leaving possible public API churn and compatibility implications undecided.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion finds no existing downstream composite-target handling for this purpose and adopts neither representation nor a concrete build-interface policy.",
+            "evidence": "initial_rfc.md:98-100, 504-506; discussion_thread.md: review 909713017 and 370-380."
+          },
+          {
+            "node_id": "L-R26",
+            "rubric_id": "R26",
+            "title": "Identify missing standard path",
+            "description": "Identify the absence of a committed strict-priority or non-optional path replacing manual per-toolchain partition functions.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC provides no committed strict-priority or standard non-optional path by which Collage eventually replaces per-toolchain manual partition functions.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion defers this possibility to UMA and to future evidence that explicit single-backend use has no search overhead; no mechanism, criteria, or timeline is accepted.",
+            "evidence": "discussion_thread.md:305, 550-559."
+          },
+          {
+            "node_id": "L-R31",
+            "rubric_id": "R31",
+            "title": "Identify dispatch interoperability gap",
+            "description": "Identify the unspecified interoperability and encoding distinction between BYOC Compiler dispatch and RFC10 Target Hooks.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G16",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that Collage's BYOC dispatch does not specify interoperability with RFC10/Target Hooks, including the encoding and distinction between `Compiler=<toolchain>` dispatch and Target-based hook dispatch.",
+            "revision_reason": "",
+            "unresolved_reason": "The author agrees Target Hooks must be supported but defers the encoding and redirection mechanism to future work.",
+            "evidence": "discussion_thread.md:788, 816-822."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Candidate and rule system",
+        "description": "Requirements governing candidate-generation explanations, BYOC discovery, rule registration, host fallback, and recursive combinators.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Worked rule example",
+            "description": "Requirements to expose the missing connection between abstract partition rules, Relay patterns, and a concrete end-to-end model.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Identify missing example",
+                "description": "Identify the lack of a worked Relay and DFPattern example explaining base and combinator candidate rules.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the abstract fusion/partition-rule hierarchy lacks a worked example connecting base and combinator rules to a concrete Relay model and the existing `DFPattern` mechanism, making the candidate-generation design difficult to follow.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:270-271 and review 910672297; 1010-1016."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Add mini-MNIST walkthrough",
+                "description": "Propose a diagrammed mini-MNIST example covering SubGraph, CandidatePartition, rules, and search phases.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the RFC should add a concrete mini-MNIST-style worked example with diagrams showing how `SubGraph`, `CandidatePartition`, partition rules, and the search phases apply.",
+                "revision_reason": "A concrete end-to-end example makes the compositional rule hierarchy and its relationship to Relay patterns understandable.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:1010-1016."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "BYOC candidate discovery",
+            "description": "Requirements concerning the rationale, correctness, migration, and eventual standardization of pattern and operator-predicate discovery.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R21a",
+                "rubric_id": "R21a",
+                "title": "Identify dual-discovery gap",
+                "description": "Identify the missing long-term rationale for retaining both pattern-based and operator-predicate discovery.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that retaining both pattern-based and operator-predicate BYOC discovery lacks a long-term rationale.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:381-389; discussion_thread.md:640-644, 806-814."
+              },
+              {
+                "node_id": "L-R21b",
+                "rubric_id": "R21b",
+                "title": "Identify predicate constraint gap",
+                "description": "Identify how omitted argument constraints in operator predicates create invalid candidates and nested extraction complexity.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that operator predicates can omit argument constraints such as required constants, producing candidates that fail by assertion in the backend and requiring nested extraction/search logic.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:381-389; discussion_thread.md:640-644, 806-814."
+              },
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Standardize on patterns",
+                "description": "Standardize Collage discovery on registered patterns after TensorRT migration, without removing predicates from TVM generally.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose standardizing Collage candidate discovery on registered patterns and removing Collage's operator-predicate special case after the in-tree TensorRT integration converts to patterns, without claiming operator predicates must be removed from TVM generally.",
+                "revision_reason": "Patterns generalize operator predicates and avoid Collage-specific nested reasoning around the portion of a call required by a predicate.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:806-814, 874-880, 994-1000."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Constrain legacy predicates",
+                "description": "Require remaining legacy predicates to encode required constant arguments and reject invalid candidates early.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that, while legacy operator-predicate support remains during migration, predicates must explicitly encode required constant arguments rather than allowing invalid candidates to reach a backend assertion.",
+                "revision_reason": "Making constant requirements explicit prevents the candidate generator from accepting calls that the backend builder cannot compile.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:812-814."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Rule registration and filtering",
+            "description": "Unresolved requirements for selecting target partition rules and limiting unnecessary rule discovery.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R30a",
+                "rubric_id": "R30a",
+                "title": "Identify rule registration gap",
+                "description": "Identify the absence of a usable contract for targets to register or choose PartitionRules.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not establish a usable registration and selection contract through which a target chooses or registers its `PartitionRule`.",
+                "revision_reason": "",
+                "unresolved_reason": "A `partition_rule` target attribute is preferred, but its non-scalar encoding and ergonomics remain undecided, and no allow-list or deny-list policy is accepted.",
+                "evidence": "initial_rfc.md:488-503; discussion_thread.md:743-746, 986-992."
+              },
+              {
+                "node_id": "L-R30b",
+                "rubric_id": "R30b",
+                "title": "Identify rule filtering gap",
+                "description": "Identify the absence of user allow-lists or deny-lists for constraining candidate rule discovery.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "unresolved",
+                "rubric_item": "The agent must identify that the RFC does not establish a mechanism for users to constrain rule discovery via allow-lists or deny-lists to prevent unnecessary candidate search.",
+                "revision_reason": "",
+                "unresolved_reason": "A `partition_rule` target attribute is preferred, but its non-scalar encoding and ergonomics remain undecided, and no allow-list or deny-list policy is accepted.",
+                "evidence": "initial_rfc.md:488-503; discussion_thread.md:743-746, 986-992."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Host fallback candidates",
+            "description": "Requirements to identify unspecified left-behind expressions and represent them through an explicit host rule.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Identify fallback ambiguity",
+                "description": "Identify that left-behind control flow and other unclaimed expressions are not represented by the search model.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that allowing Relay nodes to be `left behind` does not specify how the search represents control flow or other expressions claimed by neither BYOC nor TVM's kernel rules, inviting special cases in the core algorithm.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:538-540; discussion_thread.md:772-774, 824-830."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Add host partition rule",
+                "description": "Propose a HostPartitionRule producing trivial candidates for expressions accepted by no toolchain kernel rule.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose a dedicated `HostPartitionRule` that produces trivial host candidates for expressions such as `if` that no toolchain kernel rule accepts, keeping fallback special-casing outside the core search.",
+                "revision_reason": "Representing host fallback as an ordinary partition rule keeps the shortest-path algorithm uniform.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:824-830."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Recursive sub-candidates",
+            "description": "Requirements to identify and resolve ambiguity about whether combinator inputs can be recursively produced.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Identify undefined sub-candidates",
+                "description": "Identify that sub-candidates are undefined and their possible origin in nested combinators is unclear.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the term `sub-candidates` is not formally defined, leaving it unclear whether combinator inputs may come from nested combinators rather than only base rules.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:729-735, 978-984."
+              },
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Define recursive sub-candidates",
+                "description": "Define sub-candidates as combinator inputs recursively produced by base or nested combinator rules.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must define `sub-candidates` as candidates supplied to a combinator rule, which may themselves be produced recursively by either a base rule or a nested combinator rule.",
+                "revision_reason": "The definition makes recursive composition explicit and avoids incorrectly dividing candidates into base-only and combinator-only categories.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:978-984."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N11",
+        "title": "Search and cost model",
+        "description": "Requirements concerning accelerator-aware search, cost estimation, tuner scaling, state and edge semantics, guarantees, and search scope.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N12",
+            "title": "Deep-fusion search",
+            "description": "Requirements addressing how small candidates and late coalescing can harm fusion-heavy accelerator decisions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Identify deep-fusion limitation",
+                "description": "Identify how small-region search can miss or misprice large contiguous accelerator regions despite later coalescing.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that limiting search to small candidate subgraphs can be especially damaging for deep-fusion accelerators such as Ethos-U: adjacent same-target fragments may later be coalesced, but costs and choices were made for the small regions, so the search may miss or misprice the large contiguous regions and memory behavior those accelerators require.",
+                "revision_reason": "",
+                "unresolved_reason": "Post-search coalescing is established, but the author says it may be too late and leaves candidate-size limits and target-specific pruning heuristics to empirical work.",
+                "evidence": "initial_rfc.md:598-607, 814-820; discussion_thread.md:220, 295-297, 390-396."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Add split heuristics",
+                "description": "Propose search-time split limits or heuristics for fusion-heavy accelerators.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose search-time split limits or heuristics for fusion-heavy accelerators to avoid suboptimal partition decisions during search.",
+                "revision_reason": "Coalescing removes avoidable same-target partition boundaries and recovers larger backend regions when the selected partitioning contains adjacent fragments.",
+                "unresolved_reason": "Post-search coalescing is established, but the author says it may be too late and leaves candidate-size limits and target-specific pruning heuristics to empirical work.",
+                "evidence": "initial_rfc.md:416-419, 820; discussion_thread.md:390-396 and 161-165."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Cost estimator abstraction",
+            "description": "Requirements to expose module-aware estimation behind an injected interface and support reusable candidate measurements.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Identify estimator limitations",
+                "description": "Identify hard-coded local measurement and isolated-Function input as inadequate for contextual production estimators.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the prototype implementation hard-codes local tune/build/run behavior and exposes `CostEstimator::Estimate` on an isolated `Function` rather than an `IRModule`, lacking the global module context needed by production, analytical, or remote estimators.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:640-657; discussion_thread.md:52-60, 155-160."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Inject module-aware estimator",
+                "description": "Specify an abstract estimator supplied to CollagePartitioner and accepting IRModule plus Target.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify an abstract `CostEstimator` supplied to `CollagePartitioner`, with estimation taking an `IRModule` and `Target` rather than embedding the prototype's local workflow or accepting only an isolated `Function`.",
+                "revision_reason": "A supplied abstraction decouples partitioning from measurement infrastructure, while module-level input preserves parameters, weights, constants, and other global definitions needed by a backend.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:640-663; discussion_thread.md:57-59, 155-160."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Cache candidate estimates",
+                "description": "Cache measurements by IRModule and Target without mandating a particular MetaSchedule database implementation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that sensible estimator implementations cache candidate measurements by `(IRModule, Target)` so identical candidates and minor model variants can reuse estimates; it must not claim that the discussion mandates a particular MetaSchedule database implementation.",
+                "revision_reason": "Candidate-level caching amortizes repeated measurement and tuning costs within a model and across similar compilations.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:653-661; discussion_thread.md:65, 94-96, 155-160."
+              }
+            ]
+          },
+          {
+            "node_id": "N14",
+            "title": "Tuner-dependent scaling",
+            "description": "Requirements to identify and explain why candidate proliferation affects MetaSchedule more than AutoTVM.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Identify tuner boundary",
+                "description": "Identify that the RFC's generic tuning-cost statement omits the distinct AutoTVM and MetaSchedule scaling behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's generic statement about higher tuning cost omits the tuner-dependent boundary: exploring many candidate partitions has a much larger task-extraction impact under MetaSchedule than under AutoTVM.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:564-573; discussion_thread.md:153-176."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Explain task granularity",
+                "description": "Explain operator-level AutoTVM extraction versus Primitive-function MetaSchedule units and resulting task multiplication.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that AutoTVM extracts tasks at individual-operator granularity, so candidate count has limited effect on task count, whereas MetaSchedule treats each presented `Primitive` function as a tuning unit, so Collage's many candidate partitions substantially multiply MetaSchedule tasks.",
+                "revision_reason": "This distinction accurately scopes the tuning-cost limitation instead of implying the same scaling for every tuner.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:153-176."
+              }
+            ]
+          },
+          {
+            "node_id": "N15",
+            "title": "Search-state semantics",
+            "description": "Requirements to resolve whether a search state is identified by a path or its covered Relay nodes.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Identify state inconsistency",
+                "description": "Identify inconsistent descriptions of covered IndexSets as best-path assignments versus assignments on any path.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC inconsistently describes a search state's covered `IndexSet` as assignments on the best path in one place and as assignments represented by any path elsewhere, obscuring whether state identity is path-specific or depends only on covered nodes.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:522-528; discussion_thread.md:678-679, 762-764, 898-904."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Define state identity",
+                "description": "Define state identity by covered nodes while separately retaining the least-cost predecessor and partition for relaxation.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `SearchState` identity is the covered-node set shared by any path reaching the state, while the state separately records the current least-cost predecessor path and its `CandidatePartition` for Dijkstra relaxation.",
+                "revision_reason": "Separating state identity from the best known predecessor makes equivalent paths converge on one Dijkstra state while preserving relaxation bookkeeping.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:898-904."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Local search boundary",
+            "description": "Requirements to explain the limits imposed by independently measurable additive candidate costs and place non-local optimization elsewhere.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R38",
+                "rubric_id": "R38",
+                "title": "Identify scope rationale gap",
+                "description": "Identify the missing cost-model explanation for excluding context-dependent layout, memory, and device transformations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's explanation for excluding layout, memory-scope, and device-placement search is incomplete: it focuses on subgraph representation and boundary rewrites but does not explain that their context-dependent, post-optimization effects conflict with Collage's independently measurable, additive candidate-cost model.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:574-584; discussion_thread.md:287, 430-432, 466-474, 500-506."
+              },
+              {
+                "node_id": "L-R39",
+                "rubric_id": "R39",
+                "title": "Define local search scope",
+                "description": "Limit Collage to independently measurable local partitions and place non-local whole-graph optimizations before partitioning.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G21",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that Collage searches local partition choices whose candidate latency can be measured independently, excluding non-local whole-graph transformations (such as layout, device-placement, memory-scope, or device-copy rewrites), and propose that whole-graph optimizations run before Collage partitioning.",
+                "revision_reason": "Once a transformation affects context outside a candidate, local measurements no longer capture its model-wide cost and the dynamic-programming formulation is invalid.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:574-584; discussion_thread.md:430-432, 466-474, 500-506."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R29",
+            "rubric_id": "R29",
+            "title": "Identify launch-cost ambiguity",
+            "description": "Identify unresolved measurement, materiality, and attribution semantics for the kernel-launch edge penalty.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G14",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the edge-cost definition adds a kernel-launch penalty without deciding whether it is fixed or measured, how materially it affects placement, or whether it belongs to one partition or an ordered pair of successive partitions.",
+            "revision_reason": "",
+            "unresolved_reason": "The author explicitly leaves the launch-penalty model vague pending experience and accepts no measurement or transition-cost policy.",
+            "evidence": "initial_rfc.md:273-280; discussion_thread.md:697-703, 962-968."
+          },
+          {
+            "node_id": "L-R34",
+            "rubric_id": "R34",
+            "title": "Identify multi-BYOC guarantee gap",
+            "description": "Identify the unspecified baseline and non-regression guarantee when multiple BYOC toolchains are enabled together.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G18",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that Success Metric 3 guarantees non-regression only for native TVM plus one BYOC toolchain and leaves the baseline and expected guarantee for multiple simultaneously enabled BYOC toolchains unspecified.",
+            "revision_reason": "",
+            "unresolved_reason": "The reviewer asks why the guarantee excludes the multi-toolchain case, but the thread records no answer or revised metric.",
+            "evidence": "initial_rfc.md:69-72; discussion_thread.md:663-670."
+          },
+          {
+            "node_id": "L-R35",
+            "rubric_id": "R35",
+            "title": "Identify restructuring scope gap",
+            "description": "Identify that search does not specify serial-versus-parallel restructuring or sharing-versus-inlining common expressions.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G19",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the practical partitioning search scope does not cover or specify serial-versus-parallel restructuring or compute-once-and-share versus inlining of common subexpressions used by multiple consumers.",
+            "revision_reason": "",
+            "unresolved_reason": "Community notes state these alternatives are not explored and establish no design for adding them.",
+            "evidence": "discussion_thread.md:161-165."
+          }
+        ]
+      },
+      {
+        "node_id": "N17",
+        "title": "Partition export and replay",
+        "description": "Requirements for separating search from rewriting and reliably rebuilding an exported partitioned module.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N18",
+            "title": "Search and rewrite separation",
+            "description": "Requirements to identify the lack of an exportable partitioning and expose distinct materialization and rewrite operations.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Identify missing partition export",
+                "description": "Identify that search is coupled to rewriting and yields no independently inspectable, modifiable, or replayable partitioning.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original design provides no exportable chosen partitioning that can be inspected, modified, or replayed independently, coupling candidate search/tuning to the final graph rewrite and forcing reuse through cache hits or a built artifact.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:41-49, 63-68, 83-102."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Separate search and rewrite",
+                "description": "Materialize Array<CandidatePartition> from search and consume it through a rewrite API without searching again.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose separate search and rewrite APIs: search materializes the selected partitioning as an `Array<CandidatePartition>`, and a rewrite operation such as `CandidatePartition::ParallelRewrite` consumes that array without repeating search.",
+                "revision_reason": "Separating search from rewrite permits replay, inspection, modification, and use of the dynamic-programming result as input to another search strategy.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:63, 83-102, 976."
+              }
+            ]
+          },
+          {
+            "node_id": "N19",
+            "title": "Partitioned module replay",
+            "description": "Requirements concerning native-partition identity and the supported relay.build path for an exported partitioned IRModule.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Identify native replay gap",
+                "description": "Identify that native partitions lack markers preventing renewed Collage search and tuning when rebuilding with Collage enabled.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that a partitioned `IRModule` lacks an explicit marker for already-selected TVM-native partitions, so rebuilding with Collage still enabled can search and retune those regions even though BYOC regions retain `Compiler` annotations.",
+                "revision_reason": "",
+                "unresolved_reason": "Building the exported module with Collage disabled is confirmed, but no idempotent native-partition encoding is chosen for the Collage-enabled case.",
+                "evidence": "discussion_thread.md:1032-1043."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Build with Collage disabled",
+                "description": "Replay the partitioned IRModule through relay.build with Collage disabled while preserving its partition annotations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that the partitioned `IRModule` can be passed to standard `relay.build` with Collage disabled, with its `Primitive`, `Compiler`, and `global_symbol` annotations respected after fixing passes that failed to preserve them.",
+                "revision_reason": "This supplies a practical replay path using the normal downstream compilation pipeline.",
+                "unresolved_reason": "Building the exported module with Collage disabled is confirmed, but no idempotent native-partition encoding is chosen for the Collage-enabled case.",
+                "evidence": "discussion_thread.md:1032-1043."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by compiler integration, candidate rules, search and cost semantics, and partition replay; paired gap and revision criteria remain distinct leaves under their shared technical issue."
+}

@@ -1,0 +1,233 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 1 criticizes the headroom formula as fragile but never says the `- skb->len` subtraction is itself redundant or wrong. Pred 10 actually argues that removing the term is incorrect."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 1 criticizes the headroom formula as fragile but never says the `- skb->len` subtraction is itself redundant or wrong. Pred 10 actually argues that removing the term is incorrect."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 criticizes the headroom formula as fragile but never says the `- skb->len` subtraction is itself redundant or wrong. Pred 10 actually argues that removing the term is incorrect."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says credit is derived from mutable skb pointer state (headroom, data, len) and that this breaks across pull and partial-read paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 says credit is derived from mutable skb pointer state (headroom, data, len) and that this breaks across pull and partial-read paths."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 1 changes only dec_rx_pkt to take an explicit u32 length. It does not propose the same change to inc_rx_pkt's interface."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 changes only dec_rx_pkt to take an explicit u32 length. It does not propose the same change to inc_rx_pkt's interface."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "No prediction says recv_enqueue should pass the received length directly to inc_rx_pkt. Pred 8 covers updating the header during merges, which is a different change."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "No prediction says recv_enqueue should pass the received length directly to inc_rx_pkt. Pred 8 covers updating the header during merges, which is a different change."
+        }
+      ],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received length directly to inc_rx_pkt. Pred 8 covers updating the header during merges, which is a different change."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 has callers decrement by the header length le32_to_cpu(hdr->len) once the skb is fully consumed. Pred 3 says credit is updated only when the whole packet is consumed."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 has callers decrement by the header length le32_to_cpu(hdr->len) once the skb is fully consumed. Pred 3 says credit is updated only when the whole packet is consumed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 has callers decrement by the header length le32_to_cpu(hdr->len) once the skb is fully consumed. Pred 3 says credit is updated only when the whole packet is consumed."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 says truncated SEQPACKET records are always freed, so the untransferred bytes must be returned as credit or they keep occupying rx space as phantom bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 says truncated SEQPACKET records are always freed, so the untransferred bytes must be returned as credit or they keep occupying rx space as phantom bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 4 and 7 account each fragment's full header length before it is freed, covering both the copy-failure and truncated short-buffer paths."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 4 and 7 account each fragment's full header length before it is freed, covering both the copy-failure and truncated short-buffer paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 4 and 7 account each fragment's full header length before it is freed, covering both the copy-failure and truncated short-buffer paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 says the whole-buffer pull exists only for accounting, mutates state for no functional reason, and is unnecessary because the skb is freed right after."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 says the whole-buffer pull exists only for accounting, mutates state for no functional reason, and is unnecessary because the skb is freed right after."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 proposes removing any SEQPACKET skb_pull that exists only for accounting, since credit then comes from the header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 proposes removing any SEQPACKET skb_pull that exists only for accounting, since credit then comes from the header length."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 identifies that the stream path dequeues the skb before memcpy_to_msg, so a copy failure loses the data and leaves credit inconsistent."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 identifies that the stream path dequeues the skb before memcpy_to_msg, so a copy failure loses the data and leaves credit inconsistent."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 proposes skb_peek with unlink only once the skb is fully consumed, keeping data queued on failure. Pred 4 keeps SEQPACKET's discard behavior distinct."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 proposes skb_peek with unlink only once the skb is fully consumed, keeping data queued on failure. Pred 4 keeps SEQPACKET's discard behavior distinct."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 proposes skb_peek with unlink only once the skb is fully consumed, keeping data queued on failure. Pred 4 keeps SEQPACKET's discard behavior distinct."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 5 says the reproducer relies on kernel pr_emerg('Negative len:') and dmesg inspection rather than producing its own pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 5 says the reproducer relies on kernel pr_emerg('Negative len:') and dmesg inspection rather than producing its own pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Preds 5 and 6 propose a SOCK_STREAM invalid-buffer test but expect the read to fail with EFAULT, whereas the rubric requires ENOMEM."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Preds 5 and 6 propose a SOCK_STREAM invalid-buffer test but expect the read to fail with EFAULT, whereas the rubric requires ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 5 and 6 propose a SOCK_STREAM invalid-buffer test but expect the read to fail with EFAULT, whereas the rubric requires ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 6's SEQPACKET test expects EFAULT and then a later message or EOF. It does not specify an ENOMEM failure followed by a MSG_DONTWAIT receive returning -1/EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6's SEQPACKET test expects EFAULT and then a later message or EOF. It does not specify an ENOMEM failure followed by a MSG_DONTWAIT receive returning -1/EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 14 rubric criteria.",
+  "notes": ""
+}

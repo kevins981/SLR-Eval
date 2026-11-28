@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the original formula credits 2*copied - pkt_len, which can go negative for SEQPACKET. Pred 12 names the '- skb->len' term as a breakage of the accounting rule."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the original formula credits 2*copied - pkt_len, which can go negative for SEQPACKET. Pred 12 names the '- skb->len' term as a breakage of the accounting rule."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the original formula credits 2*copied - pkt_len, which can go negative for SEQPACKET. Pred 12 names the '- skb->len' term as a breakage of the accounting rule."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 shows the original formula credits 2*copied - pkt_len, which can go negative for SEQPACKET. Pred 12 names the '- skb->len' term as a breakage of the accounting rule."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says credit is computed from mutable sk_buff state (headroom, skb_pull progress). That makes it fragile across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 says credit is computed from mutable sk_buff state (headroom, skb_pull progress). That makes it fragile across partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 changes inc/dec_rx_pkt to take 'u32 len' and uses that explicit length for rx_bytes and fwd_cnt instead of skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 changes inc/dec_rx_pkt to take 'u32 len' and uses that explicit length for rx_bytes and fwd_cnt instead of skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 passes the header payload length to inc_rx_pkt when the skb is queued, so the receive-time length is used."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 passes the header payload length to inc_rx_pkt when the skb is queued, so the receive-time length is used."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 3 release the full header length via dec_rx_pkt when a stream skb's last byte is consumed, not the final read's byte count."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 3 release the full header length via dec_rx_pkt when a stream skb's last byte is consumed, not the final read's byte count."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 1 and 3 release the full header length via dec_rx_pkt when a stream skb's last byte is consumed, not the final read's byte count."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 2 and 7 say SEQPACKET skbs are freed after one dequeue. Truncated or failed reads then leak pkt_len - copied of credit."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 2 and 7 say SEQPACKET skbs are freed after one dequeue. Truncated or failed reads then leak pkt_len - copied of credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 2 and 7 say SEQPACKET skbs are freed after one dequeue. Truncated or failed reads then leak pkt_len - copied of credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 calls dec_rx_pkt(vvs, pkt_len) using the header length before kfree_skb for every skb, including failed-copy, truncated and skipped fragments."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 calls dec_rx_pkt(vvs, pkt_len) using the header length before kfree_skb for every skb, including failed-copy, truncated and skipped fragments."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 6 says patch 3 mutates the skb only to make the formula work, even though the skb is freed immediately afterwards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6 says patch 3 mutates the skb only to make the formula work, even though the skb is freed immediately afterwards."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 6 removes skb_pull from SEQPACKET dequeue entirely and relies on pkt_len for credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6 removes skb_pull from SEQPACKET dequeue entirely and relies on pkt_len for credit."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 says the RFC leaves stream untouched, yet a failed copy after dequeue loses the skb's data and desynchronizes rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 says the RFC leaves stream untouched, yet a failed copy after dequeue loses the skb's data and desynchronizes rx_bytes."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 uses skb_peek and leaves the skb queued on copy failure. It __skb_unlinks and consumes the skb only when len hits 0; SEQPACKET still drops the record (pred 5)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 uses skb_peek and leaves the skb queued on copy failure. It __skb_unlinks and consumes the skb only when len hits 0; SEQPACKET still drops the record (pred 5)."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 4 and 9 say the reproducer relies on kernel pr_emerg 'Negative len' output, so vsock_test does not itself report pass/fail."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 4 and 9 say the reproducer relies on kernel pr_emerg 'Negative len' output, so vsock_test does not itself report pass/fail."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 4 and 9 say the reproducer relies on kernel pr_emerg 'Negative len' output, so vsock_test does not itself report pass/fail."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 5 adds a STREAM test: recv into an invalid buffer must fail with ENOMEM, then a valid-buffer recv must return the full message."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 5 adds a STREAM test: recv into an invalid buffer must fail with ENOMEM, then a valid-buffer recv must return the full message."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 5 adds a SEQPACKET test: an invalid-buffer recv must fail with ENOMEM, then a valid recv with MSG_DONTWAIT must fail with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 5 adds a SEQPACKET test: an invalid-buffer recv must fail with ENOMEM, then a valid recv with MSG_DONTWAIT must fail with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 14 rubric criteria.",
+  "notes": ""
+}

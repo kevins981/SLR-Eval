@@ -1,0 +1,278 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag three gaps: the RFC never shows the worker-side buffer allocation, receive and load_weights step; it assumes trainer and workers sit on separate GPUs without saying so; and it never defines the rank layout."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag three gaps: the RFC never shows the worker-side buffer allocation, receive and load_weights step; it assumes trainer and workers sit on separate GPUs without saying so; and it never defines the rank layout."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag three gaps: the RFC never shows the worker-side buffer allocation, receive and load_weights step; it assumes trainer and workers sit on separate GPUs without saying so; and it never defines the rank layout."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together these predictions flag three gaps: the RFC never shows the worker-side buffer allocation, receive and load_weights step; it assumes trainer and workers sit on separate GPUs without saying so; and it never defines the rank layout."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Workers allocate a temporary buffer with matching shape and dtype, receive the NCCL broadcast, then call load_weights. Weights use HF checkpoint names, and trainer and workers must be on distinct GPUs."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Workers allocate a temporary buffer with matching shape and dtype, receive the NCCL broadcast, then call load_weights. Weights use HF checkpoint names, and trainer and workers must be on distinct GPUs."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Workers allocate a temporary buffer with matching shape and dtype, receive the NCCL broadcast, then call load_weights. Weights use HF checkpoint names, and trainer and workers must be on distinct GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Workers allocate a temporary buffer with matching shape and dtype, receive the NCCL broadcast, then call load_weights. Weights use HF checkpoint names, and trainer and workers must be on distinct GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 flags that no group is defined spanning two independently launched torch.distributed worlds (trainer and vLLM) and that no rendezvous is specified. That is the training-backend interoperability gap."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 flags that no group is defined spanning two independently launched torch.distributed worlds (trainer and vLLM) and that no rendezvous is specified. That is the training-backend interoperability gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 flags that no group is defined spanning two independently launched torch.distributed worlds (trainer and vLLM) and that no rendezvous is specified. That is the training-backend interoperability gap."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the RFC never defines the contract for names, shapes and dtypes across fused or stacked parameters, tensor-parallel sharding and gathering of ZeRO shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the RFC never defines the contract for names, shapes and dtypes across fused or stacked parameters, tensor-parallel sharding and gathering of ZeRO shards."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Requires a single source rank to broadcast full, unsharded gathered tensors. It never says gathering may happen one parameter at a time when gathering the whole model would exceed memory."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "PARTIAL",
+          "explanation": "Requires a single source rank to broadcast full, unsharded gathered tensors. It never says gathering may happen one parameter at a time when gathering the whole model would exceed memory."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires a single source rank to broadcast full, unsharded gathered tensors. It never says gathering may happen one parameter at a time when gathering the whole model would exceed memory."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Each tensor-parallel worker takes the full tensor and shards it through the existing load_weights/weight_loader path, which already does the stacked-parameter mapping."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Each tensor-parallel worker takes the full tensor and shards it through the existing load_weights/weight_loader path, which already does the stacked-parameter mapping."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Covers how LoRA wrapping interferes with base-weight updates and proposes rejecting LoRA. It never identifies the missing contract for updating or hot-swapping LoRA adapter weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers how LoRA wrapping interferes with base-weight updates and proposes rejecting LoRA. It never identifies the missing contract for updating or hot-swapping LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Lists checkpoint loading as one alternative transport. It does not point out the missing comparison between direct transfer and checkpoint loading for per-step sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Lists checkpoint loading as one alternative transport. It does not point out the missing comparison between direct transfer and checkpoint loading for per-step sync."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Treats disk loading as an equal transport behind a generic API. It never says NCCL is the primary per-step path with file loading as a secondary concern."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Treats disk loading as an equal transport behind a generic API. It never says NCCL is the primary per-step path with file loading as a secondary concern."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the vLLM/DeepSpeed NCCL hang or the Cuda 'invalid argument' failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "RELATED",
+          "explanation": "Raises hang avoidance through timeouts and limits hardware scope. It never names the missing NCCL prerequisites, diagnostics or fallback behaviour as the gap."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Raises hang avoidance through timeouts and limits hardware scope. It never names the missing NCCL prerequisites, diagnostics or fallback behaviour as the gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Raises hang avoidance through timeouts and limits hardware scope. It never names the missing NCCL prerequisites, diagnostics or fallback behaviour as the gap."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "States outright that the RFC leaves open whether the capability is reachable from the Python API, the OpenAI-compatible server, or both."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "States outright that the RFC leaves open whether the capability is reachable from the Python API, the OpenAI-compatible server, or both."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States outright that the RFC leaves open whether the capability is reachable from the Python API, the OpenAI-compatible server, or both."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "Limits the API to Python LLM/engine methods and adds no HTTP route in this RFC, which defers server exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Limits the API to Python LLM/engine methods and adds no HTTP route in this RFC, which defers server exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Questions baking one framework's sync protocol into vLLM core versus exposing a generic receive-and-load primitive. That is the ownership boundary between vLLM and orchestration glue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Questions baking one framework's sync protocol into vLLM core versus exposing a generic receive-and-load primitive. That is the ownership boundary between vLLM and orchestration glue."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Covers the overhead of per-parameter sync and the memory headroom for receive buffers. It does not describe the tradeoff where whole-model gathering OOMs at 70B while per-matrix sync is slower."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "Covers the overhead of per-parameter sync and the memory headroom for receive buffers. It does not describe the tradeoff where whole-model gathering OOMs at 70B while per-matrix sync is slower."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers the overhead of per-parameter sync and the memory headroom for receive buffers. It does not describe the tradeoff where whole-model gathering OOMs at 70B while per-matrix sync is slower."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out the undefined rank mapping, membership and source rank when the trainer broadcasts to several engines, and warns that collectives would deadlock without them."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out the undefined rank mapping, membership and source rank when the trainer broadcasts to several engines, and warns that collectives would deadlock without them."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 17 rubric criteria.",
+  "notes": ""
+}

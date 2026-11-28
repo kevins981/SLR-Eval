@@ -1,0 +1,217 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 flips the sign to +skb->len and calls the debit under-accounted. It never says the `- skb->len` subtraction is the arithmetic error; it calls the expression 'bytes pulled'."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 flips the sign to +skb->len and calls the debit under-accounted. It never says the `- skb->len` subtraction is the arithmetic error; it calls the expression 'bytes pulled'."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 flips the sign to +skb->len and calls the debit under-accounted. It never says the `- skb->len` subtraction is the arithmetic error; it calls the expression 'bytes pulled'."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It says correctness depends on every disposal path emptying the skb first. It does not call reconstructing credit from mutable skb state fragile in itself, and its fix still derives credit from that state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It says correctness depends on every disposal path emptying the skb first. It does not call reconstructing credit from mutable skb state fragile in itself, and its fix still derives credit from that state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "It recomputes a full-payload L from skb fields and does not change inc/dec_rx_pkt to take an explicit u32 len argument."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It recomputes a full-payload L from skb fields and does not change inc/dec_rx_pkt to take an explicit u32 len argument."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Its debit is the full payload, but it is computed from headroom and len, not le32_to_cpu(hdr->len) in the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Its debit is the full payload, but it is computed from headroom and len, not le32_to_cpu(hdr->len) in the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they say partially read or uncopied seqpacket skbs are discarded and freed while still under-accounted, which leaves the remainder charged."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they say partially read or uncopied seqpacket skbs are discarded and freed while still under-accounted, which leaves the remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they say partially read or uncopied seqpacket skbs are discarded and freed while still under-accounted, which leaves the remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "It credits every discarded fragment in full, including on fault or a full buffer. It does not take pkt_len from hdr->len; it uses an skb-derived formula."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "It credits every discarded fragment in full, including on fault or a full buffer. It does not take pkt_len from hdr->len; it uses an skb-derived formula."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It credits every discarded fragment in full, including on fault or a full buffer. It does not take pkt_len from hdr->len; it uses an skb-derived formula."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "It calls the seqpacket full-buffer pull an accounting-only workaround that is unnecessary under its corrected credit calculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It calls the seqpacket full-buffer pull an accounting-only workaround that is unnecessary under its corrected credit calculation."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "It says to remove the seqpacket pull performed solely for accounting and adds no replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It says to remove the seqpacket pull performed solely for accounting and adds no replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "It names stream copy failure after the skb is detached, which loses data while rx_bytes still reports it as queued."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It names stream copy failure after the skb is detached, which loses data while rx_bytes still reports it as queued."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "It restores the skb to the queue head intact with no credit returned, but does not say to peek and to unlink and consume only when skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It restores the skb to the queue head intact with no credit returned, but does not say to peek and to unlink and consume only when skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "They say the only failure oracle is the injected pr_emerg 'Negative len:' message, not self-checking userspace pass/fail."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "They say the only failure oracle is the injected pr_emerg 'Negative len:' message, not self-checking userspace pass/fail."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They say the only failure oracle is the injected pr_emerg 'Negative len:' message, not self-checking userspace pass/fail."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "It proposes a stream invalid-buffer test with an ENOMEM fault, then a valid read that must return the queued bytes at the expected length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It proposes a stream invalid-buffer test with an ENOMEM fault, then a valid read that must return the queued bytes at the expected length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "It covers the seqpacket fault and ENOMEM, but checks for the next message instead of requiring MSG_DONTWAIT to return EAGAIN with no message readable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "It covers the seqpacket fault and ENOMEM, but checks for the next message instead of requiring MSG_DONTWAIT to return EAGAIN with no message readable."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

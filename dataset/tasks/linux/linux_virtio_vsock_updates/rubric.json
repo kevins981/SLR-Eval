@@ -1,0 +1,146 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify the arithmetic error or redundant subtraction of `- skb->len` in `skb_headroom(skb) - sizeof(struct virtio_vsock_hdr) - skb->len` (in `virtio_transport_dec_rx_pkt()`), which causes credit miscalculations such as for SOCK_SEQPACKET callers before `skb->len` reaches zero.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC cover letter item 1 and patch 2/3; v2 patch-1 review (6 Mar 2023 12:57); accepted v4 patch 1 commit message and Reviewed-by reply."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that credit accounting is fundamentally fragile because it reconstructs credit from mutable skb state (`skb_headroom()`, `data`, and `skb->len`) that changes under `skb_pull()`, particularly across partial reads.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC cover letter item 1 and patch 2/3; v2 patch-1 review (6 Mar 2023 12:57); accepted v4 patch 1 commit message and Reviewed-by reply."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose changing both `virtio_transport_inc_rx_pkt()` and `virtio_transport_dec_rx_pkt()` to accept an explicit integer payload length (`u32 len`) instead of a `struct sk_buff *`, using that argument for the `buf_alloc` bound, `rx_bytes`, and `fwd_cnt` updates rather than reconstructing a length from live skb state.",
+      "revision_reason": "An explicit length decouples credit accounting from skb mutations and makes partial-read accounting unambiguous.",
+      "unresolved_reason": "",
+      "evidence": "Stefano's v2 patch-1 review proposes the `u32 len` interfaces; Arseniy agrees for v3; accepted v4 patch 1 implements them and receives Reviewed-by."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `virtio_transport_recv_enqueue()` pass the received payload length directly to `virtio_transport_inc_rx_pkt()` so the enqueue bound check and `rx_bytes` increment use the length established on receipt, rather than an skb-derived value.",
+      "revision_reason": "The receive-time length is the stable accounting quantity and matches the new explicit-length helper contract.",
+      "unresolved_reason": "",
+      "evidence": "Stefano's v2 patch-1 proposed diff and accepted v4 patch 1 change `virtio_transport_inc_rx_pkt(vvs, skb)` to `virtio_transport_inc_rx_pkt(vvs, len)`."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that when a SOCK_STREAM skb becomes empty, the dequeue path pass the original full payload length `le32_to_cpu(virtio_vsock_hdr(skb)->len)` to `virtio_transport_dec_rx_pkt()` before consuming the skb; the byte count copied by only the final read is insufficient when a packet spans multiple reads.",
+      "revision_reason": "The immutable header length balances the full amount added at enqueue even when the final read copies only the remaining suffix.",
+      "unresolved_reason": "",
+      "evidence": "In the v3 patch-1 review Stefano corrects his earlier `bytes` suggestion; accepted v4 patch 1 uses header `pkt_len` in the stream-empty branch and receives Reviewed-by."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that every SOCK_SEQPACKET skb is dequeued and freed after one receive attempt, even when the user's buffer copies only a prefix, so accounting only copied bytes leaves the discarded remainder charged in `rx_bytes` and absent from `fwd_cnt`. Merely noting that seqpacket differs from stream does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC cover letter item 2 and patch 3/3; v2 patch-2 discussion; accepted v4 patch 1 accounts the header-declared packet length before freeing each seqpacket skb."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `virtio_transport_seqpacket_do_dequeue()` obtain `pkt_len` from `le32_to_cpu(hdr->len)` and pass that full length to `virtio_transport_dec_rx_pkt()` for every dequeued skb before it is freed, including short-user-buffer and copy-failure paths; accounting only the copied prefix does not earn credit.",
+      "revision_reason": "Because the seqpacket skb is single-use, all of its peer-declared payload leaves the queue and must be released from receive credit regardless of user-copy outcome.",
+      "unresolved_reason": "",
+      "evidence": "The v2 patch-2 discussion selects `hdr->len`; accepted v4 patch 1 moves `pkt_len` outside the copy-success branch and passes it before `kfree_skb()`."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's proposed whole-buffer `skb_pull()` workaround for SOCK_SEQPACKET is unnecessary state mutation once credit uses an explicit header length: the skb is used once and freed, so its data pointer and live length need not be made to look fully consumed for accounting.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC item 2 and patch 3/3 propose pulling the whole skb; v2 patch-2 review agrees no pull is needed with explicit `pkt_len`; v4 patch 2 records the resolved rationale."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing `skb_pull(skb, bytes_to_copy)` from the SOCK_SEQPACKET copy-success path, with no replacement pull or other pointer manipulation solely for credit accounting; the skb is freed after its single dequeue and credit is handled through explicit `pkt_len`.",
+      "revision_reason": "Mutating a soon-to-be-freed skb has no purpose after credit accounting is independent of its live length.",
+      "unresolved_reason": "",
+      "evidence": "v2 patch-2 discussion; v3 patch 2 is marked LGTM; accepted v4 patch 2 removes the call and receives Reviewed-by."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC omitted SOCK_STREAM behavior when `memcpy_to_msg()` fails after selecting a receive skb: dequeuing or freeing that skb despite delivering no bytes silently loses queued stream data and can also desynchronize queue and credit state from what the user received.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "The initial RFC omits stream copy-failure handling; v2 patch 3 and Stefano's 6 Mar 2023 review expose the loss relative to behavior before commit 71dc9ec9ac7d."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose that SOCK_STREAM inspect the queue head with `skb_peek()` and leave the skb queued at its current unread offset when `memcpy_to_msg()` fails, without freeing it or decrementing its credit; it must call `__skb_unlink()` and consume the skb only after `skb->len` reaches zero. This retention is stream-specific and must not be generalized to the single-use SOCK_SEQPACKET path.",
+      "revision_reason": "Keeping the skb until successful consumption restores pre-sk_buff stream semantics and lets a later valid receive retrieve data after a copy fault.",
+      "unresolved_reason": "",
+      "evidence": "Stefano's v2 patch-3 review proposes `skb_peek()` plus unlink-on-empty; v3 adopts it; accepted v4 patch 3 implements it and receives Reviewed-by."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the initial RFC's temporary SOCK_SEQPACKET reproducer was not a self-checking automated regression test: it depended on added kernel `pr_emerg()` instrumentation and manual observation of output such as `Negative len:` rather than producing its own pass/fail result for the receive-credit bug.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC cover letter lines 34-37; v2 change log lines 47-52; v3/v4 patch 4 provides automated cases."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose an automated `vsock_test.c` SOCK_STREAM invalid-buffer case that queues data, requires `recv()` into a NULL/invalid buffer to fail with `ENOMEM`, then requires a receive into a valid buffer to verify the retrievability of the queued stream data by returning the expected length.",
+      "revision_reason": "The successful second read directly verifies that a stream copy fault does not discard the skb.",
+      "unresolved_reason": "",
+      "evidence": "v3/v4 patch 4 adds `test_stream_inv_buf_client/server` through the shared invalid-buffer helper and receives Reviewed-by."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose an automated `vsock_test.c` SOCK_SEQPACKET invalid-buffer case that queues data, requires `recv()` into a NULL/invalid buffer to fail with `ENOMEM`, then requires a valid-buffer receive with `MSG_DONTWAIT` to return `-1` with `EAGAIN`, confirming that the single-use message was discarded and no message is readable.",
+      "revision_reason": "The nonblocking second read verifies the intentionally different seqpacket disposition after a copy fault and catches stale queue or credit state.",
+      "unresolved_reason": "",
+      "evidence": "v3/v4 patch 4 adds `test_seqpacket_inv_buf_client/server` through the shared invalid-buffer helper and receives Reviewed-by."
+    }
+  ],
+  "notes": "R11 was corrected to describe the initial reproducer's actual receive-credit purpose. G6 was removed in full because its only gap item concerned a v3 regression rather than an original-RFC deficiency; retaining R15 alone would leave a resolved source issue without a gap-identification item."
+}

@@ -1,0 +1,306 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that, although the RFC defers SWP_SYNCHRONOUS_IO and swapin_readahead to later series, its claim that the same whole-folio mapping approach will be useful for swapin_readahead omits the need to trap first accesses to prefetched subpages so future readahead order/window policy can observe demand.",
+      "revision_reason": "",
+      "unresolved_reason": "The present-series scope was fixed, but future readahead representation and policy remain open, including whether state must be per-subpage and when it should suppress whole-folio mapping.",
+      "evidence": "initial_rfc.md cover letter (readahead claim and deferred scope); discussion_thread.md v1 Huang Ying/Barry readahead exchange."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose limiting whole-folio PTE restoration in this series to anonymous large folios still in swap cache during reclaim/refault, while deferring SWP_SYNCHRONOUS_IO and swapin_readahead large-folio swap-in to separate work.",
+      "revision_reason": "This preserves access trapping for speculative readahead while handling the uncontested reclaim/refault case.",
+      "unresolved_reason": "The present-series scope was fixed, but future readahead representation and policy remain open, including whether state must be per-subpage and when it should suppress whole-folio mapping.",
+      "evidence": "discussion_thread.md v1 Huang Ying/Barry exchange; v2-v5 cover letters."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's non-anonymous folio branch calls folio_add_new_anon_rmap() even though the accepted series covers refaulting swap-cache large folios, which are already anonymous, and future newly swapped-in non-exclusive folios need different rmap handling.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 4; discussion_thread.md v1 Barry reply and v2 cover letter."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing the !folio_test_anon() / folio_add_new_anon_rmap() branch from this refault series and retaining the existing-anonymous-folio batch rmap path, leaving shared-new-anon support to future work.",
+      "revision_reason": "All large folios in the accepted refault-only path are already anonymous.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v1 Barry reply and v2 cover letter."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that keeping separately implemented swap_free() and swap_free_nr() paths duplicates the same freeing semantics and permits the single-entry and multi-entry implementations to diverge.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 1; discussion_thread.md v2-v4 API discussion."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose making swap_free_nr() the sole implementation and retaining swap_free(entry) only as a static inline wrapper calling swap_free_nr(entry, 1), without mechanically rewriting existing one-entry callers.",
+      "revision_reason": "This removes duplicate implementation while preserving the established single-entry API.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v3-v5 swap_free API exchange."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that defining the !CONFIG_SWAP swap_free_nr() header stub as a non-static function produces multiple global definitions across translation units.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 SeongJae Park CONFIG_SWAP=n build report."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose declaring the !CONFIG_SWAP swap_free_nr() no-op as static inline in include/linux/swap.h.",
+      "revision_reason": "This fixes the observed CONFIG_SWAP=n link failure and matches neighboring header stubs.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 CONFIG_SWAP=n report and accepted fix."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC dereferences vmf->pte and performs batch calculations before checking whether pte_offset_map_lock() returned NULL or whether the locked PTE still matches vmf->orig_pte, risking a NULL dereference or work on a concurrently changed fault PTE.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 4; discussion_thread.md v2 Ryan Roberts and Huang Ying reviews."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose rejecting a NULL vmf->pte or a locked PTE not pte_same() as vmf->orig_pte immediately after pte_offset_map_lock(), before reading neighboring PTEs or attempting batch mapping.",
+      "revision_reason": "This anchors batch validation to the current fault entry under the page-table lock.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 reviews; v3-v5 whole-folio patch."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that initializing saved address/PTE/count state near do_swap_page() entry can leave stale state because vmf->pte is reassigned by intervening paths before the large-folio block.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 4; discussion_thread.md v2-v3 Ryan Roberts reviews."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose initializing address, PTE pointer, page index, and nr_pages to single-page defaults only after vmf->pte has its final locked value, immediately before the large-folio block, and replacing them with folio-wide values only after full validation.",
+      "revision_reason": "Late initialization prevents stale PTE state and preserves clean fallback semantics.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2-v4 variable-order reviews and cover letter."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that pointer arithmetic plus swap_pte_batch() alone does not prove the candidate first PTE is the expected predecessor of vmf->orig_pte, including swap type and software bits, so an unrelated contiguous run could be accepted.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 Huang Ying/Barry first-PTE validation exchange."
+    },
+    {
+      "rubric_id": "R22a",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must propose introducing pte_move_swp_offset(pte, signed_delta) so swap offset can move in either direction while preserving swap type and software bits, and implementing pte_next_swp_offset() by calling it with delta 1.",
+      "revision_reason": "This derives expected swap PTEs from the validated fault PTE without open-coding architecture-sensitive swap-PTE manipulation.",
+      "evidence": "discussion_thread.md v2 pte_move_swp_offset proposal; v3-v5 helper patches."
+    },
+    {
+      "rubric_id": "R22b",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must propose requiring pte_same(actual_first_pte, pte_move_swp_offset(vmf->orig_pte, -page_idx)) before accepting a complete swap_pte_batch() for whole-folio mapping.",
+      "revision_reason": "This validates the candidate run against the locked fault PTE before whole-folio mapping.",
+      "evidence": "discussion_thread.md v2 first-PTE validation exchange; v3-v5 whole-folio mapping patches."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that adding nr_pages - 1 mapping references before testing reuse makes the new nr_pages-based folio_ref_count rule opaque and changes the established COW-reuse semantics.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 4; discussion_thread.md v2-v4 reuse-order review."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose evaluating reuse before folio_ref_add(folio, nr_pages - 1), retaining the small-folio condition for a non-KSM folio: the swap entry is exclusive or folio_ref_count(folio) == 1; it must not invent an nr_pages/folio-size formula.",
+      "revision_reason": "This tests whether the folio has a sole user before adding references created by batched mapping.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2-v4 reuse/exclusivity exchange and revised patch."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that any_shared adds redundant, inconsistent first-PTE accumulation semantics to swap_pte_batch(): a successful same-bits batch and the validated fault PTE already determine exclusivity.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patches 3-4; discussion_thread.md v2 Ryan Roberts/David Hildenbrand reviews."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing any_shared/any_swap_shared from swap_pte_batch() and deriving batch exclusivity from the validated fault PTE after the helper confirms matching PTE bits and successive offsets.",
+      "revision_reason": "The existing batch invariant already covers the exclusive and other software bits.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 review and acceptance; v3 cover letter."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that calling the single-page arch_do_swap_page() only once after mapping nr_pages leaves metadata restoration incomplete or underspecified for the remaining subpages, whose save-side hook is per page.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 architecture-hook review."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose introducing arch_do_swap_page_nr(mm, vma, addr, pte, oldpte, nr), empty without __HAVE_ARCH_DO_SWAP_PAGE and otherwise looping over arch_do_swap_page() while advancing address and both PTE PFNs, and calling it with nr_pages from do_swap_page().",
+      "revision_reason": "This preserves the per-subpage architecture metadata contract for a batched mapping.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v3 arch_do_swap_page_nr patch and architecture review."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explain why copying the fault PTE’s soft-dirty and uffd-wp bits to every PTE in set_ptes() without extra per-subpage checks in do_swap_page() is safe, leaving unclear that swap_pte_batch() already requires those software bits to match across the accepted batch.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v1/v2 Ryan Roberts soft-dirty and uffd-wp review; Barry response and reviewer agreement."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original swap_free_nr() contract unnecessarily assumes an entire folio beginning at its first subpage, excluding partial, unaligned, and one-entry runs.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 1; discussion_thread.md v2 Huang Ying generality review."
+    },
+    {
+      "rubric_id": "R36",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose defining swap_free_nr(entry, nr) for any contiguous run, including nr == 1 and cross-cluster ranges, instead of imposing folio or alignment requirements on callers.",
+      "revision_reason": "A caller-agnostic primitive is reusable and preserves the correct locking domain.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md v2 general implementation proposal; v3-v5 patch 1."
+    },
+    {
+      "rubric_id": "R39a",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must identify that the RFC’s SWAP_BATCH_NR-sized bitmap consumes avoidable kernel stack for batched swap freeing, even though each inner batch can be represented by one unsigned long.",
+      "evidence": "initial_rfc.md cover letter stack-limit note; discussion_thread.md v2 bitmap-size review."
+    },
+    {
+      "rubric_id": "R39b",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must identify that the RFC assumes the whole run fits one swap cluster, so a general cross-cluster run would retain or use a lock outside its applicable cluster-scoped locking domain.",
+      "evidence": "initial_rfc.md patch 1 single-cluster assumption; discussion_thread.md v2 cross-cluster locking review."
+    },
+    {
+      "rubric_id": "R40a",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must propose bounding each swap_free_nr() inner batch to at most BITS_PER_LONG entries and representing its free set with exactly one unsigned-long bitmap.",
+      "revision_reason": "This bounds kernel stack use while retaining batched freeing.",
+      "evidence": "discussion_thread.md v2 one-long bitmap proposal; v3-v5 swap_free_nr patches."
+    },
+    {
+      "rubric_id": "R40b",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must propose splitting swap_free_nr() processing at swap-cluster boundaries and reacquiring the applicable cluster or swap-info lock after advancing to another cluster.",
+      "revision_reason": "The lock must remain applicable to the cluster containing the entries being processed.",
+      "evidence": "discussion_thread.md v2 cross-cluster chunking proposal; v3-v5 swap_free_nr patches."
+    },
+    {
+      "rubric_id": "R41",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the relationship and potential unification between arch_do_swap_page() and arch_swap_restore() remains an unresolved architectural follow-up that is explicitly out of scope for the current series.",
+      "revision_reason": "",
+      "unresolved_reason": "No accepted interface unification or responsibility boundary was established; only the nr-aware wrapper for this series was resolved.",
+      "evidence": "initial_rfc.md patch 4 architecture hook; discussion_thread.md v1/v2 arch_do_swap_page and arch_swap_restore exchange."
+    },
+    {
+      "rubric_id": "R42",
+      "source_issue_id": "G22",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that while swap_free_nr() batches swap-map updates, calling free_swap_slot() individually per qualifying entry leaves a residual optimization opportunity to reduce repeated swap-slot-cache locking.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread discusses a free_swap_slot_nr-style optimization but does not adopt a concrete design or revision.",
+      "evidence": "discussion_thread.md v2 free_swap_slot batching exchange."
+    }
+  ],
+  "notes": "Regenerated the readahead gap, split independently judgeable helper/validation and bitmap/locking decisions, corrected soft-bit wording, normalized revision-item openings, and removed seven source issues whose asserted gap was already resolved in the initial RFC or arose only in a later draft."
+}

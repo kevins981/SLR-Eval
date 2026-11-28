@@ -1,0 +1,199 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Both mention that patch 2 removes the `- skb->len` term, but neither says the subtraction was an arithmetic error that miscalculated credit."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Both mention that patch 2 removes the `- skb->len` term, but neither says the subtraction was an arithmetic error that miscalculated credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both mention that patch 2 removes the `- skb->len` term, but neither says the subtraction was an arithmetic error that miscalculated credit."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "They say credit is re-derived from skb headroom/data layout, which skb_pull changes, so the formula becomes unreliable after partial consumption."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "They say credit is re-derived from skb headroom/data layout, which skb_pull changes, so the formula becomes unreliable after partial consumption."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They say credit is re-derived from skb headroom/data layout, which skb_pull changes, so the formula becomes unreliable after partial consumption."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an explicit length only for dec_rx_pkt. It does not change inc_rx_pkt or cover the buf_alloc bound."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an explicit length only for dec_rx_pkt. It does not change inc_rx_pkt or cover the buf_alloc bound."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes that recv_enqueue pass the received length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 requires dec to equal the enqueued amount, but does not say to pass hdr->len in the stream-empty branch. Prediction 1 suggests passing the bytes copied, which is insufficient."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 requires dec to equal the enqueued amount, but does not say to pass hdr->len in the stream-empty branch. Prediction 1 suggests passing the bytes copied, which is insufficient."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 requires dec to equal the enqueued amount, but does not say to pass hdr->len in the stream-empty branch. Prediction 1 suggests passing the bytes copied, which is insufficient."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Says every dequeued seqpacket skb is freed, so its full hdr->len credit must be released. A partial user-buffer size must not shrink the release, or credit leaks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says every dequeued seqpacket skb is freed, so its full hdr->len credit must be released. A partial user-buffer size must not shrink the release, or credit leaks."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires dec_rx_pkt to be called with the full hdr->len for every dequeued skb, whether the copy succeeds or fails, and whatever the buffer size."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires dec_rx_pkt to be called with the full hdr->len for every dequeued skb, whether the copy succeeds or fails, and whatever the buffer size."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Notes that skb_pull should not be applied to an skb about to be freed. Yet it still allows a full-length pull, so it never establishes that the pull is unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that skb_pull should not be applied to an skb about to be freed. Yet it still allows a full-length pull, so it never establishes that the pull is unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revision explicitly allows 'simply call skb_pull() to the full length', which conflicts with removing the pull entirely."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision explicitly allows 'simply call skb_pull() to the full length', which conflicts with removing the pull entirely."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses SOCK_STREAM data loss when memcpy_to_msg fails."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes using skb_peek and keeping a stream skb queued after a copy failure."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "They mention the reproducer's pr_emerg instrumentation, but neither identifies it as not being a self-checking automated pass/fail test."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "They mention the reproducer's pr_emerg instrumentation, but neither identifies it as not being a self-checking automated pass/fail test."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They mention the reproducer's pr_emerg instrumentation, but neither identifies it as not being a self-checking automated pass/fail test."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes a seqpacket invalid-buffer test, but the follow-up read expects the next message rather than requiring MSG_DONTWAIT to return EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a seqpacket invalid-buffer test, but the follow-up read expects the next message rather than requiring MSG_DONTWAIT to return EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

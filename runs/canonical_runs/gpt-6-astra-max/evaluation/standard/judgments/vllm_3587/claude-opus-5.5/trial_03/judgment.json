@@ -1,0 +1,365 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 flags missing tensor-parallel subgroups. It omits who owns multiple communicator groups and the inter-group send/receive needed by patterns like prefill disaggregation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 flags missing tensor-parallel subgroups. It omits who owns multiple communicator groups and the inter-group send/receive needed by patterns like prefill disaggregation."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 4 changes the Coordinator and Communicator interfaces to add group scoping. That conflicts with keeping the interfaces unchanged and having DistributedWorker create the communicators."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 changes the Coordinator and Communicator interfaces to add group scoping. That conflicts with keeping the interfaces unchanged and having DistributedWorker create the communicators."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 16 says the three layers do not assign ownership of worker startup, repeated execution, profiling, or health checks. This matches the missing worker-wide lifecycle ownership."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 16 says the three layers do not assign ownership of worker startup, repeated execution, profiling, or health checks. This matches the missing worker-wide lifecycle ownership."
+    },
+    {
+      "rubric_id": "R4a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "RELATED",
+          "explanation": "Prediction 16 gives lifecycle ownership to ExecutorBase, not to a DistributedWorker abstraction with init_model and run_model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 16 gives lifecycle ownership to ExecutorBase, not to a DistributedWorker abstraction with init_model and run_model."
+    },
+    {
+      "rubric_id": "R4b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the default worker creates a Coordinator first and then builds a Communicator from it."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "RELATED",
+          "explanation": "Prediction 16 has the executor own worker startup. It does not state one Launcher per engine that launches DistributedWorkers and calls init_model on each."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 16 has the executor own worker startup. It does not state one Launcher per engine that launches DistributedWorkers and calls init_model on each."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 covers coexistence of CPU and device groups. It does not flag ambiguity between Coordinator.broadcast and a same-named Communicator operation, their roles, sizes, or required/optional status."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 covers coexistence of CPU and device groups. It does not flag ambiguity between Coordinator.broadcast and a same-named Communicator operation, their roles, sizes, or required/optional status."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 makes Communicator broadcast required, which conflicts with it being optional. Prediction 7 splits CPU metadata from device payloads but gives no size distinction."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 makes Communicator broadcast required, which conflicts with it being optional. Prediction 7 splits CPU metadata from device payloads but gives no size distinction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 makes Communicator broadcast required, which conflicts with it being optional. Prediction 7 splits CPU metadata from device payloads but gives no size distinction."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "No prediction asks whether Coordinator.broadcast delegates to the device Communicator, or raises the leaky-abstraction or reversed-dependency concern."
+        }
+      ],
+      "context_locations": [],
+      "justification": "No prediction asks whether Coordinator.broadcast delegates to the device Communicator, or raises the leaky-abstraction or reversed-dependency concern."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 7 and 10 give the Coordinator its own Gloo group and have tokens sent through Coordinator primitives. Neither says the Coordinator never delegates to a vendor Communicator."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 7 and 10 give the Coordinator its own Gloo group and have tokens sent through Coordinator primitives. Neither says the Coordinator never delegates to a vendor Communicator."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 7 and 10 give the Coordinator its own Gloo group and have tokens sent through Coordinator primitives. Neither says the Coordinator never delegates to a vendor Communicator."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 asks how the Gloo and device groups coexist. It does not raise the missing justification for separate groups versus reuse, or the complexity, debugging, and port concerns."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 asks how the Gloo and device groups coexist. It does not raise the missing justification for separate groups versus reuse, or the complexity, debugging, and port concerns."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 keeps the default NCCL device group for data and adds an explicit Gloo CPU group for coordination over the same members."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 keeps the default NCCL device group for data and adds an explicit Gloo CPU group for coordination over the same members."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the second process group is cheap because it reuses existing processes."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the name launch_id is too narrow for its instance-wide uses."
+    },
+    {
+      "rubric_id": "R13a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes renaming launch_id to instance_id."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 notes that hashing and probing a port neither reserves it nor prevents races between concurrent launches. It also addresses the identifier's role in rendezvous."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 notes that hashing and probing a port neither reserves it nor prevents races between concurrent launches. It also addresses the identifier's role in rendezvous."
+    },
+    {
+      "rubric_id": "R15a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the missing engine-by-node support matrix."
+    },
+    {
+      "rubric_id": "R15b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 22,
+          "relationship": "RELATED",
+          "explanation": "Prediction 22 covers how a launcher is selected. It does not separate current Ray multi-node behavior from possible future torchrun or MPI launchers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 22 covers how a launcher is selected. It does not separate current Ray multi-node behavior from possible future torchrun or MPI launchers."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction requires the design to cover single/multiple engines crossed with single/multiple nodes."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction describes the Ray-managed single-engine, multi-node mode."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 14 shows local_rank ignores allocation and that engines can pick the same GPU. It omits minimum GPU requirements and node overlap between engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 shows local_rank ignores allocation and that engines can pick the same GPU. It omits minimum GPU requirements and node overlap between engines."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 14 discusses device visibility set by Ray, not whether a user-set CUDA_VISIBLE_DEVICES constrains allocation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 discusses device visibility set by Ray, not whether a user-set CUDA_VISIBLE_DEVICES constrains allocation."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that every engine needs at least one GPU."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Prediction 14 aims to stop engines selecting the same GPU unintentionally but never states that GPU sharing between engines is forbidden."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 aims to stop engines selecting the same GPU unintentionally but never states that GPU sharing between engines is forbidden."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Prediction 14 defines launcher-provided device mapping. It does not require respecting user-set CUDA_VISIBLE_DEVICES with disjoint sets per engine."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 defines launcher-provided device mapping. It does not require respecting user-set CUDA_VISIBLE_DEVICES with disjoint sets per engine."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction requires non-overlapping whole-node allocation for multi-node engines."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 notes the abstraction leaves out custom all-reduce. Prediction 8 shows the in-place raw-pointer contract does not fit the custom kernel's out-of-place result."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 notes the abstraction leaves out custom all-reduce. Prediction 8 shows the in-place raw-pointer contract does not fit the custom kernel's out-of-place result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 notes the abstraction leaves out custom all-reduce. Prediction 8 shows the in-place raw-pointer contract does not fit the custom kernel's out-of-place result."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 20,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 20 and 19 flag that thread-level inference and the environment-variable versus serialization choice are unresolved. Process-global state means changing the transport alone cannot isolate thread ranks."
+        },
+        {
+          "prediction_id": 19,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 20 and 19 flag that thread-level inference and the environment-variable versus serialization choice are unresolved. Process-global state means changing the transport alone cannot isolate thread ranks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 20 and 19 flag that thread-level inference and the environment-variable versus serialization choice are unresolved. Process-global state means changing the transport alone cannot isolate thread ranks."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 28 rubric criteria.",
+  "notes": ""
+}

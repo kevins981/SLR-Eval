@@ -1,0 +1,201 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies the arithmetic error where subtracting skb->len from headroom mixes consumed and remaining quantities, producing a negative decrement in virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies the arithmetic error where subtracting skb->len from headroom mixes consumed and remaining quantities, producing a negative decrement in virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discusses skb mutations under skb_pull(), but seeks to formalize an skb_headroom invariant rather than identifying that reconstructing credit from mutable skb state is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discusses skb mutations under skb_pull(), but seeks to formalize an skb_headroom invariant rather than identifying that reconstructing credit from mutable skb state is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than proposing explicit integer length parameters (u32 len) for the credit helpers, Prediction 2 explicitly advocates retaining an skb-derived headroom calculation for virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than proposing explicit integer length parameters (u32 len) for the credit helpers, Prediction 2 explicitly advocates retaining an skb-derived headroom calculation for virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions virtio_transport_recv_enqueue() or passing the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 discusses releasing credit when a stream skb reaches zero length, but fails to specify passing the original full header payload length le32_to_cpu(virtio_vsock_hdr(skb)->len) to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 discusses releasing credit when a stream skb reaches zero length, but fails to specify passing the original full header payload length le32_to_cpu(virtio_vsock_hdr(skb)->len) to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that discarded seqpacket fragments leave uncopied bytes charged in rx_bytes upon copy failure, but misses the short-read prefix gap, asserting that short reads were already explained."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that discarded seqpacket fragments leave uncopied bytes charged in rx_bytes upon copy failure, but misses the short-read prefix gap, asserting that short reads were already explained."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts passing header pkt_len to virtio_transport_dec_rx_pkt() by proposing to pull remaining payload so skb state represents the full record instead of using explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts passing header pkt_len to virtio_transport_dec_rx_pkt() by proposing to pull remaining payload so skb state represents the full record instead of using explicit header length."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 endorse pulling the remaining skb payload during seqpacket dequeue, contradicting the requirement to identify that whole-buffer skb_pull is unnecessary state mutation."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 endorse pulling the remaining skb payload during seqpacket dequeue, contradicting the requirement to identify that whole-buffer skb_pull is unnecessary state mutation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 endorse pulling the remaining skb payload during seqpacket dequeue, contradicting the requirement to identify that whole-buffer skb_pull is unnecessary state mutation."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 propose retaining or adding skb_pull for remaining payload in seqpacket dequeue, directly contradicting the requirement to remove skb_pull without replacement pointer manipulation."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 propose retaining or adding skb_pull for remaining payload in seqpacket dequeue, directly contradicting the requirement to remove skb_pull without replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 propose retaining or adding skb_pull for remaining payload in seqpacket dequeue, directly contradicting the requirement to remove skb_pull without replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 discusses stream data loss on copy failure, but misattributes it to potentially misapplying seqpacket's pull-all to stream, failing to identify that existing stream dequeue drops uncopied skbs on copy failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 discusses stream data loss on copy failure, but misattributes it to potentially misapplying seqpacket's pull-all to stream, failing to identify that existing stream dequeue drops uncopied skbs on copy failure."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 advocates keeping existing stream dequeue behavior, completely failing to propose using skb_peek() and __skb_unlink() to retain unconsumed skbs on memcpy_to_msg() failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 advocates keeping existing stream dequeue behavior, completely failing to propose using skb_peek() and __skb_unlink() to retain unconsumed skbs on memcpy_to_msg() failure."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 explicitly identifies that the RFC reproducer was not a self-checking regression test and depended on kernel pr_emerg() logging rather than an automated pass/fail oracle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly identifies that the RFC reproducer was not a self-checking regression test and depended on kernel pr_emerg() logging rather than an automated pass/fail oracle."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes an automated SOCK_STREAM invalid-buffer regression test; Predictions 4 and 5 only propose SOCK_SEQPACKET tests."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 proposes a seqpacket invalid-buffer test, but checks credit release via receiving a subsequent record rather than verifying message discard using MSG_DONTWAIT returning -1/EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes a seqpacket invalid-buffer test, but checks credit release via receiving a subsequent record rather than verifying message discard using MSG_DONTWAIT returning -1/EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 14 rubric criteria.",
+  "notes": ""
+}

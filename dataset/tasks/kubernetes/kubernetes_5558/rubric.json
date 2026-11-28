@@ -1,0 +1,706 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC presents an alpha PreEnqueue/WaitOnPermit pod-by-pod mechanism as gang scheduling without explaining its relationship to the intended workload-aware architecture.",
+      "revision_reason": "",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "RFC Summary and Scheduler Changes; reviews 3260447428, 3260559862, 3262527010, 3266339524."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC presents an alpha PreEnqueue/WaitOnPermit pod-by-pod gang scheduling mechanism without explaining how ordering, deadlock, and placement-quality limitations will be avoided.",
+      "revision_reason": "",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "RFC Summary and Scheduler Changes; reviews 3260447428, 3260559862, 3262527010, 3266339524."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that alpha primarily establishes the Workload API and a deliberately simple gang implementation at the existing pod-by-pod scheduling/binding layer, not the final gang-placement algorithm.",
+      "revision_reason": "This preserves an achievable alpha path while the workload-aware scheduler is developed.",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "Reviews 3262527010, 3266339524, 3267069690, 3268104003."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that beta add a workload-scheduling phase that considers every pod in a gang against one cluster-state snapshot and computes their placement together before ordinary pod-by-pod scheduling.",
+      "revision_reason": "One gang-wide snapshot removes pod-order dependence and is the accepted beta direction for deadlock and placement limitations.",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "Reviews 3262527010, 3266339524, 3267644444, 3282951726."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that pods with a computed or externally supplied placement still traverse normal phases such as Filter and Score, where kube-scheduler validates feasibility, tracks resources, and performs workload-aware binding.",
+      "revision_reason": "The durable pod-by-pod layer validates and executes workload-level placements.",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "Reviews 3266339524, 3267644444, 3270997778."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that if any gang pod cannot validate or execute its proposed placement, the whole attempt is rejected and placement is recomputed for every gang pod, rather than retaining a partial gang in WaitOnPermit.",
+      "revision_reason": "Partial retention while independently retrying members is a seed of the deadlock problem.",
+      "unresolved_reason": "Alpha's exact deadlock guarantees remain unspecified; the discussion establishes the beta architecture but does not establish an alpha deadlock-prevention algorithm.",
+      "evidence": "Reviews 3297663547, 3298323005, 3298874682, 3300984339."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC allows multiple PodGroups in one Workload but does not define whether a schedulable group may proceed when another group is below minCount or unschedulable, leaving the all-or-nothing boundary ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC PodGroup/API sections; review 3257200668."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that separate PodGroups, including replicated gang instances, schedule independently, so one schedulable group may run even when another group in the same Workload cannot.",
+      "revision_reason": "Separate groups represent independently operable workload portions.",
+      "unresolved_reason": "",
+      "evidence": "Review 3261167084."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves pod-to-PodGroup association unresolved between Workload-side label selectors and an explicit Pod field, creating ambiguous membership and mismatch handling.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Associating Pod into PodGroups; reviews 3257434283, 3272419535."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose that each participating Pod carry an explicit WorkloadReference in PodSpec containing the Workload and PodGroup names, rather than inferring membership through Workload-side selectors.",
+      "revision_reason": "Explicit membership is inspectable and avoids selector mismatch ambiguity.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3272419535, 3278155892."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves unresolved how replicated PodGroup instance membership is represented on a Pod, including supporting details such as its field or label name and value type.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC replicated-gang API; reviews 3280590899, 3288599242."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a Pod in a replicated PodGroup carries a dedicated podGroupReplicaIndex (or equivalent replica key) as a string, not an integer or an unstructured-label-only association.",
+      "revision_reason": "Strings support numeric and nonnumeric controller replica keys.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3281420103, 3288599242, 3291440829, 3293680466."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether Workload is namespaced or whether Pods may reference Workloads across namespaces, leaving tenancy and reference resolution ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Pod/Workload examples; reviews 3268480013, 3272419535, 3278811410."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Workload is namespace-scoped and a Pod reference resolves only to a Workload in the same namespace; cross-namespace Pod-to-Workload links are forbidden.",
+      "revision_reason": "This preserves ordinary Kubernetes namespace tenancy and makes a name-only reference unambiguous.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3278981349, 3280557939, 3285378795."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define scheduler behavior when a Pod's referenced Workload is absent or not yet observed by the scheduler informer, leaving failure, fallback, and ordering behavior ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Proposal; reviews 3257874849, 3288384333."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that PreEnqueue holds and requeues such a Pod until the Workload is observed; it neither fails permanently nor falls back to ordinary scheduling, and remains postponed if the Workload is never created.",
+      "revision_reason": "Cross-resource creation and informer observation are asynchronous.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3261167084, 3288599242, 3289125419, 3291398383."
+    },
+    {
+      "rubric_id": "R17a",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not assign alpha responsibility for creating, owning, and maintaining Workload objects.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Proposal and Job example; reviews 3257874849, 3285378795, 3294231433."
+    },
+    {
+      "rubric_id": "R17b",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify how higher-level controllers such as Job consistently propagate or reference Workload objects.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Proposal and Job example; reviews 3257874849, 3285378795, 3294231433."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that alpha supports a user- or higher-level-controller-managed Workload lifecycle, while automatic inference or creation by built-in controllers is follow-up work.",
+      "revision_reason": "Alpha remains focused on a live, user-managed API while controller integrations are learned and designed.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3294381146, 3306300934, 3313908600."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Job receives no duplicate top-level workloadReference in alpha: a user reference belongs in its PodTemplateSpec, and future controller-created Workloads can be rediscovered through ownerReferences or another nonduplicating mechanism.",
+      "revision_reason": "This avoids redundant API state and provides a reusable ownership pattern.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3309483484, 3313513719, 3313908600."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves the top-level grouping name unresolved between PodGroup and GangGroup, including dependent subdivision naming, despite also modeling non-gang groups.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Naming section; review 3298292063."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the top-level type is PodGroup, not GangGroup; PodSet is reserved for a lower-level subdivision.",
+      "revision_reason": "GangGroup is misleading for a type that also supports non-gang scheduling.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3298292063, 3298346650, 3299199818."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC combines a GangMode enum with conditionally valid flat fields and separately defines but inconsistently uses GangSchedulingPolicy, creating orphaned/duplicated policy structure and an error-prone cross-field validation matrix.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC API; reviews 3257864121, 3268480013, 3295259671, 3297549099."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose a discriminated one-of PodGroup scheduling-policy API with mutually exclusive gang and default/non-gang branches, placing minCount only in the gang policy rather than retaining the flat GangMode-dependent structure.",
+      "revision_reason": "A union-shaped API makes valid policy fields explicit and evolves cleanly.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3295259671, 3297549099, 3297565776, 3298513384."
+    },
+    {
+      "rubric_id": "R24a",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that public per-PodGroup schedulingTimeoutSeconds lacks a clear start point and expiration behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC GangSchedulingPolicy; reviews 3257874849, 3297527124, 3297788023."
+    },
+    {
+      "rubric_id": "R24b",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that public per-PodGroup schedulingTimeoutSeconds is difficult for users to tune and can allow jobs to monopolize held resources.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC GangSchedulingPolicy; reviews 3257874849, 3297527124, 3297788023."
+    },
+    {
+      "rubric_id": "R24c",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that public per-PodGroup schedulingTimeoutSeconds is not reconciled with beta placement recomputation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC GangSchedulingPolicy; reviews 3257874849, 3297527124, 3297788023."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing schedulingTimeoutSeconds from the alpha Workload API and keeping any necessary timeout in kube-scheduler configuration or an internal default until a clear per-workload use case exists.",
+      "revision_reason": "Cluster-level tuning avoids a premature API and user-controlled denial-of-service risk.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3298874682, 3303179803, 3307537859, 3307850777."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC says timed-out groups release resources but does not say whether they are terminally failed or retried.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Summary; review 3257874849."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a timed-out PodGroup is continuously retried rather than permanently failed.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Review 3268030491."
+    },
+    {
+      "rubric_id": "R28a",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define mutability for the Pod WorkloadReference field.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "RFC API; reviews 3288384333, 3294381146, 3297477476."
+    },
+    {
+      "rubric_id": "R28b",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define mutability for WorkloadSpec fields.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "RFC API; reviews 3288384333, 3294381146, 3297477476."
+    },
+    {
+      "rubric_id": "R28c",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define how concurrent changes interact with in-flight scheduling.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "RFC API; reviews 3288384333, 3294381146, 3297477476."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that PodSpec.WorkloadReference starts immutable, with any future relaxation made through compatible validation changes.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "Reviews 3288384333, 3288599242."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that WorkloadSpec.ControllerRef is immutable.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "Review 3294381146."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that sizing and similar non-reference Workload fields may change over time, while an update racing an in-flight decision is not guaranteed to affect that decision.",
+      "revision_reason": "True workloads must be able to change size, with the ordinary scheduling race accepted.",
+      "unresolved_reason": "The discussion fixes Pod WorkloadReference and ControllerRef immutability and anticipates mutable sizing, but does not enumerate validation/update semantics for every Workload field.",
+      "evidence": "Reviews 3294381146, 3297477476, 3297565776."
+    },
+    {
+      "rubric_id": "R32a",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify whether one PodGroup may contain different pod templates.",
+      "revision_reason": "",
+      "unresolved_reason": "Different templates are allowed, but exact mixed-priority validation, gang-priority computation, and preemption policy remain deferred.",
+      "evidence": "RFC PodGroup API; reviews 3272419535, 3278155892, 3282532237."
+    },
+    {
+      "rubric_id": "R32b",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify whether one PodGroup may contain different pod priorities, leaving gang-level priority and preemption semantics undefined.",
+      "revision_reason": "",
+      "unresolved_reason": "Different templates are allowed, but exact mixed-priority validation, gang-priority computation, and preemption policy remain deferred.",
+      "evidence": "RFC PodGroup API; reviews 3272419535, 3278155892, 3282532237."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that PodGroup members may use different templates; template homogeneity is not required.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "Different templates are allowed, but exact mixed-priority validation, gang-priority computation, and preemption policy remain deferred.",
+      "evidence": "Review 3278155892."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that ordinary pod-by-pod preemption could evict or reserve capacity for only part of a high-priority gang before all members are feasible, wasting capacity and disrupting running workloads if the gang never completes.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3282553043, 3288536166."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that beta performs no physical preemption for a gang until a feasible placement for every member is computed and validated; if preemption cannot make one member feasible, none of the gang's preemptions execute.",
+      "revision_reason": "This prevents incomplete gangs from destroying or occupying existing workloads' capacity.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3282951726, 3283077218, 3283147704, 3288536166."
+    },
+    {
+      "rubric_id": "R36a",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define the effective gang priority or validation rules when members have different Pod priorities.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion requires an additive, backward-compatible high-level design but defers the concrete whole-gang victim semantics and group-priority algorithm.",
+      "evidence": "Reviews 3272419535, 3278155892, 3282532237."
+    },
+    {
+      "rubric_id": "R36b",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether an already-running victim gang is preempted as one indivisible unit rather than by individual Pod.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion requires an additive, backward-compatible high-level design but defers the concrete whole-gang victim semantics and group-priority algorithm.",
+      "evidence": "Reviews 3278155892, 3282553043."
+    },
+    {
+      "rubric_id": "R37",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that treating an already-running victim gang as an indivisible preemption unit is a separate future feature, not an implementation blocker for this KEP's beta.",
+      "revision_reason": "Existing victim behavior need not change in this KEP.",
+      "unresolved_reason": "The discussion requires an additive, backward-compatible high-level design but defers the concrete whole-gang victim semantics and group-priority algorithm.",
+      "evidence": "Reviews 3283077218, 3283147704."
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that beta graduation require an agreed high-level, backward-compatible design for future gang-aware preemption, without claiming the concrete policy is resolved.",
+      "revision_reason": "An additive opt-in path avoids changing existing preemption eligibility through inferred priority.",
+      "unresolved_reason": "The discussion requires an additive, backward-compatible high-level design but defers the concrete whole-gang victim semantics and group-priority algorithm.",
+      "evidence": "Reviews 3282553043, 3282951726, 3283147704."
+    },
+    {
+      "rubric_id": "R39",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether existing Pod constraints such as node affinity/selectors, pod affinity/anti-affinity, and topology spread remain supported for gang Pods.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC compatibility goal; review 3302723226."
+    },
+    {
+      "rubric_id": "R40",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that gang scheduling supports all existing Pod scheduling features and constraints, though alpha may handle them non-optimally.",
+      "revision_reason": "Compatibility is required before gang-wide optimization matures.",
+      "unresolved_reason": "",
+      "evidence": "Review 3303179803."
+    },
+    {
+      "rubric_id": "R41",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC provides no supported-scope or interaction contract for cluster autoscaling of pending gangs, including when capacity provisioning occurs relative to placement failure and WaitOnPermit.",
+      "revision_reason": "",
+      "unresolved_reason": "Autoscaling is made an explicit north-star goal, but no concrete autoscaler protocol, trigger point, or beta behavior is settled.",
+      "evidence": "RFC Motivation/Scheduler Changes; reviews 3285378795, 3300201787, 3300984339, 3302723226."
+    },
+    {
+      "rubric_id": "R42",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that cluster-autoscaler support is an explicit north-star goal and must be called out prominently, without inventing an integration protocol.",
+      "revision_reason": "Gang workloads commonly need capacity provisioning, and reviewers required this intended direction to be explicit.",
+      "unresolved_reason": "Autoscaling is made an explicit north-star goal, but no concrete autoscaler protocol, trigger point, or beta behavior is settled.",
+      "evidence": "Reviews 3285378795, 3302723226, 3303179803."
+    },
+    {
+      "rubric_id": "R43a",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify whether kube-scheduler directly imports and watches the scheduling/v1alpha1 Workload API through clients and informers or uses only an internal representation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Scheduler Changes; review 3257874849."
+    },
+    {
+      "rubric_id": "R43b",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC names PreEnqueue and WaitOnPermit without defining what prerequisite each hook gates for gang Pods.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Scheduler Changes; reviews 3260447428, 3262527010."
+    },
+    {
+      "rubric_id": "R44",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that kube-scheduler directly watches the scheduling/v1alpha1 Workload API through its client/informers and maintains Pod, Workload, PodGroup, and replica-instance associations.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Review 3261167084 and revised Scheduler Changes."
+    },
+    {
+      "rubric_id": "R45",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that alpha uses PreEnqueue to withhold gang Pods until required members and Workload data exist, and WaitOnPermit to keep every member from binding until the gang reaches the gate together.",
+      "revision_reason": "These hooks provide alpha's minimum scheduling/binding coordination.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3262527010, 3279169029, 3291398383."
+    },
+    {
+      "rubric_id": "R46a",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that WorkloadStatus is TBD or lacks user-visible status, conditions, or events to distinguish waiting, rejected placement, unschedulable failure states (including which component marks timed-out or failed attempts unschedulable and when), and successful whole-gang behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion commits to beta status and two metrics but defers concrete alpha fields, conditions, events, ownership, and the complete observability contract.",
+      "evidence": "RFC WorkloadStatus and Monitoring/Troubleshooting; reviews 3270997778, 3288384333, 3308650854."
+    },
+    {
+      "rubric_id": "R46b",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the monitoring and troubleshooting section is blank or lacks scheduler metrics and observability mechanisms.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion commits to beta status and two metrics but defers concrete alpha fields, conditions, events, ownership, and the complete observability contract.",
+      "evidence": "RFC WorkloadStatus and Monitoring/Troubleshooting; reviews 3270997778, 3288384333, 3308650854."
+    },
+    {
+      "rubric_id": "R47",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that Workload status updates may be omitted in alpha but must exist by beta.",
+      "revision_reason": "Alpha prioritizes the API and minimal path; beta requires user-visible workload state.",
+      "unresolved_reason": "The discussion commits to beta status and two metrics but defers concrete alpha fields, conditions, events, ownership, and the complete observability contract.",
+      "evidence": "Reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R48",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose a scheduler metric for the count or rate of computed gang placements rejected because the whole gang could not be satisfied.",
+      "revision_reason": "Operators need visibility into failed gang placement validation.",
+      "unresolved_reason": "The discussion commits to beta status and two metrics but defers concrete alpha fields, conditions, events, ownership, and the complete observability contract.",
+      "evidence": "Reviews 3306300934, 3308650854, 3313921792."
+    },
+    {
+      "rubric_id": "R49",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose a scheduler metric for end-to-end scheduling latency of an entire gang, not only per-Pod latency.",
+      "revision_reason": "Whole-gang behavior is hard to infer from per-Pod observations.",
+      "unresolved_reason": "The discussion commits to beta status and two metrics but defers concrete alpha fields, conditions, events, ownership, and the complete observability contract.",
+      "evidence": "Reviews 3308650854, 3313921792."
+    },
+    {
+      "rubric_id": "R50a",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define feature-gate enablement or independent rollback controls for the new Workload API and gang-scheduling behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Feature Enablement and Rollback; reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R50b",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves upgrade, downgrade, and fallback behavior for opted-in and non-gang workloads unspecified.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Upgrade / Downgrade Strategy; reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R50c",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves control-plane and node version-skew effects unspecified.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Version Skew Strategy; reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R51",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose separate feature gates for the GenericWorkload API and GangScheduling behavior so faulty scheduler logic can be disabled without removing the served API.",
+      "revision_reason": "The API and scheduler behavior have independent rollback needs.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3270997778, 3278155892, 3308650854."
+    },
+    {
+      "rubric_id": "R52",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the additive feature downgrades or disables safely to prior per-Pod scheduling behavior without breaking non-gang workloads.",
+      "revision_reason": "Only opted-in behavior changes.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R53",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the feature is control-plane-only, so kubelet/node version skew does not affect it.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3270997778, 3278155892."
+    },
+    {
+      "rubric_id": "R54",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC conflates Workload with gang although one Workload can contain independently scheduled groups and non-gang policy, leaving non-gang Workload use unclear.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC Summary, Naming, and GangMode; reviews 3267069690, 3267171353."
+    },
+    {
+      "rubric_id": "R55",
+      "source_issue_id": "G21",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Workload is a general API for true workloads from built-in or third-party controllers even when no PodGroup requests gang scheduling; a gang is only one independently schedulable group.",
+      "revision_reason": "A common workload abstraction must serve uses beyond gang scheduling.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3267069690, 3267171353, 3270740931."
+    },
+    {
+      "rubric_id": "R56",
+      "source_issue_id": "G22",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define when a gang waiting for nominated preemption victims should abandon and recompute placement if deletion is slow or cross-Pod dependencies prevent members from moving.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread suggests a wait timeout and restart but explicitly defers the cross-Pod dependency design until after alpha; no policy is accepted.",
+      "evidence": "Reviews 3311052790, 3313534329, 3314264256."
+    },
+    {
+      "rubric_id": "R58",
+      "source_issue_id": "G24",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that, although the RFC claims native support would provide a stock-cluster baseline and standard interface, it does not provide the requested concrete comparison explaining what core kube-scheduler gang scheduling adds over existing tools such as Kueue or Volcano.",
+      "revision_reason": "",
+      "unresolved_reason": "The review asks for this rationale, but the thread contains no accepted answer or revision text.",
+      "evidence": "Review 3285378795."
+    },
+    {
+      "rubric_id": "R59",
+      "source_issue_id": "G25",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that ControllerRef lacks a complete target and operational-purpose contract, including how it supports provenance and debugging after child Pods disappear.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "RFC WorkloadSpec; reviews 3257200668, 3307405335."
+    },
+    {
+      "rubric_id": "R60",
+      "source_issue_id": "G25",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that ControllerRef points to the owning true workload/controller and is retained for provenance, CLI inspection, events, and debugging even after child Pods finish or are garbage-collected.",
+      "revision_reason": "Stable ownership information preserves the path from scheduler-visible Workload to the user's root workload.",
+      "unresolved_reason": "",
+      "evidence": "Reviews 3257200668, 3294381146, 3307405335."
+    }
+  ],
+  "notes": "Applied the quality review's source-verified merge, splits, issue-fidelity corrections, and revision-reason corrections while preserving resolution boundaries."
+}

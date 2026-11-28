@@ -1,0 +1,350 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "f469beba66094986e713a880136bb48f4188c153f11dfe342b8a6e372b257da4",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the RFC's scope, allocation annotation design and semantics, memory-planning lifecycle, API exposure, and physical-buffer responsibility.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "RFC scope and representation",
+        "description": "Clarifies the generic purpose of the RFC, defines an extensible allocation-annotation representation, defers pinned-memory-specific schemas, and removes irrelevant storage-scope material.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Generic RFC scope",
+            "description": "Identifies the coupling between generic allocation metadata and pinned memory, then refocuses the RFC on a reusable tir.allocate annotation mechanism while deferring the pinned-memory design to USMP.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify scope coupling",
+                "description": "Identify that the RFC conflates reusable tir.allocate metadata infrastructure with pinned-memory-specific semantics.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC couples a general-purpose tir.allocate metadata mechanism to the pinned-memory use case, leaving unclear whether it is defining reusable annotation infrastructure or pinned-memory-specific semantics; merely observing that the RFC discusses pinned memory is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 2, 7-9, and 64-149 frame every option around pinned memory; discussion_thread.md lines 146-163 separates the generic IR change from the USMP use case."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Refocus the RFC",
+                "description": "Propose a generic tir.allocate annotation RFC and defer the concrete pinned-memory design to the USMP RFC.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose refocusing and retitling the RFC as adding an annotation field to tir.allocate, making that IR mechanism independent of pinned memory, and deferring the concrete pinned-memory design to the USMP RFC.",
+                "revision_reason": "The discussion established the generic allocation-annotation mechanism as the reusable IR change and treated pinned memory as a downstream USMP use case.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 150-163 proposes the refocus and records it as done; lines 455 and 492 keep pinned-memory specifics in USMP and the annotation discussion generic."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Annotation data model",
+            "description": "Identifies the shortcomings of the proposed allocation representations and selects a generic ObjectRef-valued annotation map consistent with existing TIR design.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Identify representation flaws",
+                "description": "Identify why AttrStmt indirection, a single-purpose field, storage-scope overloading, and untyped comma-separated values fail to provide a stable extensible contract.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC offers no stable, extensible per-allocation contract: AttrStmt adds legacy indirection, the dedicated pinned_memory field is single-purpose, candidate tags overload storage_scope even though it denotes selected storage and can affect scheduling, and all three options use an untyped comma-separated value requiring unspecified ad hoc parsing; simply naming the options or calling S1 least invasive is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 68-149 shows S1-S3 and the comma-separated strings; discussion_thread.md lines 23-29, 77-105, and 377-381 explains the annotation-map choice, AttrStmt indirection, and extensibility rationale."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Add generic annotations map",
+                "description": "Propose a direct Map<String, ObjectRef> annotations field on tir.allocate, following ForNode.annotations instead of the rejected specialized representations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose adding a generic Map<String, ObjectRef> annotations field directly to tir.allocate, following ForNode.annotations, rather than using an AttrStmt wrapper, a pinned-memory-specific field, a comma-separated value, or a dedicated Map<String, PoolInfo> field.",
+                "revision_reason": "The generic ObjectRef-valued map matches existing TIR design, avoids AttrStmt indirection, and permits future hints without repeated specialized IR changes.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 27-29 proposes an annotation field; lines 77-105 selects T2 Map<String, Objectref> over T1; lines 150-154 and 377-381 ties the design to ForNode."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Obsolete storage-scope excerpt",
+            "description": "Flags the incomplete, unexplained StorageScope parser excerpt and removes it because it is irrelevant to the refocused generic annotation RFC.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Identify incomplete parser excerpt",
+                "description": "Identify that S3's unexplained and truncated StorageScope parser excerpt prevents evaluation of tag parsing and use.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that S3 includes an unexplained StorageScope struct and Create parser excerpt that is visibly incomplete or truncated, preventing evaluation of how its storage_scope tags would be parsed and used.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 102-134 shows the unexplained excerpt ending mid-function; discussion_thread.md lines 324-330 explicitly flags the missing explanation and cut-off code."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Remove storage-scope excerpt",
+                "description": "Propose removing the StorageScope struct and parser excerpt because established storage-scope tags are outside the generic annotation RFC's scope.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing S3's StorageScope struct and associated parser excerpt from the RFC rather than merely completing or documenting it, because storage_scope tags are an established concept and are no longer relevant to the generic annotation-field RFC.",
+                "revision_reason": "The refocused RFC need not redefine an established, separate storage_scope mechanism.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 350-356 records the decision to remove the excerpt because storage_scope tags are established and irrelevant to the refocused RFC."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Defer pinned-memory schema",
+            "description": "Identify the lack of structured parsing semantics for comma-separated pinned-memory values and defer any concrete schema to the USMP design.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the original RFC's comma-separated pinned-memory representations lack a structured, interoperable encoding or parsing semantics, and that specifying concrete pinned-memory schemas should be deferred rather than defined in this generic RFC.",
+            "revision_reason": "",
+            "unresolved_reason": "candidate_memory_pools and Map<String, PoolInfo> were sketches, not accepted schema decisions; the RFC was made generic and the concrete pinned-memory design was deferred to USMP.",
+            "evidence": "initial_rfc.md lines 68-141 supplies only comma-separated examples; discussion_thread.md lines 74-90 sketches alternatives, lines 150-156 and 449-455 moves the specific choice to USMP, and line 492 requires pinned-memory-independent text."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Allocation lifecycle and semantics",
+        "description": "Separates candidate memory hints from final placement and establishes that allocation annotations are safely ignorable, non-semantic hints with restricted values.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Candidate and final memory",
+            "description": "Distinguishes pre-planning candidate pools from post-planning physical placement and assigns each lifecycle state to the appropriate TIR representation.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify lifecycle conflation",
+                "description": "Identify that one representation improperly conflates advisory candidate pools before planning with the single selected physical memory afterward.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC conflates two allocation lifecycle states in one representation: multiple candidate pools before memory planning and the single physical memory selected afterward, without allowing passes to distinguish an advisory choice set from final placement; this matters because storage scope describes actual storage and affects scheduling/lowering.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 66-67 and 91-99 permits one or more memories in one field; discussion_thread.md lines 23-27, 50-56, and 65-70 distinguishes candidate hints, placement, and scheduling effects."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Annotate candidate pools",
+                "description": "Propose representing pre-planning candidate memory pools as an allocation hint annotation rather than storage_scope.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose representing the pre-planning set of candidate memory pools as an allocation annotation used as a hint by later passes, rather than as the allocation's storage_scope.",
+                "revision_reason": "Several physically equivalent pools may remain valid until planning, while storage scope denotes the actual kind or place of storage.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 23-29 says multiple candidates are hints inappropriate for a single-memory tag; lines 65-88 assigns P1 candidate pools to annotations."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Tag final placement",
+                "description": "Propose recording the planner's single final placement with the existing storage_scope special-memory tag, such as global.<memory_pool>.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose representing the memory planner's single final placement with the existing special-memory tag of storage_scope, illustrated as global.<memory_pool>, rather than leaving or reducing the candidate annotation to one element or introducing another placement field.",
+                "revision_reason": "The existing storage-scope tag is designed to record the selected special memory in which data is actually placed.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 92-119 explicitly assigns P2 to the storage_scope special-memory tag and illustrates global.<memory_pool>."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Advisory annotation contract",
+            "description": "Identifies the missing semantic contract, defines annotations as safely ignorable optimization hints, and prevents values from referencing active IR.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Identify semantic ambiguity",
+                "description": "Identify that the RFC does not state whether annotations affect TIR semantics or how unaware transformation passes may handle them.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC does not define whether allocation annotations change TIR semantics or are advisory, nor how an unaware transformation pass may treat them; semantic open-ended attributes would require every pass to understand and preserve an unbounded metadata set.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 9 and 56-62 mentions lowering metadata but gives no semantic contract; discussion_thread.md lines 103-105, 150-154, and 187-193 develops the non-semantic, safely ignorable rule."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Define hint-only semantics",
+                "description": "State that tir.allocate annotations are non-semantic optimization or rewrite hints that unrecognizing passes may safely ignore.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that tir.allocate annotations are only optimization or rewrite hints, do not change allocation semantics, and may be safely ignored by a pass that does not recognize them, following the ForNode.annotations precedent.",
+                "revision_reason": "A non-semantic contract prevents unknown, open-ended annotations from making unaware transformations silently change program meaning.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 103-105 and 150-154 states the hint-only rule; lines 187-193 explains that other pass writers can safely ignore annotation content."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Restrict annotation values",
+                "description": "Specify that annotation values must not refer to an active piece of IR so preservation cannot affect behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that objects stored as annotation values must not refer to an active piece of the IR; merely choosing ObjectRef values or calling annotations hints is insufficient.",
+                "revision_reason": "References to active IR could make annotation preservation affect behavior, violating the accepted safely ignorable contract.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 187-193 explicitly derives this restriction from the hint-only preservation model."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "API and runtime responsibility",
+        "description": "Clarifies who may author annotations in this RFC and who is responsible for supplying correctly sized, pinned physical buffers to USMP-generated interfaces.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N9",
+            "title": "Annotation authoring boundary",
+            "description": "Identifies the unclear public API boundary, limits initial annotation production to compiler passes, and defers possible direct user exposure.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Identify authoring ambiguity",
+                "description": "Identify that the RFC leaves unclear whether application authors or only compiler passes may author tir.allocate annotations.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that calling the feature 'not particularly user-facing' while discussing users pinning buffers does not say who may author tir.allocate annotations—application authors through a direct API or TVMScript, or only compiler passes—and therefore leaves the required public API boundary unclear.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion settled pass-only exposure for this RFC but deferred whether and how a future user-facing Python, TVMScript, or other pinning API should be designed.",
+                "evidence": "initial_rfc.md lines 54-60; discussion_thread.md lines 276-299 raises the ambiguity, lines 338-369 clarifies the current producer, and lines 409-423 and 439-484 defers future user exposure."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Limit initial exposure",
+                "description": "State that the RFC adds no direct user pinning API, initially exposes annotations to compiler passes, and defers possible user access.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that this RFC introduces no direct user API for pinning tir.allocate; its annotations are initially exposed to compiler passes to convey hints to later optimizations, while possible user exposure is deferred until the feature and its use cases mature.",
+                "revision_reason": "Reviewers limited the still-maturing mechanism to compiler passes because a direct user API required additional use-case and representation design.",
+                "unresolved_reason": "The discussion settled pass-only exposure for this RFC but deferred whether and how a future user-facing Python, TVMScript, or other pinning API should be designed.",
+                "evidence": "discussion_thread.md lines 338-369 states there is no direct user API and passes use the hints; lines 409-423 and 475-484 defers user exposure and only sketches possible conversion methods."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Physical buffer ownership",
+            "description": "Resolves whether USMP pins or allocates physical storage by assigning buffer provisioning and pinning to the application or runtime.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Identify ownership ambiguity",
+                "description": "Identify that the RFC does not distinguish USMP pinning or allocation from changing the interface to accept already pinned storage.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC ambiguously says users pin buffers while USMP associates or places allocations, without clarifying whether USMP creates or pins physical storage or instead changes the generated interface to receive already pinned storage; the distinction changes the application/runtime contract.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 15-54 and 60-62 mixes user buffers with USMP behavior; discussion_thread.md lines 276-282 asks who pins, and lines 399-407 resolves ownership."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Assign buffer responsibility",
+                "description": "Specify that USMP changes the program interface while the application or runtime supplies a correctly sized buffer already pinned to the correct memory.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that USMP does not itself allocate or pin the physical buffer; it changes the program to require the application or runtime to pass a correctly sized buffer already pinned to the correct memory.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 399-407 gives the explicit ownership and interface clarification."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups paired gap-identification and revision criteria by source issue, then organizes those issue groups into representation, semantics, and API/runtime themes; the standalone unresolved schema gap remains a distinct leaf."
+}

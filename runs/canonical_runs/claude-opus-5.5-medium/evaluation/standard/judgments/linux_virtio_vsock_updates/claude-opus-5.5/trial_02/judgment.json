@@ -1,0 +1,213 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions criticize the headroom-based formula generally. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error that miscounts SOCK_SEQPACKET credit; prediction 7 actually disputes patch 2's redundancy claim."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions criticize the headroom-based formula generally. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error that miscounts SOCK_SEQPACKET credit; prediction 7 actually disputes patch 2's redundancy claim."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions criticize the headroom-based formula generally. Neither identifies the redundant `- skb->len` subtraction as the arithmetic error that miscounts SOCK_SEQPACKET credit; prediction 7 actually disputes patch 2's redundancy claim."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 states that the credited count comes from mutable skb state (headroom, skb->len, skb_pull) that the dequeue paths change differently, so accounting drifts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 states that the credited count comes from mutable skb state (headroom, skb->len, skb_pull) that the dequeue paths change differently, so accounting drifts."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an explicit `u32 len` only for dec_rx_pkt. It says inc_rx_pkt already credits hdr->len and does not change inc_rx_pkt to take an explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an explicit `u32 len` only for dec_rx_pkt. It says inc_rx_pkt already credits hdr->len and does not change inc_rx_pkt to take an explicit length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 assumes inc_rx_pkt already uses hdr->len. It never specifies that recv_enqueue should pass the received length directly to inc_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 assumes inc_rx_pkt already uses hdr->len. It never specifies that recv_enqueue should pass the received length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers pass le32_to_cpu(hdr->len) when the skb is fully consumed, which matches the full header length used for the empty stream skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Callers pass le32_to_cpu(hdr->len) when the skb is fully consumed, which matches the full header length used for the empty stream skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency centers on the copy-failure case and unclear crediting. It does not identify that crediting only the copied prefix of a single-use skb leaves the remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency centers on the copy-failure case and unclear crediting. It does not identify that crediting only the copied prefix of a single-use skb leaves the remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Credits each fragment's full header length (pkt_len) on unlink, whether the copy succeeded, failed, or was truncated by a short buffer."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Credits each fragment's full header length (pkt_len) on unlink, whether the copy succeeded, failed, or was truncated by a short buffer."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States that the explicit hdr->len decrement makes patch 3's artificial skb_pull() unnecessary because credit no longer depends on pointer state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that the explicit hdr->len decrement makes patch 3's artificial skb_pull() unnecessary because credit no longer depends on pointer state."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Only says the RFC's extra pull is unnecessary. Neither proposes removing the existing skb_pull(skb, bytes_to_copy) from the SEQPACKET success path; prediction 7 claims SEQPACKET never pulls."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Only says the RFC's extra pull is unnecessary. Neither proposes removing the existing skb_pull(skb, bytes_to_copy) from the SEQPACKET success path; prediction 7 claims SEQPACKET never pulls."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Only says the RFC's extra pull is unnecessary. Neither proposes removing the existing skb_pull(skb, bytes_to_copy) from the SEQPACKET success path; prediction 7 claims SEQPACKET never pulls."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that stream dequeue unlinks the skb before memcpy_to_msg and loses it on error, causing data loss and inflated credit state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that stream dequeue unlinks the skb before memcpy_to_msg and loses it on error, causing data loss and inflated credit state."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek with unlink/free/credit decrement only after full consumption, keeping the skb queued on copy failure, explicitly as stream-specific unlike SEQPACKET."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes skb_peek with unlink/free/credit decrement only after full consumption, keeping the skb queued on copy failure, explicitly as stream-specific unlike SEQPACKET."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes the reproducer relies on a kernel pr_emerg 'Negative len:' message read manually from the log instead of a userspace pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes the reproducer relies on a kernel pr_emerg 'Negative len:' message read manually from the log instead of a userspace pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Includes a STREAM invalid-buffer test followed by a successful valid read, but expects EFAULT instead of the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Includes a STREAM invalid-buffer test followed by a successful valid read, but expects EFAULT instead of the required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "The SEQPACKET test expects EFAULT and checks that the next record arrives. It does not require ENOMEM, or a MSG_DONTWAIT read returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The SEQPACKET test expects EFAULT and checks that the next record arrives. It does not require ENOMEM, or a MSG_DONTWAIT read returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 14 rubric criteria.",
+  "notes": ""
+}

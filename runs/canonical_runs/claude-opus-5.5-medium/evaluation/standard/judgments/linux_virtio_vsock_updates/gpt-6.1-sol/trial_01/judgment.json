@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions discuss the formula and dispute its rationale, but do not identify the original subtraction of skb->len as the arithmetic error causing miscalculation before the length reaches zero."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "The predictions discuss the formula and dispute its rationale, but do not identify the original subtraction of skb->len as the arithmetic error causing miscalculation before the length reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions discuss the formula and dispute its rationale, but do not identify the original subtraction of skb->len as the arithmetic error causing miscalculation before the length reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies dependence on mutable skb headroom, length, and pull behavior as fragile and capable of causing rx_bytes/fwd_cnt drift across dequeue paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies dependence on mutable skb headroom, length, and pull behavior as fragile and capable of causing rx_bytes/fwd_cnt drift across dequeue paths."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revision changes dec_rx_pkt to accept an explicit length, but does not change inc_rx_pkt's interface or specify using its explicit argument for the allocation bound and rx_bytes update."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision changes dec_rx_pkt to accept an explicit length, but does not change inc_rx_pkt's interface or specify using its explicit argument for the allocation bound and rx_bytes update."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions discuss enqueue accounting and header lengths, but neither specifies passing the received payload length from virtio_transport_recv_enqueue to virtio_transport_inc_rx_pkt."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "The predictions discuss enqueue accounting and header lengths, but neither specifies passing the received payload length from virtio_transport_recv_enqueue to virtio_transport_inc_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions discuss enqueue accounting and header lengths, but neither specifies passing the received payload length from virtio_transport_recv_enqueue to virtio_transport_inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require STREAM credit release only upon full consumption and require callers to supply the full header-declared payload length, balancing enqueue credit across partial reads."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require STREAM credit release only upon full consumption and require callers to supply the full header-declared payload length, balancing enqueue credit across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the revisions require STREAM credit release only upon full consumption and require callers to supply the full header-declared payload length, balancing enqueue credit across partial reads."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency identifies uncredited discarded fragments after copy failure, but does not identify the required short-buffer case where copying only a prefix leaves the discarded remainder charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies uncredited discarded fragments after copy failure, but does not identify the required short-buffer case where copying only a prefix leaves the discarded remainder charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions specify obtaining payload length from le32_to_cpu(hdr->len) and crediting each discarded SEQPACKET fragment's full length, including copy failures and short-buffer truncation."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions specify obtaining payload length from le32_to_cpu(hdr->len) and crediting each discarded SEQPACKET fragment's full length, including copy failures and short-buffer truncation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions specify obtaining payload length from le32_to_cpu(hdr->len) and crediting each discarded SEQPACKET fragment's full length, including copy failures and short-buffer truncation."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency criticizes mutable-state accounting and the extra pull, but does not identify the whole-buffer workaround as unnecessary mutation because a SEQPACKET skb is single-use and freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency criticizes mutable-state accounting and the extra pull, but does not identify the whole-buffer workaround as unnecessary mutation because a SEQPACKET skb is single-use and freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions make the RFC's artificial pull unnecessary through explicit-length accounting, but never specify removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions make the RFC's artificial pull unnecessary through explicit-length accounting, but never specify removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions make the RFC's artificial pull unnecessary through explicit-length accounting, but never specify removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies omitted STREAM copy-failure handling, loss of the removed skb and its data, and receive-credit state remaining inflated."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies omitted STREAM copy-failure handling, loss of the removed skb and its data, and receive-credit state remaining inflated."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision specifies skb_peek, retaining the queued skb intact on copy failure, and unlinking, freeing, and decrementing credit only upon full consumption, explicitly distinguishing SEQPACKET discard semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision specifies skb_peek, retaining the queued skb intact on copy failure, and unlinking, freeing, and decrementing credit only upon full consumption, explicitly distinguishing SEQPACKET discard semantics."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies the reproducer's dependence on manually reading a kernel pr_emerg Negative len message instead of a userspace-checkable pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies the reproducer's dependence on manually reading a kernel pr_emerg Negative len message instead of a userspace-checkable pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "The proposed STREAM test verifies a successful subsequent receive, but explicitly expects EFAULT for the invalid-buffer receive rather than the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The proposed STREAM test verifies a successful subsequent receive, but explicitly expects EFAULT for the invalid-buffer receive rather than the required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "The proposed SEQPACKET test expects EFAULT and arrival of a next record, rather than ENOMEM followed by a valid-buffer MSG_DONTWAIT receive returning -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The proposed SEQPACKET test expects EFAULT and arrival of a next record, rather than ENOMEM followed by a valid-buffer MSG_DONTWAIT receive returning -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

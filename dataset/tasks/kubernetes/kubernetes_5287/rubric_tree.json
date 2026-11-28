@@ -1,0 +1,773 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "16e041a02bd8028516c99b556d9dd9962f8de525eeb2706ead5728256807d6ea",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis and revision of expected Pod placement publication, nomination semantics and lifecycle, external integrations, and production readiness.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Delayed-binding placement publication",
+        "description": "Requirements for publishing expected placement only when binding may be delayed, and for handling failure and load around those writes.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Conditional publication timing",
+            "description": "Publish nominations across long Permit or relevant PreBind waits while avoiding writes for immediately bindable Pods.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Publish before Permit wait",
+                "description": "Identify the Permit-wait visibility gap and write the selected node when Permit returns Wait, before WaitOnPermit.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC only exposes `NominatedNodeName` after `WaitOnPermit` and therefore fails to expose expected placement while a Permit plugin is waiting, even though that wait can be as long as the PreBind delay motivating the proposal, and must specify that the scheduler writes the selected node to `NominatedNodeName` when a Permit plugin returns `Wait`, before `WaitOnPermit`, so the placement is visible throughout the potentially long Permit wait.",
+                "revision_reason": "A long Permit wait creates the same observation gap as a long PreBind operation.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2843013204, 2848204947, and 2850263439."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "PreBind relevance preflight",
+                "description": "Add a lightweight PreBind preflight whose plugins return Skip when they have no work, without core hard-coding.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose a lightweight PreBind plugin preflight interface that performs no operation and returns `Skip` when that plugin has no work for the Pod, allowing both in-tree and out-of-tree plugins to report relevance without scheduler-core hard-coding.",
+                "revision_reason": "Plugin-reported relevance supports in-tree and out-of-tree plugins without scheduler-core knowledge of each plugin.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2825004766, 2825105386, 2826584314, and 2850263439."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Skip unnecessary binding writes",
+                "description": "Identify unconditional write overhead and skip publication when Permit does not wait and all PreBind preflights skip.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC writes `NominatedNodeName` at the start of every binding cycle, including immediately bindable Pods, adding nearly one scheduler API call and one watch event per binding without useful information for those Pods, and must state that the scheduler skips the binding-cycle `NominatedNodeName` write when no Permit plugin waits and every PreBind preflight returns `Skip`; generic throttling, asynchronous writes, or hard-coded plugin checks do not satisfy this conditional-write rule.",
+                "revision_reason": "The write has value for delayed binding but is wasted overhead for an immediate bind.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 285-287; discussion reviews 2821929887, 2822628515, 2824387366, 2824666367, 2824680303, and 2825004766."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R45",
+            "rubric_id": "R45",
+            "title": "Failed-binding cleanup gap",
+            "description": "Identify the undefined cleanup of a scheduler nomination when a binding cycle ultimately fails.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G17",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not define cleanup of a scheduler-written nomination when a Pod enters the binding cycle but ultimately fails to bind, such as after a PreBind failure.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion agrees cleanup would be needed but only says binding failures should be rare; it establishes no concrete removal behavior.",
+            "evidence": "initial_rfc.md Race condition risk; discussion reviews 2822628515 and 2823007452."
+          },
+          {
+            "node_id": "L-R46",
+            "rubric_id": "R46",
+            "title": "Nomination write-load gap",
+            "description": "Identify missing write prioritization, queuing, deduplication, and delayed-write or cache-race behavior under load.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G18",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not specify nomination-write prioritization, queuing, deduplication, or delayed-write/cache-race handling under control-plane load.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread explicitly defers generic asynchronous API-call, rate-limiting, and deduplication design to KEP-5249 and establishes no revision for this RFC.",
+            "evidence": "discussion reviews 2823108468, 2824389052, 2824666367, and 2880804598."
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Nomination lifecycle and ownership",
+        "description": "Requirements governing nomination retention, replacement, ownership conflicts, scheduler precedence, and binding-time cleanup.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N7",
+            "title": "Retention and fallback",
+            "description": "Preserve external nominations across unsuccessful attempts while keeping them advisory and allowing safe fallback.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Unschedulable-clear persistence gap",
+                "description": "Identify that clearing on unschedulability can destroy a valid external nomination and leaves persistence unclear.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that clearing `NominatedNodeName` whenever a Pod is unschedulable destroys a still-valid external nomination for an absent, provisioning, tainted, full, or otherwise temporarily infeasible node and leaves persistence semantics unclear.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 266-274; discussion reviews 2824387366, 2824628895, 2827180377, and 2881644904."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Retain nomination after failure",
+                "description": "Keep an existing nomination after unsuccessful scheduling, including for absent or currently infeasible nodes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an unsuccessful scheduling attempt does not clear an existing `NominatedNodeName`, including when the nominated node is absent or currently infeasible.",
+                "revision_reason": "The scheduler cannot know whether the external action behind the nomination is still in progress.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2827180377, 2827989482, 2828008948, 2881533174, and 2881644904."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Safe nominated-node fallback",
+                "description": "Check a nomination first, ignore it safely when unusable, and permit scheduling on another feasible node.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an infeasible or nonexistent nominated node does not trap or error the Pod: the scheduler checks it first, safely ignores it if unusable, and may fall back to another feasible node.",
+                "revision_reason": "Nomination remains advisory, so the scheduler retains its veto and fallback path.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2824628895 and 2888456855."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R8",
+            "rubric_id": "R8",
+            "title": "Direct nomination replacement",
+            "description": "Allow an authorized writer to replace one non-empty nomination with another in a single update.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must specify that an authorized writer, including the scheduler when producing a new nomination such as through preemption, may replace one non-empty `NominatedNodeName` directly with another in a single update rather than requiring a clear-then-set sequence that adds an extra API call and a race window.",
+            "revision_reason": "In-place replacement avoids an extra API call and a period in which the nomination is empty.",
+            "unresolved_reason": "",
+            "evidence": "discussion reviews 2824689309, 2824709190, 2827188892, and 2827989482."
+          },
+          {
+            "node_id": "N8",
+            "title": "External ownership protocol",
+            "description": "Define external-owner cleanup, single-owner conflict rules, and scheduler precedence while recognizing the unresolved enforcement mechanism.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Owner clears invalid placement",
+                "description": "Require the owning external component to promptly clear or replace an invalid nomination rather than relying on scheduler inference.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that the external component owning a nomination promptly clears or replaces it when its placement becomes invalid; the scheduler is not responsible for inferring failed external provisioning or reshuffling.",
+                "revision_reason": "Only the component performing the external action knows when that action has failed or been abandoned.",
+                "unresolved_reason": "Single-external-owner and scheduler-precedence rules were agreed, but `managedFields`, local state, a supplemental owner field, or another enforcement mechanism was not selected.",
+                "evidence": "discussion reviews 2846715949, 2850762022, 2881061969, 2881508397, and 2909393528."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Ownership conflict gap",
+                "description": "Identify that external writes lack a selected ownership and conflict protocol, allowing controllers to overwrite current nominations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that opening the scheduler-owned field to external writers without an ownership and conflict protocol lets controllers erase or overwrite one another's still-current nominations; the RFC only floated competing validation, ownership, and schema alternatives.",
+                "revision_reason": "",
+                "unresolved_reason": "Single-external-owner and scheduler-precedence rules were agreed, but `managedFields`, local state, a supplemental owner field, or another enforcement mechanism was not selected.",
+                "evidence": "initial_rfc.md lines 266-275; discussion reviews 2828106617, 2828227953, 2880804598, 2881397090, and 2909393528."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Single external owner",
+                "description": "Limit each Pod state to one external nomination owner and prohibit overwriting another external owner's nomination.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that only one external component owns and writes `NominatedNodeName` for a given Pod state, and an external component must not overwrite a nomination owned by another external component.",
+                "revision_reason": "Multiple independent placement controllers overwriting one field would make reservation state race or oscillate.",
+                "unresolved_reason": "Single-external-owner and scheduler-precedence rules were agreed, but `managedFields`, local state, a supplemental owner field, or another enforcement mechanism was not selected.",
+                "evidence": "discussion reviews 2828227953, 2881061969, 2881508397, and 2909393528."
+              },
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Scheduler nomination precedence",
+                "description": "Give scheduler-written nominations precedence and require an external writer to relinquish ownership after replacement.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that a scheduler-written nomination takes precedence over an external nomination and that an external writer stops treating the field as its own after the scheduler replaces it.",
+                "revision_reason": "The assigned scheduler remains authoritative for scheduling and preemption decisions.",
+                "unresolved_reason": "Single-external-owner and scheduler-precedence rules were agreed, but `managedFields`, local state, a supplemental owner field, or another enforcement mechanism was not selected.",
+                "evidence": "discussion reviews 2881193818, 2881508397, and 2909393528."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Binding-time consistency",
+            "description": "Identify stale post-bind nomination states and make authoritative binding atomically clear the nomination.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R15a",
+                "rubric_id": "R15a",
+                "title": "Retained stale nomination gap",
+                "description": "Identify that tentative cleanup can leave a bound Pod with a nomination differing from spec.nodeName.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that tentative binding-time cleanup alone permits a bound Pod to retain a stale `status.nominatedNodeName` different from authoritative `spec.nodeName`, confusing consumers of placement state.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 256-264; discussion reviews 2824387366, 2846715949, 2848204139, and 2853345678."
+              },
+              {
+                "node_id": "L-R15b",
+                "rubric_id": "R15b",
+                "title": "Post-bind nomination race gap",
+                "description": "Identify that a bound Pod can acquire a conflicting nomination written after binding.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that tentative binding-time cleanup alone permits a bound Pod to later acquire a new `status.nominatedNodeName` written after binding that differs from authoritative `spec.nodeName`, confusing consumers of placement state.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 256-264; discussion reviews 2824387366, 2846715949, 2848204139, and 2853345678."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Atomic bind cleanup",
+                "description": "Make the binding API atomically clear the nomination while recording spec.nodeName, including concurrent changes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the Pod binding API atomically clears `status.nominatedNodeName` when recording `spec.nodeName`, including if another component changed the nomination during the binding cycle.",
+                "revision_reason": "Atomic binding-time cleanup closes the late-update race before the bind operation.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2848204139 and 2853345678."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N3",
+        "title": "Scheduler semantics and API meaning",
+        "description": "Requirements defining nomination accounting, priority and queue behavior, provisional meaning, and API design alternatives.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N10",
+            "title": "Accounting and queue behavior",
+            "description": "Clarify nominated-Pod accounting, resource protection by priority, and the absence of special queue ordering.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11a",
+                "rubric_id": "R11a",
+                "title": "External accounting gap",
+                "description": "Identify that scheduler accounting for externally written nominations is unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not say whether externally written nominations enter the scheduler's in-memory nominated-Pod accounting.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 289-292; discussion reviews 2827399239, 2827945140, and 2828008299."
+              },
+              {
+                "node_id": "L-R11b",
+                "rubric_id": "R11b",
+                "title": "Queue ordering gap",
+                "description": "Identify that any need for special nomination-based queue ordering is unspecified.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC leaves any need for special queue ordering unspecified.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 289-292; discussion reviews 2827399239, 2827945140, and 2828008299."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Cache external nominations",
+                "description": "Reflect external nominations in the in-memory cache and reserve requested resources against equal- and lower-priority Pods.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an external `NominatedNodeName` update is reflected in the scheduler's in-memory nominated-Pod cache and reserves the Pod's requested resources against equal- and lower-priority Pods.",
+                "revision_reason": "The existing reservation mechanism prevents peer or lower-priority work from consuming the expected capacity.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2827945140, 2827979481, 2828008299, and 2848227233."
+              },
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Higher-priority override",
+                "description": "Allow higher-priority Pods to ignore nominated capacity, preserving advisory nomination and priority semantics.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that a higher-priority Pod may ignore capacity reserved through `NominatedNodeName`; nomination is not an absolute reservation against higher-priority scheduling.",
+                "revision_reason": "This preserves Kubernetes priority semantics and the advisory nature of nomination.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2821531159, 2827716938, 2828008299, and 2909457926."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "No nomination queue preference",
+                "description": "Give nominated Pods no queue priority over same-priority peers because resource accounting provides protection.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that nominated Pods receive no special queue ordering ahead of same-priority non-nominated Pods; the in-memory resource reservation supplies the required protection.",
+                "revision_reason": "Extra ordering is unnecessary and would conflict with existing backoff and queue-event behavior.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2827256885, 2827979481, 2827982054, and 2848206155."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R21",
+            "rubric_id": "R21",
+            "title": "Provisional meaning gap",
+            "description": "Identify ambiguity between provisional nomination and authoritative binding across the field's distinct uses.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G7",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC calls `NominatedNodeName` a preference without clearly distinguishing its provisional meaning from `spec.nodeName` or reconciling preemption, delayed-binding, and external-hint uses.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 155-178 and 212-215; discussion reviews 2828466949, 2909369983, and 2910218314."
+          },
+          {
+            "node_id": "L-R23",
+            "rubric_id": "R23",
+            "title": "Alternative API gap",
+            "description": "Identify that separate hint, proposal-versus-acceptance, and plural nomination APIs were not evaluated.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC reuses the status field for external hints without evaluating separate PodSpec hint, proposal-versus-accepted-nomination, or plural nomination APIs despite compatibility and ownership concerns.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 155-178 and 289-292; discussion reviews 2824387366, 2880804598, 2880913391, and 2910218314."
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "External integration behavior",
+        "description": "Requirements for Kueue publication and constraints, Cluster Autoscaler simulation, and external-controller status traffic.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N11",
+            "title": "Kueue placement integration",
+            "description": "Define gated-Pod nomination publication and distinguish best-effort hints from hard topology constraints.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Kueue integration gap",
+                "description": "Identify the missing gated-Pod publication story and unclear boundary between required topology and best-effort nomination.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the initial RFC supplies no defined Kueue story for publishing placement while Pods are gated and does not delimit Kueue's required topology constraints from `NominatedNodeName` best-effort semantics.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 196-233; discussion reviews 2821470615, 2821826974, 2873813897, and 2904867411."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Nominate gated Kueue Pods",
+                "description": "Allow Kueue to nominate while gated so accounting protects capacity and later scheduling can use the fast path.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that Kueue may set `NominatedNodeName` while a Pod is still gated to publish its computed placement before ungating, causing the scheduler’s existing nominated-Pod accounting to protect expected capacity and enabling the nominated-node fast path when the Pod later schedules.",
+                "revision_reason": "Publishing the placement before ungating protects expected capacity and accelerates the later scheduling cycle.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2873813897, 2904867411, 2909462975, and 2909551158."
+              },
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Preserve hard constraints",
+                "description": "Keep hard external placement requirements in selectors or similar constraints because nomination remains best-effort.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that Kueue or another external scheduler continues to express hard placement requirements through constraints such as node selectors; `NominatedNodeName` is best-effort and does not replace required topology constraints.",
+                "revision_reason": "The scheduler can veto a nomination, so the hint alone cannot enforce required topology-aware scheduling.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2821531159, 2821550379, 2821881818, and 2909393528."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R38",
+            "rubric_id": "R38",
+            "title": "External status-traffic gap",
+            "description": "Identify unquantified burst traffic when autoscaling controllers set, clear, or replace nominations around provisioning.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G13",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not quantify or bound Pod-status traffic when Cluster Autoscaler sets nominations during scale-up and clears or replaces many after failed provisioning, producing a burst separate from scheduler binding-cycle writes.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread requests scalability input but establishes no rate limit, throughput bound, benchmark, or mitigation for the external writer.",
+            "evidence": "discussion reviews 2846715949 at the Cluster Autoscaler API-load comment and 2875267261."
+          },
+          {
+            "node_id": "L-R43",
+            "rubric_id": "R43",
+            "title": "Autoscaler simulation gap",
+            "description": "Identify ambiguity over how Cluster Autoscaler simulates nominated Pods for capacity, affinity, and double-scaling decisions.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G16",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the Cluster Autoscaler story does not specify whether a Pod with `NominatedNodeName` is treated as pending or already scheduled on that node in simulation (even if temporarily overallocated), leaving capacity calculations, affinity accounting, and double-scaling behavior ambiguous.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md lines 221-226; discussion reviews 2824950411, 2828565510, and 2846715949."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Production readiness and operations",
+        "description": "Requirements for version transitions, testing, monitoring, authorization exposure, and ownership-transition diagnostics.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N12",
+            "title": "Upgrade, downgrade, and skew",
+            "description": "Identify missing transition documentation and define old-scheduler and old-API-server behavior for nominations.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R28a",
+                "rubric_id": "R28a",
+                "title": "Upgrade and downgrade gap",
+                "description": "Identify placeholder transition guidance despite observable mixed scheduler retention behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that upgrade and downgrade sections are placeholders even though changed scheduler retention causes observable mixed-version behavior for Pods carrying `NominatedNodeName`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 450-477; discussion reviews 2877426104 and 2910218314 on version skew."
+              },
+              {
+                "node_id": "L-R28b",
+                "rubric_id": "R28b",
+                "title": "Version-skew cleanup gap",
+                "description": "Identify placeholder skew guidance despite observable API-server binding-cleanup differences.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the version-skew section is a placeholder even though API-server bind cleanup causes observable mixed-version behavior for Pods carrying `NominatedNodeName`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 450-477; discussion reviews 2877426104 and 2910218314 on version skew."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Older scheduler downgrade behavior",
+                "description": "Require no downgrade action and describe how an older scheduler tries, clears, or replaces existing nominations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that downgrade requires no user action: an older scheduler still tries an existing nomination, clears it if the Pod remains unschedulable or binds elsewhere, and may replace it if preemption produces another nomination.",
+                "revision_reason": "The pre-feature scheduler's existing behavior supplies a safe compatibility fallback without a new API representation.",
+                "unresolved_reason": "",
+                "evidence": "discussion review 2877426104 at the downgrade strategy comment."
+              },
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Older API server skew",
+                "description": "Accept missing bind cleanup and possible post-bind divergence with an older API server, without client emulation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an older API server will not perform binding-time nomination cleanup, no client-side emulation is added, and the resulting possible post-bind divergence is accepted under skew while matching scheduler and API-server versions are preferred.",
+                "revision_reason": "Cleanup reduces confusion but is not required for binding correctness.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2910218314 and 2912100871."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Functional and transition testing",
+            "description": "Identify test-plan omissions and define retention, simulation, and upgrade-downgrade validation.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Test-plan coverage gap",
+                "description": "Identify missing tests for retention, reservation and priority, feature gates, and version transitions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original test and production-readiness sections are placeholders and do not cover retention, external reservation and priority, feature-gate behavior, or upgrade/downgrade validation.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 294-384 and 586-678; discussion review 2877426104 on tests and manual validation."
+              },
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Nomination retention integration test",
+                "description": "Test nonexistent-node retention and eventual placement despite a pending equal-priority Pod.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose an integration test that nominates a nonexistent node, verifies retention through scheduling attempts, then verifies the Pod schedules there when the node appears even with another equal-priority Pod pending.",
+                "revision_reason": "This covers upcoming-node persistence and equal-priority cache reservation in one deterministic scenario.",
+                "unresolved_reason": "",
+                "evidence": "discussion review 2877426104 at the integration-test comments."
+              },
+              {
+                "node_id": "L-R34",
+                "rubric_id": "R34",
+                "title": "Simulate external writers",
+                "description": "Permit integration tests to write nominations directly instead of requiring full cloud end-to-end infrastructure.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that control-plane integration tests may set `NominatedNodeName` directly to simulate Cluster Autoscaler, Karpenter, or another external writer; full cloud end-to-end infrastructure is unnecessary for these functional semantics.",
+                "revision_reason": "Scheduler behavior depends on the field state rather than the writer identity.",
+                "unresolved_reason": "",
+                "evidence": "discussion review 2877426104: integration tests can manually simulate external decisions."
+              },
+              {
+                "node_id": "L-R35",
+                "rubric_id": "R35",
+                "title": "Manual transition validation",
+                "description": "Manually validate and document retention after upgrades and clearing after downgrade in an upgrade-downgrade-upgrade path.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify manual beta validation of the upgrade-downgrade-upgrade path: after each upgrade, a nomination to a nonexistent node remains set through scheduling attempts; after downgrade, the old scheduler clears it. After implementation, the RFC must document the steps and results.",
+                "revision_reason": "Starting directly at beta requires explicit manual validation of upgrade and rollback behavior once implementation exists.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 1692-1702, 1734-1737, and 2389-2403."
+              }
+            ]
+          },
+          {
+            "node_id": "N14",
+            "title": "Monitoring and rollback signals",
+            "description": "Identify missing beta observability and name the scheduling-attempt and latency metrics used for rollback decisions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Beta monitoring gap",
+                "description": "Identify blank monitoring and rollback sections with no detection path for attempt or latency degradation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that beta monitoring and rollback-signal sections are blank, leaving no stated way to detect degradation in scheduling attempts or scheduling latency.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 586-678; discussion review 2910218314 at the metrics comment."
+              },
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Beta scheduler metrics",
+                "description": "Use schedule_attempts_total and scheduler_pod_scheduling_sli_duration_seconds to monitor and inform rollback.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `schedule_attempts_total` and `scheduler_pod_scheduling_sli_duration_seconds` are the beta metrics for monitoring the feature and informing rollback.",
+                "revision_reason": "These existing metrics expose scheduling attempts or failures and end-to-end scheduling latency.",
+                "unresolved_reason": "",
+                "evidence": "discussion review 2910218314 at the kep.yaml metrics comment."
+              }
+            ]
+          },
+          {
+            "node_id": "N15",
+            "title": "External-writer authorization",
+            "description": "Identify and document the broad Pod status permission required by external nomination writers.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R39",
+                "rubric_id": "R39",
+                "title": "External authorization gap",
+                "description": "Identify missing authorization guidance and the undocumented possibility of field-specific RBAC.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that allowing external components to write this Pod status field leaves their required authorization and the possibility of field-specific RBAC protection undocumented.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 196-210 and 289-292; discussion reviews 2880804598, 2880887522, 2880898982, and 2881239099."
+              },
+              {
+                "node_id": "L-R40",
+                "rubric_id": "R40",
+                "title": "Status permission scope",
+                "description": "Require Pod status update permission and explain that RBAC cannot restrict it to nominatedNodeName alone.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that an external writer needs Pod status-subresource update permission and that Kubernetes RBAC cannot grant or restrict access to only `status.nominatedNodeName`, so that permission exposes the other writable status fields.",
+                "revision_reason": "RBAC is scoped to resources and subresources, not individual fields.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2880804598 and 2880898982."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Ownership-transition diagnostics",
+            "description": "Identify the absent diagnostic signal and add informational logging when the scheduler replaces a nomination.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R41",
+                "rubric_id": "R41",
+                "title": "Overwrite diagnostic gap",
+                "description": "Identify the lack of a signal explaining scheduler replacement of an external nomination.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that scheduler overwrite of an external nomination has no specified diagnostic signal, making an expected ownership transition difficult to explain.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 256-264; discussion reviews 2910218314, 2912092741, and 2923893713."
+              },
+              {
+                "node_id": "L-R42",
+                "rubric_id": "R42",
+                "title": "Informational replacement log",
+                "description": "Log nomination replacement at verbosity 1 or 2 as information, without requiring a warning.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose an informational verbosity-1 or verbosity-2 scheduler log when replacing an existing nomination and must not require a warning for this expected event.",
+                "revision_reason": "A low-verbosity info log supplies troubleshooting context without noisy or expensive warnings.",
+                "unresolved_reason": "",
+                "evidence": "discussion reviews 2912092741 and 2923893713."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Leaves are grouped first by technical concern and, where useful, by closely related source issue; gap-identification and revision criteria remain distinct leaves."
+}

@@ -1,0 +1,380 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "d129c4610aebb101f3e072004f4e09ddbf0b0d37f8b714b5e6a794c33f7fea47",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "A faithful high-level summary of the complete rubric.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Request and policy configuration",
+        "description": "Defines the backward-compatible request priority input and its separation from scheduling-policy configuration.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Request priority input",
+            "description": "Covers the missing compatibility contract and the optional priority input that preserves FCFS when omitted or None.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Missing default priority behavior",
+                "description": "Identify that the RFC does not define whether omitted request priority preserves existing FCFS behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define the backward-compatible behavior of the request-level priority input when callers omit it; merely noting that LLMEngine.generate has a priority field does not establish whether existing FCFS behavior is preserved.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md Proposed Change final paragraph; discussion_thread.md comments dated 2024-07-02 19:35/20:30 and 2024-07-31 04:40."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Optional priority preserves FCFS",
+                "description": "Specify an optional per-request priority input whose omission or None value preserves FCFS behavior.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify an optional per-request priority input when a request is submitted to the LLM engine, with omission or a None value preserving FCFS behavior.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comments dated 2024-07-02 20:30, 2024-07-31 04:40, and 2024-07-31 10:11."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Scheduling policy selection",
+            "description": "Covers the absent user-facing configuration contract and selection of the active policy independently of request priority.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Missing configuration contract",
+                "description": "Identify that the RFC omits concrete policy option names, values, defaults, validation, and CLI or API exposure.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that while the RFC states scheduling policies are specified through scheduler configuration options, it does not define the concrete user-facing configuration contract, such as option names, allowed values, defaults, validation, or CLI/API exposure.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md Proposed Change introduction and final two paragraphs; discussion_thread.md comments dated 2024-07-02 19:35/20:30."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Separate policy configuration",
+                "description": "Specify that scheduler configuration selects FCFS or priority-based policy separately from each request's priority.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the active scheduling policy, such as FCFS or a priority-based policy, is selected through scheduler configuration options separately from each request's priority input.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comment by apatke dated 2024-07-02 20:30."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Prioritization responsibility boundary",
+        "description": "Distinguishes global orchestration responsibilities from the minimal queue-selection priority capability required inside vLLM.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R5",
+            "rubric_id": "R5",
+            "title": "Unclear responsibility boundary",
+            "description": "Identify that the RFC does not separate global prioritization from the engine-local function needed within vLLM queues.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC does not draw a clear boundary between global prioritization responsibilities that can live above vLLM and the minimal engine-local priority function needed after requests are already inside vLLM's queues.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md Motivation and Proposed Change; discussion_thread.md comments dated 2024-07-30 23:37/23:58."
+          },
+          {
+            "node_id": "L-R6",
+            "rubric_id": "R6",
+            "title": "Global orchestration responsibilities",
+            "description": "Place load balancing, autoscaling, cross-instance scheduling, and broader fairness policy in an external orchestration layer.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that most prioritization concerns, including load balancing, autoscaling, cross-instance scheduling, and broader fairness policy, belong in an external global orchestration layer.",
+            "revision_reason": "These concerns operate across users, requests, or instances rather than solely within one inference engine's internal queues.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md comments dated 2024-07-30 23:37/23:58."
+          },
+          {
+            "node_id": "L-R7",
+            "rubric_id": "R7",
+            "title": "Engine-local queue priority",
+            "description": "Require an engine-local signal to admit high-priority waiting requests and avoid internal head-of-line blocking.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that vLLM still needs a minimal engine-local priority signal for choosing which waiting request enters the running queue, because an external orchestrator cannot reorder requests already queued internally and high-priority requests can otherwise suffer seconds of head-of-line blocking, especially with long contexts.",
+            "revision_reason": "This confines vLLM's responsibility to the queue decision that cannot be controlled from outside the engine.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md comment by apatke dated 2024-07-30 23:58."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Priority lifecycle and queue ordering",
+        "description": "Defines efficient ordering, a static request-priority lifecycle, and observable waiting-queue selection semantics.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Efficient queue ordering",
+            "description": "Replaces unjustified per-iteration full sorting with ordering performed when requests enter the scheduler.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Repeated sorting overhead",
+                "description": "Identify the unjustified cost of repeatedly sorting waiting and running queues when priority is static.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that repeatedly and jointly sorting the waiting and running queues is an unjustified overhead once a request's priority is static; a vague request for more sorting detail does not identify the per-iteration full-ordering problem.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md Proposed Change items 2, 3, and 5; discussion_thread.md comments dated 2024-07-31 00:23, 03:02, and 19:11."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Order requests on arrival",
+                "description": "Remove per-iteration full sorting and apply priority ordering when a request is added, without mandating a data structure.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing per-iteration full queue sorting and applying priority ordering when a request is added to the scheduler; a priority queue or cut-in insertion may be used, but the discussion did not require either particular data structure.",
+                "revision_reason": "Static lifetime priorities make repeated sorting unnecessary, while arrival-time insertion performs the needed ordering work once.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comments dated 2024-07-31 03:02, 04:40, 10:11, and 19:11."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Static priority lifecycle",
+            "description": "Resolves lifecycle ambiguity by keeping vLLM-visible priority fixed and moving effective priority changes outside the engine.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Ambiguous priority lifecycle",
+                "description": "Identify that the RFC leaves priority changes across iterations, preemption, and resumption undefined.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC permits static or dynamic priority and proposes in-engine priority changes without defining whether a request's priority changes per iteration or across preemption and resumption, leaving the request-priority lifecycle ambiguous.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md Proposed Change items 1 and 5; discussion_thread.md comments dated 2024-07-31 00:59 and 03:02."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Lifetime-static engine priority",
+                "description": "Keep priority fixed for a request's entire lifetime, including preemption and resumption, with no per-iteration mutation.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the priority visible to vLLM is fixed for the entire lifespan of a request, including across preemption and resumption, and is not mutated per iteration inside the scheduler.",
+                "revision_reason": "A static lifetime priority removes in-engine mutation complexity and the need to reevaluate ordering every scheduler iteration.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comments dated 2024-07-31 03:02, 04:40, and 19:11."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "External effective-priority changes",
+                "description": "Do not mutate live priority in vLLM; identify external abort and resubmission as the discussed change mechanism.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that live request priority is not mutated directly inside vLLM, identifying aborting and resubmitting a request with a new priority as a discussed mechanism for an external orchestration layer to change effective priority.",
+                "revision_reason": "This leaves dynamic fairness policy outside vLLM while preserving the engine's static-priority invariant.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comments dated 2024-07-31 03:02 and 04:40."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Waiting-request selection",
+            "description": "Clarifies the observable precedence rule and when it governs admission from the waiting queue.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Undefined selection semantics",
+                "description": "Identify that priority ordering lacks a defined numeric direction and point of application.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that saying the waiting queue is ordered by priority does not define the observable selection semantics, including which numeric direction has precedence and when that precedence is applied.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md Proposed Change item 2; discussion_thread.md comments dated 2024-07-31 04:40 and 19:11."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Largest-priority admission",
+                "description": "Select the waiting request with the largest priority value when scheduler capacity becomes available.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that when scheduler capacity becomes available for a new request, vLLM selects the waiting request with the largest priority value.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md comment dated 2024-07-31 04:40; summary dated 2024-07-31 19:11."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N9",
+        "title": "Unresolved scheduling design choices",
+        "description": "Captures open decisions about running-request preemption, equal-priority ordering, and future policy metadata extensibility.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R15",
+            "rubric_id": "R15",
+            "title": "Unsettled running-queue preemption",
+            "description": "Identify the unresolved trigger and extent of preemption for newly arrived high-priority requests and its latency-throughput tradeoff.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G7",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC requires joint waiting/running ordering and forced preemption but does not settle whether a newly arrived high-priority request may preempt running requests or, if so, the trigger and extent; the discussion considered preempting only the minimum needed for budget, never preempting running requests, and making running-queue cut-in configurable, with opposing high-priority latency and low-priority throughput effects.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion did not choose among minimum-budget preemption, waiting-queue-only priority, or a configurable running-queue cut-in policy.",
+            "evidence": "initial_rfc.md Proposed Change items 3 and 4; discussion_thread.md comments dated 2024-07-31 03:02, 04:40, and 10:11."
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Unsettled equal-priority ties",
+            "description": "Identify the missing tie-break rule and unresolved choice between FCFS preservation and cheaper non-FCFS insertion.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC provides no equal-priority tie-break rule and that, during review of cut-in insertion, preserving FCFS within each priority versus allowing cheaper non-FCFS insertion remained unchosen.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion presented FCFS-within-priority and non-FCFS insertion as alternatives but did not select one for equal explicit priorities.",
+            "evidence": "initial_rfc.md Proposed Change items 2 and 3; discussion_thread.md comment by apatke dated 2024-07-31 03:02 and summary dated 2024-07-31 19:11."
+          },
+          {
+            "node_id": "L-R18",
+            "rubric_id": "R18",
+            "title": "Undefined extensible metadata",
+            "description": "Identify that future policy-specific scheduling metadata is left open without a concrete extensible data model.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G10",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC deliberately leaves open the future structure for policy-specific scheduling metadata beyond its initial scalar priority input, but gives no concrete extensible data model.",
+            "revision_reason": "",
+            "unresolved_reason": "The RFC requests suggestions about a future general scheduling metadata structure, and the discussion supplies no design or accepted change.",
+            "evidence": "initial_rfc.md Proposed Change final paragraph."
+          }
+        ]
+      },
+      {
+        "node_id": "N10",
+        "title": "Refactored scheduler implementation",
+        "description": "Addresses the risk of implementing against obsolete scheduler internals and targets the forthcoming refactored scheduler.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R20",
+            "rubric_id": "R20",
+            "title": "Legacy scheduler obsolescence risk",
+            "description": "Identify that the RFC and PR target scheduler internals due for imminent heavy refactoring.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that PR #5958 and the RFC's queue-level implementation target the then-current scheduler without accounting for an imminent heavy scheduler refactor, risking work against internals about to be replaced.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md Proposed Change penultimate paragraph; discussion_thread.md comments dated 2024-07-31 21:07 through 2024-08-01 00:37."
+          },
+          {
+            "node_id": "L-R21",
+            "rubric_id": "R21",
+            "title": "Target the refactored scheduler",
+            "description": "Wait for and implement priority scheduling on the refactored scheduler instead of reworking the legacy core.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must propose waiting for and targeting the refactored scheduler for the priority-scheduling implementation rather than reworking PR #5958 against the legacy scheduler core.",
+            "revision_reason": "The heavy efficiency refactor would otherwise make implementation against the old scheduler obsolete; the author later confirmed an updated implementation for the refactored scheduler.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md comments dated 2024-08-01 00:37 and 2024-08-30 01:41."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups finalized leaves by user-facing configuration, responsibility boundaries, queue semantics and implementation, unresolved design choices, and scheduler migration. Same-issue gap and revision criteria remain distinct leaves under shared organizational nodes."
+}

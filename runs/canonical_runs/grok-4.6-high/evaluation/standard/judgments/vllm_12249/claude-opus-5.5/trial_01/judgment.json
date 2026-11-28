@@ -1,0 +1,200 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "The predictions call request-level callables heavy or hard to pickle. None says that request-level configuration itself adds transport and validation overhead on the request path, even when the feature is optional."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "The predictions call request-level callables heavy or hard to pickle. None says that request-level configuration itself adds transport and validation overhead on the request path, even when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions call request-level callables heavy or hard to pickle. None says that request-level configuration itself adds transport and validation overhead on the request path, even when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly ties a processor unknown at startup to its exclusion from profile_run and CUDA-graph capture, which risks OOM by taking memory assigned to the KV cache."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly ties a processor unknown at startup to its exclusion from profile_run and CUDA-graph capture, which risks OOM by taking memory assigned to the KV cache."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that HiddenStatesProcessor objects on SamplingParams have no serialization requirement and would fail across spawn/Ray/mp executor boundaries. It cites the earlier LogitsProcessor pickle problem."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that HiddenStatesProcessor objects on SamplingParams have no serialization requirement and would fail across spawn/Ray/mp executor boundaries. It cites the earlier LogitsProcessor pickle problem."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revisions keep per-request processor selection: unregistered per-request processors, a custom field on PoolingParams, and mixed processors within one batch. This conflicts with configuring a single processor at startup."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revisions keep per-request processor selection: unregistered per-request processors, a custom field on PoolingParams, and mixed processors within one batch. This conflicts with configuring a single processor at startup."
+        },
+        {
+          "prediction_id": 20,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revisions keep per-request processor selection: unregistered per-request processors, a custom field on PoolingParams, and mixed processors within one batch. This conflicts with configuring a single processor at startup."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions keep per-request processor selection: unregistered per-request processors, a custom field on PoolingParams, and mixed processors within one batch. This conflicts with configuring a single processor at startup."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Notes that one engine cannot switch between generate and pooling runners or KV allocation. It does not identify the undefined mixed-task scheduling, or a single token budget failing to bound both memory profiles."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that one engine cannot switch between generate and pooling runners or KV allocation. It does not identify the undefined mixed-task scheduling, or a single token budget failing to bound both memory profiles."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the RFC only guesses dummy KV caches are the sole difference, lists many other differences, and concludes the merge is not safely justified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the RFC only guesses dummy KV caches are the sole difference, lists many other differences, and concludes the merge is not safely justified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "PARTIAL",
+          "explanation": "Lists prefill-only execution, empty KV caches and CUDA-graph incompatibility as merge obstacles. It still proposes a unified runner and does not frame the merge as worsening profiling, warmup or CUDA-graph complexity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Lists prefill-only execution, empty KV caches and CUDA-graph incompatibility as merge obstacles. It still proposes a unified runner and does not frame the merge as worsening profiling, warmup or CUDA-graph complexity."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Keeps pooling on the separate --task pooling runner and puts mixed service out of scope until the runners merge. Runner unification is treated as a separate spec."
+        },
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Keeps pooling on the separate --task pooling runner and puts mixed service out of scope until the runners merge. Runner unification is treated as a separate spec."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps pooling on the separate --task pooling runner and puts mixed service out of scope until the runners merge. Runner unification is treated as a separate spec."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that processors receive a flattened, concatenated [num_tokens, hidden] batch with no request boundaries, so per-request tensors cannot be reconstructed. Also contrasts vectorized processing with per-request processing."
+        },
+        {
+          "prediction_id": 20,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that processors receive a flattened, concatenated [num_tokens, hidden] batch with no request boundaries, so per-request tensors cannot be reconstructed. Also contrasts vectorized processing with per-request processing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that processors receive a flattened, concatenated [num_tokens, hidden] batch with no request boundaries, so per-request tensors cannot be reconstructed. Also contrasts vectorized processing with per-request processing."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 20,
+          "relationship": "SUPPORTS",
+          "explanation": "The runner splits hidden_states by prompt_lens and calls each processor on that request's own rows, so processors receive per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The runner splits hidden_states by prompt_lens and calls each processor on that request's own rows, so processors receive per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Discusses when processors run during generation. It does not address accumulating MEAN pooling state across chunked-prefill or prefix-caching chunks, or how that state is finalized."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses when processors run during generation. It does not address accumulating MEAN pooling state across chunked-prefill or prefix-caching chunks, or how that state is finalized."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly flags that the RFC leaves TP/PP handling open and explains the problems: gathered vs sharded logits, last-PP-rank-only execution, and IntermediateTensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly flags that the RFC leaves TP/PP handling open and explains the problems: gathered vs sharded logits, last-PP-rank-only execution, and IntermediateTensors."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 12 rubric criteria.",
+  "notes": ""
+}

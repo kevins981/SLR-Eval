@@ -1,0 +1,266 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "226cd74aca090b3f8a7b393e76d8ccbc94411a93f3fa9cb0415756fb62456642",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the derive's eligibility, generated conversion contract, motivating use cases, and relationship to a future inverse-conversion facility.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Eligibility and generated contract",
+        "description": "Defines which structs are eligible and clarifies the generic expansion and direction of the generated From implementation.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R1",
+            "rubric_id": "R1",
+            "title": "Generic expansion contract gap",
+            "description": "Identify the missing rules for reproducing generic parameters, bounds, lifetimes, const parameters, and where-clauses in the generated implementation.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC's expansion specification fails to define the code-generation contract for how a generic struct's parameters and constraints (such as type, lifetime, or const parameters, bounds, or where-clauses) are reproduced in the generated `impl From`.",
+            "revision_reason": "",
+            "unresolved_reason": "The reviewer requested elaboration of generic single fields and the author promised to add a mention, but the discussion established no concrete generic-parameter, bound, or where-clause generation semantics.",
+            "evidence": "initial_rfc.md:119-138 gives only schematic `$t`/`$s` impls; discussion_thread.md:19-39 requests elaboration of generic single fields and promises only a mention."
+          },
+          {
+            "node_id": "N2",
+            "title": "Exact-one-field boundary",
+            "description": "Identifies and resolves how the exact-one-declared-field rule applies to transparent wrappers with additional zero-sized fields.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Zero-sized-field near-miss gap",
+                "description": "Identify that the RFC omits discussion of transparent wrappers with extra PhantomData or other zero-sized fields and their deliberate exclusion from the proposal.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that, although the RFC categorically permits `#[derive(From)]` only for structs with exactly one declared field, it does not explicitly discuss the important near-miss of transparent wrappers with additional representation-neutral fields such as `PhantomData` or other zero-sized fields, nor explain that support for ignoring or initializing such fields is deliberately outside the proposal and may be considered later.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:90-100,119-140 imposes the exact-one-field rule without discussing this near-miss; discussion_thread.md:19-39 raises extra zero-sized fields and defers support."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Preserve exact-one-field scope",
+                "description": "State that wrappers with any additional zero-sized field remain ineligible and defer recognizing or initializing such fields to a future extension.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that this RFC remains limited to structs with exactly one declared field: a transparent struct with an additional `PhantomData` or other zero-sized field is not eligible for `#[derive(From)]`, and support for recognizing or initializing such extra fields is left to a future extension.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:119-140 establishes the exact-one-field rule; discussion_thread.md:19-39 agrees to leave extra zero-sized fields for later."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Conversion direction",
+            "description": "Resolves the RFC's contradictory treatment of conversion direction and relocates the rejected direction to non-blocking alternatives.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Direction inconsistency gap",
+                "description": "Identify that inner-to-wrapper conversion is specified throughout the RFC while conversion direction is also incorrectly listed as unresolved.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the RFC's internal inconsistency in listing the direction of the generated `From` implementation as an unresolved question even though its summary, examples, guide, and reference design already use `impl From<Inner> for Wrapper`. A fundamental normative choice is therefore presented as both specified and undecided.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:9-23,76-138 specifies inner-to-wrapper conversion, while initial_rfc.md:264-283 places direction under Unresolved questions; discussion_thread.md:466-489 requires resolution."
+              },
+              {
+                "node_id": "L-R9a",
+                "rubric_id": "R9a",
+                "title": "Specify inner-to-wrapper direction",
+                "description": "Specify that deriving From on Wrapper(Inner) generates From<Inner> for Wrapper and not the reverse implementation.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `#[derive(From)]` on `Wrapper(Inner)` generates `impl From<Inner> for Wrapper`, not `impl From<Wrapper> for Inner`.",
+                "revision_reason": "The RFC must settle its core behavior, and the chosen direction matches both the rest of the proposal and the convention that a built-in derive implements the named trait for the annotated outer type.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:9-23,76-138 consistently specifies inner-to-wrapper conversion; discussion_thread.md:466-489 requires the RFC to settle that direction."
+              },
+              {
+                "node_id": "L-R9b",
+                "rubric_id": "R9b",
+                "title": "Move reverse direction to alternatives",
+                "description": "Move wrapper-to-inner conversion out of unresolved questions and into rationale and alternatives or an equivalent non-blocking section.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose moving the discussion of the alternative wrapper-to-inner conversion direction out of `Unresolved questions` and into `Rationale and alternatives` or an equivalent non-blocking section.",
+                "revision_reason": "The RFC must settle its core behavior rather than present the alternative conversion direction as a fundamental unresolved question.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:264-283 places the direction discussion under Unresolved questions; discussion_thread.md:466-489 requests and records moving it to Rationale and alternatives."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Motivation and applicability",
+        "description": "Corrects the RFC's motivating guidance about invariant-bearing wrappers and generic test APIs that obscure newtype construction.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N5",
+            "title": "Wrapper invariants",
+            "description": "Identifies and repairs the missing applicability boundary between all-value wrappers and wrappers that validate a restricted subset of inner values.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Invariant applicability gap",
+                "description": "Identify that infallible From construction bypasses invariants for wrappers that accept only a subset of inner values and requires an explicit applicability boundary.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that presenting `From<Inner> for Wrapper` as broadly natural for newtypes needs a clear applicability boundary: it is an infallible constructor for every `Inner`, so deriving it for a wrapper that validates or admits only a subset of inner values bypasses the intended invariant. Merely saying users may choose not to derive it is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:28-50 motivates the derive through newtypes; discussion_thread.md:216-268 and 662-720 distinguishes all-value wrappers from invariant-enforcing wrappers and records the author's rewording."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "State the all-values rule",
+                "description": "State that deriving From is appropriate only when every inner value is valid, while restricted wrappers need a custom fallible constructor.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state in the newtype motivation that deriving `From<Inner> for Wrapper` is appropriate only when every `Inner` value is valid for the wrapper; a wrapper enforcing a restricted invariant must not derive this infallible conversion and should use a custom fallible constructor.",
+                "revision_reason": "An infallible `From` implementation cannot reject an inner value and therefore cannot preserve an invariant that excludes some values of the inner type.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:690-695 states the all-values versus validated-subset rule; discussion_thread.md:258-268 records the motivation rewording and reviewer acceptance."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Generic test API motivation",
+            "description": "Identifies and removes the test-fixture motivation based on generic Into parameters that obscure newtype construction sites.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Implicit test construction gap",
+                "description": "Identify that T: Into<Newtype> fixture parameters let raw values cross the type boundary through inference, obscuring construction and weakening type separation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's test-fixture motivation recommends generic parameters such as `T: Into<Newtype>`, allowing raw inner values to cross into the newtype through target-type inference without naming the newtype at the call site. This obscures construction sites and undercuts the type-separation motivation; merely debating whether `.into()` is syntactically explicit is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:54-55 recommends `T: Into<Newtype>` fixture parameters; discussion_thread.md:722-734,757-807 critiques implicit construction and auditability."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Remove test fixture motivation",
+                "description": "Propose removing the motivation that recommends T: Into<Newtype>-style fixture parameters without broadly prohibiting all uses of Into.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing the `Simplifying test code` motivation that recommends `T: Into<Newtype>`-style fixture parameters. The revision need not prohibit every use of `Into`, but it must stop using this generic-API pattern as justification for the feature.",
+                "revision_reason": "The author agreed that the context-free test pattern looked too dirty, would not be used in production, and was not a suitable general motivation for the RFC.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:258-268 records removal of the motivation; discussion_thread.md:775-807 records the author/reviewer agreement about the bound."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "Future inverse conversion",
+        "description": "Assesses and revises the forward-looking treatment of a distinct wrapper-to-inner conversion facility without expanding the current derive in both directions.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R10a",
+            "rubric_id": "R10a",
+            "title": "Independent inverse facility gap",
+            "description": "Identify the inadequate account of a separately useful wrapper-to-inner facility and why generating both directions from the current derive is insufficient.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must identify that the RFC lacks an adequate forward-looking account of an independent wrapper-to-inner conversion facility, which remains useful even when inner-to-wrapper construction would violate an invariant (and that merely proposing that `#[derive(From)]` generate both directions is insufficient).",
+            "revision_reason": "",
+            "unresolved_reason": "The RFC was updated to acknowledge an inverse derive as future work, but the discussion did not settle whether it will exist, its name, syntax, exact implementation semantics, or generic/coherence behavior, and reviewers noted that the complete picture may still matter before stabilization.",
+            "evidence": "initial_rfc.md:185-199 briefly discusses the inverse direction; discussion_thread.md:123-133,280-341,466-503 and 596-620 identifies its independent value and unresolved syntax, implementation, coherence, and naming questions."
+          },
+          {
+            "node_id": "L-R10b",
+            "rubric_id": "R10b",
+            "title": "Inverse design uncertainties",
+            "description": "Identify unresolved inverse-facility questions about separate syntax, From versus direct Into generation, generic coherence, compatibility, and naming.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must identify the unresolved design and compatibility uncertainties for a wrapper-to-inner conversion facility, including separate derive syntax, whether the inverse should generate `From<Wrapper> for Inner` rather than directly implement `Into`, and the associated generic coherence and naming questions.",
+            "revision_reason": "",
+            "unresolved_reason": "The RFC was updated to acknowledge an inverse derive as future work, but the discussion did not settle whether it will exist, its name, syntax, exact implementation semantics, or generic/coherence behavior, and reviewers noted that the complete picture may still matter before stabilization.",
+            "evidence": "initial_rfc.md:185-199 briefly discusses the inverse direction; discussion_thread.md:123-133,280-341,466-503 and 596-620 identifies its independent value and unresolved syntax, implementation, coherence, and naming questions."
+          },
+          {
+            "node_id": "L-R11",
+            "rubric_id": "R11",
+            "title": "Add prospective inverse derive",
+            "description": "Propose a Future possibilities entry for a separate wrapper-to-inner derive, potentially generating From<Wrapper> for Inner while deferring its name and exact semantics.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "revision",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must propose adding to `Future possibilities` a separate prospective derive facility for converting a wrapper back into its inner field, potentially by generating `impl From<Wrapper> for Inner`, while leaving its final name and exact semantics for a later decision and not making the current `#[derive(From)]` generate both directions.",
+            "revision_reason": "Acknowledging the useful inverse direction showed a forward-compatible broader design without expanding this nearly completed RFC to settle both facilities.",
+            "unresolved_reason": "The RFC was updated to acknowledge an inverse derive as future work, but the discussion did not settle whether it will exist, its name, syntax, exact implementation semantics, or generic/coherence behavior, and reviewers noted that the complete picture may still matter before stabilization.",
+            "evidence": "discussion_thread.md:466-503 says a future-possibilities mention is sufficient, records that it was added, and resolves the formal concern while retaining pre-stabilization doubts."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by specification contract, motivating applicability, and future inverse conversion; multi-criterion source issues receive issue-level subgroups while the singleton generic-expansion gap remains a direct thematic child."
+}

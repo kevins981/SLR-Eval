@@ -1,0 +1,162 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the request-path transport or validation overhead introduced by configuring per-request processors in SamplingParams or PoolingParams."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 explicitly identifies that processors unknown at startup are excluded from memory profiling and KV cache allocation during warmup, risking CUDA out-of-memory crashes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 explicitly identifies that processors unknown at startup are excluded from memory profiling and KV cache allocation during warmup, risking CUDA out-of-memory crashes."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 explicitly identifies that passing custom processor callables in SamplingParams or PoolingParams fails serialization across process and network boundaries, referencing msgspec and logits processor patterns."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 explicitly identifies that passing custom processor callables in SamplingParams or PoolingParams fails serialization across process and network boundaries, referencing msgspec and logits processor patterns."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 4 and 12 retain and expand per-request processor configuration in SamplingParams and PoolingParams, directly contradicting the requirement to configure the processor at engine startup with no per-request selection."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 4 and 12 retain and expand per-request processor configuration in SamplingParams and PoolingParams, directly contradicting the requirement to configure the processor at engine startup with no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 12 retain and expand per-request processor configuration in SamplingParams and PoolingParams, directly contradicting the requirement to configure the processor at engine startup with no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 discusses multi-task serving on a single engine instance but focuses on runner_type validation in entrypoints, failing to identify undefined mixed-task scheduling, memory accounting, or token budget issues."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 discusses multi-task serving on a single engine instance but focuses on runner_type validation in entrypoints, failing to identify undefined mixed-task scheduling, memory accounting, or token budget issues."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the RFC's uncertain proposal to merge PoolingModelRunner into ModelRunner or its unverified assumptions regarding dummy KV caches."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 notes the separate runner types for generation and pooling but advocates executing pooling via ModelRunner without identifying the architectural entanglement, warmup, or CUDA-graph complexity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes the separate runner types for generation and pooling but advocates executing pooling via ModelRunner without identifying the architectural entanglement, warmup, or CUDA-graph complexity."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 directly contradicts the rubric by proposing to execute pooling requests via ModelRunner on generative models, rather than retaining a dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 directly contradicts the rubric by proposing to execute pooling requests via ModelRunner on generative models, rather than retaining a dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that batched hidden states lack sequence boundaries for pooling, but frames this as missing metadata rather than identifying whether the callback passes a packed tensor versus separate per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that batched hidden states lack sequence boundaries for pooling, but frames this as missing metadata rather than identifying whether the callback passes a packed tensor versus separate per-request tensors."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the rubric by proposing to pass flattened batched hidden states with metadata to the processor, rather than having the model runner extract and pass separate per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the rubric by proposing to pass flattened batched hidden states with metadata to the processor, rather than having the model runner extract and pass separate per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the lack of cross-chunk accumulation semantics or state lifecycle contracts for non-LAST pooling under chunked prefill or prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 directly identifies that the RFC leaves TP/PP handling open, explaining that tensor parallelism shards projections requiring gathering and pipeline parallelism lacks stage execution specifications."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 directly identifies that the RFC leaves TP/PP handling open, explaining that tensor parallelism shards projections requiring gathering and pipeline parallelism lacks stage execution specifications."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 12 rubric criteria.",
+  "notes": ""
+}

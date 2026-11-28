@@ -1,0 +1,638 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "6f0f595226c69058b4cc900a68285cc3bb6568179d61790301b12fc5dd5ee299",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis and revision of delayed freezing for SLUB CPU-partial slabs, covering membership synchronization, lifecycle correctness, configuration and validation, and reviewable patch presentation.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Partial-list membership and synchronization",
+        "description": "Representation, API scoping, and atomic synchronization of node-partial-list membership.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Membership representation",
+            "description": "Problems with slab-specific or uninitialized membership storage and adoption of PG_workingset for node-partial membership.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Unnecessary slab flag container",
+                "description": "Identify the needless complexity of replacing slab->__unused with slab->flags and SF_NODE_PARTIAL for one membership boolean.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that repurposing slab->__unused into a new slab->flags field with SF_NODE_PARTIAL introduces unnecessary complexity by adding a slab-specific flag container merely to track a single boolean for node-partial-list membership.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC patch 1 introduces slab->flags/SF_NODE_PARTIAL; Matthew Wilcox's v1 review calls that unnecessarily complex and recommends PG_workingset."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Boot-cache initialization hole",
+                "description": "Identify that boot-cache slabs bypass allocate_slab(), leaving the original __unused/mapcount membership representation uninitialized and triggering boot warnings.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the separate initialization hole in the original slab->__unused/mapcount representation: boot-cache slabs do not pass through allocate_slab(), so the assumed initialization is absent and the membership assertion can warn in ___add_partial during boot.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The v1 kernel-test-robot boot report shows ___add_partial warnings; Chengming explains that boot-cache slabs are not created by allocate_slab() and that the PG_workingset version avoids the mapcount initialization dependency."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Reuse PG_workingset membership bit",
+                "description": "Use PG_workingset for node-partial membership, setting it on insertion and clearing it on every removal, including shrink-discard removal.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose reusing the folio PG_workingset bit for node-partial membership instead of slab->flags/SF_NODE_PARTIAL or slab->__unused/mapcount, setting it when a slab enters the per-node partial list and clearing it on every removal, including removal to the shrink discard list.",
+                "revision_reason": "The existing folio bit avoids a new slab-specific flag container and the boot-cache initialization dependency.",
+                "unresolved_reason": "",
+                "evidence": "Matthew Wilcox recommends PG_workingset, the author accepts it, and v3-v5 use slab node-partial helpers at list insertion and removal sites."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Membership API and atomicity",
+            "description": "Confinement of node-partial flag operations to SLUB and atomic coordination with other bits in the shared folio flags word.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Unsafe generic page-flag API",
+                "description": "Identify that generic non-atomic workingset accessors are unsafe because callers outside SLUB cannot be assumed to hold exclusive access.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that adding generic non-atomic workingset setters/clearers to the shared page-flags API is unsafe API design because callers outside SLUB would not necessarily provide exclusive access; node list_lock protection at the intended SLUB call sites does not justify exposing unrestricted generic accessors.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Matthew Wilcox's v2 review objects to __SETPAGEFLAG/__CLEARPAGEFLAG for Workingset because generic callers cannot guarantee no concurrent flags access."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "SLUB-scoped membership helpers",
+                "description": "Keep node-partial manipulation in dedicated slab_set_node_partial() and slab_clear_node_partial() helpers instead of shared generic accessors.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose keeping node-partial flag manipulation in dedicated SLUB-scoped slab_set_node_partial()/slab_clear_node_partial() helpers rather than exporting generic non-atomic workingset accessors through the shared page-flags API.",
+                "revision_reason": "Local helpers confine the special slab membership meaning and synchronization contract to SLUB; their final atomic implementation is graded separately.",
+                "unresolved_reason": "",
+                "evidence": "Matthew recommends slab-specific inline helpers; later revisions move the node-partial helpers into mm/slub.c rather than adding generic page-flag accessors."
+              },
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Cross-bit non-atomic race",
+                "description": "Identify lost-update and lock-corruption risks between non-atomic PG_workingset updates and PG_locked bit-spinlock operations on architectures lacking wide cmpxchg.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that non-atomic __set_bit()/__clear_bit() updates of PG_workingset can race on architectures without native cmpxchg64/128 with SLUB's PG_locked bit-spinlock operations in the same flags word, losing read-modify-write updates and causing lock corruption, hangs, or RCU stalls. Node list_lock alone does not prevent this cross-bit race.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Mark Brown reports Raspberry Pi 3 RCU stalls; Vlastimil identifies interference between PG_workingset updates and the PG_locked fallback on systems without wide cmpxchg."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Unconditional atomic flag operations",
+                "description": "Use unconditional atomic operations for PG_workingset membership and compatible atomic synchronization for PG_locked, avoiding non-atomic or mixed schemes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify unconditional atomic operations on the shared folio flags word for partial state management and synchronization with the PG_locked path (e.g., using atomic bit operations such as set_bit and clear_bit for PG_workingset, and bit_spin_unlock for PG_locked, or functionally equivalent atomic primitives), rather than non-atomic variants or a conditional mixed scheme.",
+                "revision_reason": "Atomic operations prevent lost updates between node-partial membership changes and PG_locked fallback synchronization; the conditional atomicity alternative was rejected as fragile.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil's fix changes all three operations to atomic forms; Mark Brown confirms it fixes the boot issue and the full atomic version is accepted for folding."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Delayed-freezing lifecycle correctness",
+        "description": "Correct selection, state transitions, freelist handling, interrupt context, and free/deactivation races for unfrozen partial slabs.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N5",
+            "title": "Allocation and freezing flow",
+            "description": "Removal of in-lock freezing, interface changes needed for delayed freezing, and activation of selected partial slabs outside node list_lock.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Freezing retained under list lock",
+                "description": "Identify that acquire_slab() still freezes via cmpxchg_double under node list_lock, retaining atomic work and failure handling under contention.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC still calls acquire_slab() and performs cmpxchg_double/freezing for the selected slab while holding the node list_lock, retaining lock-held atomic work and race-failure handling despite the contention-reduction goal.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil Babka's v2 review points out that acquire_slab() still freezes under list_lock and suggests removing slabs first and freezing later."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Remove slabs before freezing",
+                "description": "Remove eligible slabs unfrozen under node list_lock, return the first for allocation, stage extras on the CPU-partial list, and eliminate acquire_slab().",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing eligible slabs from the node partial list without freezing any of them under node list_lock, returning the first removed slab for immediate allocation and placing additional removed slabs unfrozen on the CPU partial list; acquire_slab() and its in-lock failure case must be eliminated.",
+                "revision_reason": "Removing first shortens list_lock hold time, prevents slab contention from becoming node-list-lock contention, and avoids redundant freeze/unfreeze work for staged slabs.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil proposes this flow, Chengming agrees, and v3-v5 delete acquire_slab() and state that no slab is frozen under node list_lock."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Freelist-return interface obstacle",
+                "description": "Identify that freelist/object-returning get_partial() interfaces obstruct delayed freezing while debug and SLUB_TINY still require a separate single-object result.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that freelist/object-returning get_partial() interfaces obstruct delayed freezing because freezing is what produces the normal freelist, while the kmem_cache_debug()/CONFIG_SLUB_TINY path separately needs to return one object. A generic call to refactor the interfaces is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The v2 discussion proposes returning the first slab rather than an acquired object and separately carrying the debug/TINY object."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Return slabs with object exception",
+                "description": "Make get_partial() interfaces return struct slab *, with partial_context.object carrying the debug or SLUB_TINY single-object exception.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that get_partial() and related interfaces return struct slab * rather than a freelist/object, while partial_context.object carries the exceptional single object allocated under node list_lock for kmem_cache_debug() or CONFIG_SLUB_TINY.",
+                "revision_reason": "Returning a slab enables freezing later and outside node list_lock without losing the debug/TINY single-object path.",
+                "unresolved_reason": "",
+                "evidence": "Chengming and Vlastimil agree on partial_context.object; v3-v5 change the get_partial family to return a slab and retain the exceptional object channel."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Freeze selected slab outside lock",
+                "description": "Run freeze_slab() outside node list_lock on a selected node- or CPU-partial slab to freeze it, detach its freelist, and then install it as active.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that an unfrozen partial slab selected for active per-CPU allocation, whether from a node partial list or CPU partial list, be passed to freeze_slab() outside node list_lock to atomically set inuse to objects, set frozen, detach and return its freelist, and only then become the active CPU slab.",
+                "revision_reason": "The active CPU slab still needs frozen ownership and a detached freelist, but delaying that transition removes list-lock-held and redundant freezing.",
+                "unresolved_reason": "",
+                "evidence": "V3-v5 introduce freeze_slab() and call it on both get_partial() results and CPU-partial slabs before installing the active CPU slab."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Slab state model and free path",
+            "description": "Documentation and use of the frozen and PG_workingset state matrix, including active-CPU fast-path handling.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Stale frozen-state documentation",
+                "description": "Identify that documentation no longer distinguishes node-partial, CPU-partial, active CPU, and full slabs after CPU-partial slabs become unfrozen.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that leaving CPU-partial slabs unfrozen changes the historical meaning of 'frozen' but the RFC leaves the top-of-file and __slab_free() documentation stale or ambiguous, failing to distinguish node-partial, CPU-partial, active CPU, and full slab states used for list-management decisions.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Christoph Lameter asks what frozen means after PG_workingset takes over node-list membership; reviewers request updates to the frozen-slab and free-path comments."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Document the slab state matrix",
+                "description": "Document the accepted PG_workingset/frozen combinations for node-partial, CPU-partial, active CPU, and full slabs, with prior/full state resolving ambiguous cases.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state and document the accepted state matrix: node-partial slabs are PG_workingset && !frozen; CPU-partial slabs are !PG_workingset && !frozen; the active CPU slab is !PG_workingset && frozen; and full non-CPU slabs are !PG_workingset && !frozen, with full/prior state distinguishing the last two unfrozen non-node-list cases when needed.",
+                "revision_reason": "The explicit matrix makes the changed terminology and free-path list-management decisions reviewable.",
+                "unresolved_reason": "",
+                "evidence": "The v3 discussion derives the four states; v4-v5 update the mm/slub.c documentation and comments accordingly."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Retain frozen for active CPU slab",
+                "description": "Keep frozen for the active CPU slab so __slab_free() can avoid node list_lock there, while unfrozen CPU-partial slabs require locked membership checks.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose retaining the frozen bit specifically for the actively allocated CPU slab: __slab_free() may use was_frozen to avoid node list_lock for that state, whereas an unfrozen CPU-partial slab requires list_lock and a node-partial-state check before declining list manipulation.",
+                "revision_reason": "Frozen can be updated in the cmpxchg already required to activate a CPU slab and avoids list_lock acquisition on the common free-to-active-CPU-slab path.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil concludes that dropping frozen is possible but not worthwhile; Chengming explains the fast-path benefit and v5 documents the distinction."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Freeze helper interrupt safety",
+            "description": "The interrupt-state violation in freeze_slab() and use of the correct freelist-update wrapper.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "IRQ precondition violation",
+                "description": "Identify that freeze_slab() calls __slab_update_freelist() without interrupts already disabled, violating its assertion and causing boot warnings.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that freeze_slab() calls __slab_update_freelist() where interrupts are not already disabled, violating lockdep_assert_irqs_disabled() and producing deterministic ___slab_alloc warnings during boot/rcutorture.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The v3 kernel-test-robot report shows boot warnings; Chengming traces them to freeze_slab() calling the low-level helper without IRQs disabled."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Use IRQ-safe freelist wrapper",
+                "description": "Call slab_update_freelist() from freeze_slab() so the wrapper disables and restores interrupts around the cmpxchg retry.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that freeze_slab() call slab_update_freelist(), not __slab_update_freelist(), so the wrapper supplies the required interrupt disable/restore around the cmpxchg retry.",
+                "revision_reason": "The public wrapper satisfies the interrupt-state precondition of the low-level freelist update.",
+                "unresolved_reason": "",
+                "evidence": "Chengming gives this exact diagnosis and fix; the v4 changelog records use of slab_update_freelist()."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Deactivation race semantics",
+            "description": "Safety of a remote free making a slab empty while deactivate_slab() is preparing to place it on the node partial list.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Unexplained deactivation interleaving",
+                "description": "Identify the missing explanation for a remote free making a slab empty before deactivate_slab() adds it to the node partial list.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC leaves the deactivate_slab()/__slab_free() interleaving unexplained: deactivate_slab() can observe a nonempty slab, a remote free can make it empty before list_lock acquisition, and deactivate_slab() can then place the empty slab on the node partial list. The gap is the missing safety explanation, not an assertion that empty slabs on that list are invalid.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Hyeonggon Yoo supplies the interleaving in the v5 review; Vlastimil Babka explains that it predates the series and that empty slabs are supported on the partial list."
+              },
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Explain empty partial-list safety",
+                "description": "Explain that no extra exclusion is needed because empty slabs may validly remain below min_partial and the same racy placement predated the series.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that deactivate_slab() does not need extra synchronization to exclude that race: empty slabs are valid on the node partial list, SLUB intentionally retains some while n->nr_partial is below s->min_partial, and the same racy placement was possible before this series.",
+                "revision_reason": "The observed outcome is supported, pre-existing behavior rather than a new correctness defect requiring stricter locking.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil explicitly resolves the review point by stating that the behavior is not new, free slabs on the partial list are supported, and no stricter handling is needed."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Free-path membership recheck",
+            "description": "The stale membership observation in __slab_free() and the required recheck under node list_lock.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Missing locked membership reread",
+                "description": "Identify that __slab_free() must re-read node-partial membership after acquiring node list_lock because an earlier observation can become stale.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC only says __slab_free() needs new synchronization but does not specify that node-partial membership must be re-read after acquiring node list_lock; an earlier observation can become stale while the lock is being acquired. A generic statement that synchronization is needed is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The initial RFC Solution gives only the high-level free-path concern; v4 patch 4 adds slab_test_node_partial() under list_lock."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Recheck before list manipulation",
+                "description": "After locking for an empty or previously full slab, re-read slab_test_node_partial() and return without list changes when prior && !on_node_partial.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that, after __slab_free() acquires the node list_lock for an empty or previously full slab, it must re-read slab_test_node_partial(); if prior && !on_node_partial, it must release the lock and return without manipulating the slab list because the partially empty slab is off the per-node partial list.",
+                "revision_reason": "Only the membership observation made under node list_lock is reliable for deciding whether __slab_free() may manipulate the slab's list.",
+                "unresolved_reason": "",
+                "evidence": "V4-v5 patch 4 reads on_node_partial under spin_lock_irqsave and adds the prior && !on_node_partial early-return branch; the patch receives review and test tags."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N10",
+        "title": "Configuration correctness and validation",
+        "description": "Correct behavior and compilation across CPU-partial configurations, plus functional and performance validation of the final implementation.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N11",
+            "title": "CPU-partial configuration guards",
+            "description": "Runtime and compile-time failures when CONFIG_SLUB_CPU_PARTIAL is disabled and complete guarding of CPU-partial behavior.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Disabled-feature slab loss",
+                "description": "Identify that unconditional CPU-partial caching can detach unreachable slabs when CONFIG_SLUB_CPU_PARTIAL is disabled, causing growth, OOM, deadlock, or panic.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that get_partial_node() can remove slabs from the node partial list for CPU-partial caching even when CONFIG_SLUB_CPU_PARTIAL is disabled, making the slabs unreachable and causing unbounded slab growth, OOM, deadlock, or kernel panic. A generic request for configuration testing is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Hyeonggon Yoo reports panics and OOM without CONFIG_SLUB_CPU_PARTIAL; Chengming reproduces the failure and identifies the unconditional removal/put_cpu_partial path."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Guard additional slab removal",
+                "description": "Remove extra node-partial slabs for put_cpu_partial() only when CPU-partial support is enabled; otherwise leave normal node-partial handling intact.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that get_partial_node() may remove additional node-partial slabs for put_cpu_partial() only in the CONFIG_SLUB_CPU_PARTIAL-enabled path; with the feature disabled, those slabs must remain handled by the normal node-partial allocation path.",
+                "revision_reason": "This prevents partial slabs from being detached into a nonexistent or unusable CPU-partial mechanism.",
+                "unresolved_reason": "",
+                "evidence": "Chengming's v1 reply moves remove_partial(), put_cpu_partial(), statistics, and accounting under CONFIG_SLUB_CPU_PARTIAL; the v2 changelog records the OOM fix."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Disabled-feature build failure",
+                "description": "Identify that unguarded slab->next and CPU-partial helper references in ___slab_alloc() break allnoconfig-style builds.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the distinct compile-time failure in a later revision when CONFIG_SLUB_CPU_PARTIAL is disabled: ___slab_alloc() unconditionally uses CPU-partial-only slab->next and __unfreeze_partials()/__put_partials definitions, breaking allnoconfig-style builds.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The v3 kernel-test-robot sh-allnoconfig and um-allnoconfig reports show missing slab->next/helper references; the author acknowledges the untested disabled configuration."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Guard the complete allocation loop",
+                "description": "Compile the entire CPU-partial consumption, rejection, and return loop only with CONFIG_SLUB_CPU_PARTIAL enabled.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose compiling the entire ___slab_alloc() loop that consumes, rejects, and returns CPU-partial slabs only under CONFIG_SLUB_CPU_PARTIAL, so disabled-feature builds reference neither slab->next nor CPU-partial helpers.",
+                "revision_reason": "The fields and helpers exist only with CPU-partial support, so guarding the complete loop restores build compatibility.",
+                "unresolved_reason": "",
+                "evidence": "Chengming's v3 self-review identifies the while (slub_percpu_partial(c)) block as requiring the guard; v4 records the build fix."
+              }
+            ]
+          },
+          {
+            "node_id": "N12",
+            "title": "Functional configuration testing",
+            "description": "The inadequate original functional coverage and a meaningful MM/slab configuration matrix including disabled CPU-partial support.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Narrow functional validation",
+                "description": "Identify that two performance workloads on one server omit a configuration matrix and CONFIG_SLUB_CPU_PARTIAL=n, allowing runtime and build failures to escape.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original RFC's functional validation is too narrow: two performance workloads on one 128-CPU server do not cover CONFIG_SLUB_CPU_PARTIAL-disabled kernels or a configuration matrix, allowing runtime slab leaks and later disabled-feature build failures to escape. Merely asking for more benchmarks is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The initial RFC reports only perf sched messaging and stress-ng rawpkt; review testing subsequently exposes disabled-feature failures and adds broad SLUB configuration testing."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Test a SLUB configuration matrix",
+                "description": "Run broad MM/slab functional tests across meaningful SLUB configurations, explicitly including CONFIG_SLUB_CPU_PARTIAL=n.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose broad MM/slab functional testing across a meaningful SLUB configuration matrix, explicitly including CONFIG_SLUB_CPU_PARTIAL=n (with the reported 30-configuration and hackbench campaign accepted as a canonical example), rather than relying only on the original performance workloads.",
+                "revision_reason": "The configuration matrix directly exercises the feature combinations in which the runtime and compile-time regressions occurred.",
+                "unresolved_reason": "",
+                "evidence": "Hyeonggon Yoo reports simple MM/slab testing and later hackbench plus MM tests across 30 SLUB configurations; the author incorporates the Tested-by."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Final performance validation",
+            "description": "Validity of performance evidence after major allocation-path revisions and the need to rerun benchmarks on the final code.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Stale performance evidence",
+                "description": "Identify that v1 results carried into later versions no longer support performance claims after major changes such as removing acquire_slab().",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that later RFC versions carry forward v1 performance numbers even after major allocation-path changes such as deleting acquire_slab(), so those measurements no longer substantiate the performance claims for the implementation under review.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "In the v4 cover-letter review, Vlastimil observes that the numbers were carried from v1 despite larger changes and requests a retest."
+              },
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Rerun final-code benchmarks",
+                "description": "Rerun the stated or equivalent performance workloads on the final implementation before dropping RFC status or claiming improvement.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose rerunning the performance benchmarks, such as the stated perf sched messaging and stress-ng rawpkt workloads or equivalent validation tests, on the final revised implementation before dropping the RFC label or asserting performance improvement claims.",
+                "revision_reason": "Performance evidence must measure the design actually proposed for merging.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil requests v4 retesting before v5 leaves RFC status; Chengming agrees to retest and update the numbers."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N14",
+        "title": "Patch organization and terminology",
+        "description": "Bisectable decomposition of the semantic switchover and names and comments that accurately describe unfrozen CPU-partial transfers.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N15",
+            "title": "Bisectable patch decomposition",
+            "description": "The broken intermediate state created by a partial behavior change and a prerequisite-first, coherent switchover structure.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Inconsistent intermediate commit",
+                "description": "Identify that splitting dependent movement-path changes across commits leaves an inconsistent kernel and breaks git bisectability.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original patch decomposition changes only part of the partial-slab movement behavior in one commit and relies on a later commit to repair the remaining paths, leaving a functionally inconsistent intermediate kernel and breaking git bisectability. A generic preference for fewer patches is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The initial RFC says patch 4 changes only part and later patches fix other paths; Vlastimil says this creates a broken bisect point."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Prerequisites then coherent switchover",
+                "description": "Use behavior-preserving prerequisite commits followed by one commit switching all affected allocation, free, and movement paths to delayed freezing.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose behavior-preserving prerequisite commits, such as allocation reflow, get_partial() return-type changes, __slab_free() preparation, and freeze_slab(), followed by one coherent commit that switches every affected allocation, free, and partial-slab movement path to delayed freezing.",
+                "revision_reason": "Each commit must remain usable for git bisect while keeping the semantic switchover reviewable.",
+                "unresolved_reason": "",
+                "evidence": "Vlastimil requests preparatory patches plus one complete switchover; Chengming agrees and v3-v5 adopt that structure."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Accurate transfer terminology",
+            "description": "Correction of helper names and comments that falsely describe CPU-partial transfers as unfreezing.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Obsolete unfreeze terminology",
+                "description": "Identify that unfreeze_partials and comments such as 'just frozen' become false once CPU-partial slabs remain unfrozen.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that after CPU-partial slabs cease to be frozen, helper names and comments such as unfreeze_partials and 'just frozen' become semantically false and misrepresent a transfer that no longer changes frozen state. A generic wording complaint is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "The author notes that the functions no longer unfreeze anything and proposes a cleanup; review also catches stale acquire/frozen wording."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Rename partial transfer helpers",
+                "description": "Rename the family to put_partials and __put_partials, and describe transfer of unfrozen CPU-partial slabs without claiming an unfreeze.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose renaming the unfreeze_partials helper family to put_partials, using __put_partials for the internal multi-node worker, and updating transfer comments to describe placing unfrozen CPU-partial slabs on per-node partial lists without claiming an unfreeze operation.",
+                "revision_reason": "The new names and comments accurately describe list transfer under the delayed-freezing design.",
+                "unresolved_reason": "",
+                "evidence": "V4 adds the put_partials rename; Vlastimil prefers __put_partials over put_partials_node and Chengming adopts it for v5."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Four technical themes group source issues; each issue retains its distinct gap-identification and revision criteria as immutable leaves."
+}

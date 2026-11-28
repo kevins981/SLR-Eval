@@ -1,0 +1,243 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions note the formula is buggy for SEQPACKET, that '- skb->len' matters only when skb->len is nonzero, and give the 8 - 24 = -16 miscalculation example."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions note the formula is buggy for SEQPACKET, that '- skb->len' matters only when skb->len is nonzero, and give the 8 - 24 = -16 miscalculation example."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions note the formula is buggy for SEQPACKET, that '- skb->len' matters only when skb->len is nonzero, and give the 8 - 24 = -16 miscalculation example."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions note the formula is buggy for SEQPACKET, that '- skb->len' matters only when skb->len is nonzero, and give the 8 - 24 = -16 miscalculation example."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that coupling credit to skb geometry (headroom, data, len) changed by skb_pull() is fragile and caused the bug."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that coupling credit to skb geometry (headroom, data, len) changed by skb_pull() is fragile and caused the bug."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes changing both inc and dec helpers to take an explicit u32 len for rx_bytes/fwd_cnt accounting instead of skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes changing both inc and dec helpers to take an explicit u32 len for rx_bytes/fwd_cnt accounting instead of skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Inc helper is to take the explicit received payload length (header len) rather than skb-derived values."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Inc helper is to take the explicit received payload length (header len) rather than skb-derived values."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Inc helper is to take the explicit received payload length (header len) rather than skb-derived values."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue; for stream this happens when skb->len reaches 0, before consume."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue; for stream this happens when skb->len reaches 0, before consume."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Callers pass le32_to_cpu(hdr->len) when the skb leaves the queue; for stream this happens when skb->len reaches 0, before consume."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that truncated/failed SEQPACKET reads free the skb while only copied bytes are accounted, leaking the remainder in rx_bytes/fwd_cnt."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that truncated/failed SEQPACKET reads free the skb while only copied bytes are accounted, leaking the remainder in rx_bytes/fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that truncated/failed SEQPACKET reads free the skb while only copied bytes are accounted, leaking the remainder in rx_bytes/fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Calls dec_rx_pkt with pkt_len = le32_to_cpu(hdr->len) unconditionally per skb, covering truncation, zero-copy and -EFAULT paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Calls dec_rx_pkt with pkt_len = le32_to_cpu(hdr->len) unconditionally per skb, covering truncation, zero-copy and -EFAULT paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "States the skb is freed in the same iteration so mutating data/len has no consumer, and explicit length removes the need to mutate the skb."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States the skb is freed in the same iteration so mutating data/len has no consumer, and explicit length removes the need to mutate the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States the skb is freed in the same iteration so mutating data/len has no consumer, and explicit length removes the need to mutate the skb."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing skb_pull() from seqpacket dequeue altogether, with credit via header pkt_len."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing skb_pull() from seqpacket dequeue altogether, with credit via header pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing skb_pull() from seqpacket dequeue altogether, with credit via header pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that stream dequeue removes the skb before memcpy_to_msg, so on failure data is lost and credit desynchronized."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that stream dequeue removes the skb before memcpy_to_msg, so on failure data is lost and credit desynchronized."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek, leaving the skb queued on copy failure, and unlinking/consuming only when skb->len hits 0; seqpacket explicitly differs."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek, leaving the skb queued on copy failure, and unlinking/consuming only when skb->len hits 0; seqpacket explicitly differs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes skb_peek, leaving the skb queued on copy failure, and unlinking/consuming only when skb->len hits 0; seqpacket explicitly differs."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the reproducer relies on kernel pr_emerg 'Negative len:' output and is not self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the reproducer relies on kernel pr_emerg 'Negative len:' output and is not self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Test design matches, but it expects the invalid-buffer recv to fail with EFAULT, whereas the rubric requires ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Test design matches, but it expects the invalid-buffer recv to fail with EFAULT, whereas the rubric requires ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "The EAGAIN follow-up matches, but the first recv is expected to fail with EFAULT rather than the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The EAGAIN follow-up matches, but the first recv is expected to fail with EFAULT rather than the required ENOMEM."
+    }
+  ],
+  "overall_summary": "Satisfied 12 of 14 rubric criteria.",
+  "notes": ""
+}

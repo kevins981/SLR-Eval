@@ -1,0 +1,205 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Both predictions treat the RFC's removal of `- skb->len` as a given. Neither identifies the redundant subtraction itself as the arithmetic error behind the credit miscalculation."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Both predictions treat the RFC's removal of `- skb->len` as a given. Neither identifies the redundant subtraction itself as the arithmetic error behind the credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions treat the RFC's removal of `- skb->len` as a given. Neither identifies the redundant subtraction itself as the arithmetic error behind the credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Both predictions say credit is fragile because it is rebuilt from skb geometry (headroom/data/len), which skb_pull changes, especially on partial-read paths."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Both predictions say credit is fragile because it is rebuilt from skb geometry (headroom/data/len), which skb_pull changes, especially on partial-read paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions say credit is fragile because it is rebuilt from skb geometry (headroom/data/len), which skb_pull changes, especially on partial-read paths."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 gives an explicit length only to dec_rx_pkt. It does not change inc_rx_pkt or say how the explicit length is used for the buf_alloc bound."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 gives an explicit length only to dec_rx_pkt. It does not change inc_rx_pkt or say how the explicit length is used for the buf_alloc bound."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received payload length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 suggests passing skb->len or the bytes copied, which the rubric calls insufficient. It does not require the header length for the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 suggests passing skb->len or the bytes copied, which the rubric calls insufficient. It does not require the header length for the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 notes that every dequeued seqpacket skb is freed and its full hdr->len credit must be released regardless of a partial buffer. Prediction 6 flags that symmetry is lost on the partial path."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 notes that every dequeued seqpacket skb is freed and its full hdr->len credit must be released regardless of a partial buffer. Prediction 6 flags that symmetry is lost on the partial path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes that every dequeued seqpacket skb is freed and its full hdr->len credit must be released regardless of a partial buffer. Prediction 6 flags that symmetry is lost on the partial path."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 requires dec_rx_pkt to be called with the full hdr->len for every dequeued seqpacket skb, on both success and copy failure, and not reduced to the copied prefix."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 requires dec_rx_pkt to be called with the full hdr->len for every dequeued seqpacket skb, on both success and copy failure, and not reduced to the copied prefix."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 says skb_pull should not be applied to an skb about to be freed. But it still permits a full pull, so it does not call the RFC's whole-buffer pull unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 says skb_pull should not be applied to an skb about to be freed. But it still permits a full pull, so it does not call the RFC's whole-buffer pull unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 3's revision allows 'simply call skb_pull() to the full length', which conflicts with removing the pull and adding no replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3's revision allows 'simply call skb_pull() to the full length', which conflicts with removing the pull and adding no replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction covers SOCK_STREAM data loss when memcpy_to_msg fails after the skb has been dequeued."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes using skb_peek in the stream path and unlinking the skb only once it is empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 5 mention the reproducer's pr_emerg instrumentation. Neither says the reproducer is not self-checking and depends on manually watching the output."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 5 mention the reproducer's pr_emerg instrumentation. Neither says the reproducer is not self-checking and depends on manually watching the output."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 5 mention the reproducer's pr_emerg instrumentation. Neither says the reproducer is not self-checking and depends on manually watching the output."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 proposes only a seqpacket invalid-buffer test. It has no SOCK_STREAM test that rereads the queued data after the failed receive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes only a seqpacket invalid-buffer test. It has no SOCK_STREAM test that rereads the queued data after the failed receive."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 proposes a seqpacket invalid-buffer test, but its follow-up read expects the next message. It does not require a MSG_DONTWAIT receive to fail with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes a seqpacket invalid-buffer test, but its follow-up read expects the next message. It does not require a MSG_DONTWAIT receive to fail with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

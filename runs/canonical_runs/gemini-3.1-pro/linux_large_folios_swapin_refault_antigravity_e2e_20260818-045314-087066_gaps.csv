@@ -1,0 +1,8 @@
+id,deficiency
+1,"Subject: do_swap_page PMD and VMA boundary limits. Deficiency: Mapping backwards to the start of the unaligned large folio can cross PMD or VMA boundaries, causing page table underflows (`vmf->pte - page_idx`) and mapping outside the VMA."
+2,"Subject: Folio reference counting for batch mapping. Deficiency: Mapping `nr` pages requires `nr` references to the folio. `do_swap_page` starts with 1 reference from `swap_cache_get_folio()`, so mapping a batch without adding references will cause refcount underflow and use-after-free."
+3,"Subject: Rmap accounting. Deficiency: `do_swap_page` calls `folio_add_anon_rmap_pte` which only increments the mapcount for a single page, resulting in incorrect mapcounts for the rest of the batch."
+4,"Subject: MM counters update. Deficiency: The anonymous memory and swap entry counters are only adjusted by 1 (`inc_mm_counter` / `dec_mm_counter`), under-accounting the batched pages."
+5,"Subject: arch_do_swap_page hook loop. Deficiency: `arch_do_swap_page` is invoked once for the faulting page, leaving the other pages in the batch without architecture-specific PTE notifications (e.g. SPARC TLB updates)."
+6,"Subject: swap_free_nr size argument limit. Deficiency: If the batch mapping is truncated (e.g. by VMA/PMD boundaries) and maps `nr < folio_nr_pages(folio)` pages, freeing the entire folio's swap entries via `swap_free_nr(entry, folio_nr_pages(folio))` corrupts the unmapped swap entries."
+7,"Subject: Per-PTE soft-dirty and uffd-wp bits. Deficiency: If batching applies the faulting `vmf->orig_pte`'s soft-dirty and uffd-wp bits to the entire batch, it will corrupt the individual state of the other PTEs."

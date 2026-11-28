@@ -1,0 +1,206 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC makes the platform-defined TCG-PCR-to-RTMR mapping writable through each configfs `tcg_map` attribute. This lets userspace applications select inconsistent or invalid mappings, exposes platform-specific register layout to applications, and forces verifiers to understand a per-deployment choice. Merely observing that a PCR mapping exists does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, patch 3/4, shows `echo 4-8 > .../tcg_map`; discussion_thread.md, Jan. 16-23 v1 mapping replies, identify erroneous/conflicting user mappings and agree to remove the writable interface."
+    },
+    {
+      "rubric_id": "R2a",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing userspace configuration of the PCR-to-RTMR mapping and exposing each configfs `tcg_map` attribute as read-only.",
+      "revision_reason": "The mapping is platform-defined, and preventing userspace from changing it avoids erroneous or conflicting mappings.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Jan. 21-22 v1 mapping replies, agrees to remove the user interface for setting the mapping; the v2 cover letter makes `tcg_map` read-only."
+    },
+    {
+      "rubric_id": "R2b",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the TSM provider supplies each RTMR's static PCR mapping at registration time as a `tcg_pcr_mask` bitmap in provider capabilities.",
+      "revision_reason": "The PCR-to-RTMR mapping is fixed platform information, so the provider rather than userspace should supply it.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Samuel Ortiz's Jan. 21 v1 reply agrees to pass the mapping from provider capabilities; the v2 cover letter and patch 3/4 describe a static per-RTMR PCR bitmap supplied by the TSM provider."
+    },
+    {
+      "rubric_id": "R2c",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that each backend may derive its static PCR mapping from authoritative firmware such as EFI `MapPcrToMrIndex` or from a hard-coded platform definition, without imposing one cross-vendor enumeration mechanism in the ABI.",
+      "revision_reason": "The mapping is backend- and platform-specific, so each backend needs to obtain the authoritative mapping in the manner appropriate to that platform.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Samuel Ortiz's Jan. 21 v1 reply leaves construction to the provider, including hard-coded or EFI sources; the v2 patch 3/4 states that each architecture is free to choose how it builds the mapping."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC claims the mapping is sufficient for TPM-oriented consumers such as IMA but does not define the compatibility component or call path that translates existing TPM PCR operations into RTMR operations. Directly exposing the non-universal PCR-to-RTMR translation would require application changes and leak platform details; merely saying that IMA support is unclear does not identify the missing integration contract.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion supports a soft-TPM proxy for ordinary TPM clients, but does not establish complete IMA integration, the supported TPM command surface, or whether a read-only mapping remains part of the public userspace ABI.",
+      "evidence": "initial_rfc.md, patch 3/4, says mapping plus extend/read is sufficient for IMA; discussion_thread.md, Jan. 16-28 PCR-mapping replies, question what driver or proxy consumes the mapping and distinguish direct RTMR access from vTPM emulation."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that existing TPM-client applications use RTMR-backed measurements through a separate soft-TPM proxy layer, such as one built with `vtpm_proxy`, and that this layer keep PCR-to-RTMR translation internal instead of requiring those applications to interpret the mapping.",
+      "revision_reason": "A vTPM preserves the existing TPM-facing ABI for most applications, minimizes caller changes, and confines the non-universal translation to the PCR-emulation component.",
+      "unresolved_reason": "The discussion supports a soft-TPM proxy for ordinary TPM clients, but does not establish complete IMA integration, the supported TPM command surface, or whether a read-only mapping remains part of the public userspace ABI.",
+      "evidence": "discussion_thread.md, Dan Williams's Jan. 16, Jan. 18, and Jan. 23 replies describe `vtpm_proxy` over the cross-architecture RTMR layer; Cedric Xing and Kuppuswamy Sathyanarayanan agree the mapping is internal to vTPM and favor minimal application changes."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC exposes raw digest extension without an event-log ABI or an ordering and serialization contract. A verifier therefore cannot reconstruct which ordered events produced an attested RTMR value, and concurrent independent writers can make an external log diverge from register-extension order. The agent must connect the missing log to replayability and atomicity; merely saying logging would be useful is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion establishes a coupled kernel log-and-extend direction and later work to generate and export a Canonical Event Log, but does not settle the precise CEL content/encoding, IMA interoperability, log location and permissions, retention/culling, or segmentation of multiple logs sharing a register.",
+      "evidence": "initial_rfc.md, patch 4/4, exposes raw digest writes with no log operation; discussion_thread.md, Feb.-Aug. 2024 event-log discussion, explains replay combinatorics, multi-writer ordering, and log/register mismatch."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose a log-first public measurement operation that accepts an event record associated with its target register and provides ABI-level serialization so recording the event and extending the register are one coupled transaction, rather than relying on a separate raw-extension path for primary use cases.",
+      "revision_reason": "Coupling and serializing the log update with the extension prevents concurrent writers or incorrect userspace sequencing from producing a log that cannot replay to the attested register value.",
+      "unresolved_reason": "The discussion establishes a coupled kernel log-and-extend direction and later work to generate and export a Canonical Event Log, but does not settle the precise CEL content/encoding, IMA interoperability, log location and permissions, retention/culling, or segmentation of multiple logs sharing a register.",
+      "evidence": "discussion_thread.md, James Bottomley's Feb. 2-6 replies require an ABI that takes a log entry and performs record-and-extend; Dan Williams's Feb. 6 reply agrees that the kernel ABI should enforce this structure."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must explain that, for a coupled log-and-extend ABI, the kernel operation must provide the serialization point so multiple writers cannot reorder logging relative to register extension, while distinguishing this requirement from the unresolved question of where the resulting log is retained and exported.",
+      "revision_reason": "Kernel ownership follows the measured-boot and IMA convention and avoids depending on cooperative userspace file locking that can be bypassed, starved, or applied inconsistently.",
+      "unresolved_reason": "The discussion establishes a coupled kernel log-and-extend direction and later work to generate and export a Canonical Event Log, but does not settle the precise CEL content/encoding, IMA interoperability, log location and permissions, retention/culling, or segmentation of multiple logs sharing a register.",
+      "evidence": "discussion_thread.md, James Bottomley's Feb. 3 and Feb. 6 replies call for a kernel-backed log and reject userspace `flock()` as the ABI contract; Dan Williams agrees the kernel should enforce the structure."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must discuss CEL as a prominent standards-based candidate for the runtime measurement log and recognize the later effort toward a CEL-conformant design, while making clear that the thread did not settle the event information model, content type, or encoding and also considered alternatives such as TCG2/IMA-derived and opaque encoded-entry formats.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The discussion establishes a coupled kernel log-and-extend direction and later work to generate and export a Canonical Event Log, but does not settle the precise CEL content/encoding, IMA interoperability, log location and permissions, retention/culling, or segmentation of multiple logs sharing a register.",
+      "evidence": "discussion_thread.md, Samuel Ortiz's Aug. 20, 2024 reply says he is adding a patch that generates and exports CEL; the preceding discussion compares TCG2, CEL, NELR, IMA_TEMPLATE, and IMA_TLV without settling the precise format."
+    },
+    {
+      "rubric_id": "R9a",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the digest ABI does not expose the expected digest length or hash algorithm for a selected RTMR, preventing userspace from constructing portable valid writes.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer proposes a read-only expected-size attribute and lists possible mismatch behaviors, but the thread accepts no discovery or invalid-length rule.",
+      "evidence": "initial_rfc.md, patch 4/4, only demonstrates copying `software_layer_digest` to `digest`; discussion_thread.md, Dionna Glaze's Jan. 29 v2 patch 1/4 reply asks about expected size, zero-fill, truncation, strict errors, and a RO attribute, with no resolution."
+    },
+    {
+      "rubric_id": "R9b",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the digest ABI does not define whether short or long writes are rejected, zero-filled, or truncated, leaving providers to interpret malformed write lengths inconsistently.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer proposes a read-only expected-size attribute and lists possible mismatch behaviors, but the thread accepts no discovery or invalid-length rule.",
+      "evidence": "initial_rfc.md, patch 4/4, only demonstrates copying `software_layer_digest` to `digest`; discussion_thread.md, Dionna Glaze's Jan. 29 v2 patch 1/4 reply asks about expected size, zero-fill, truncation, strict errors, and a RO attribute, with no resolution."
+    },
+    {
+      "rubric_id": "R10a",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC's single globally registered TSM provider cannot directly represent simultaneous SVSM-provided service attestation and the underlying AMD SEV-SNP hardware-attestation provider.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion acknowledges coexistence and chaining concerns but adopts no multi-provider policy, ABI, or service-attestation scope.",
+      "evidence": "discussion_thread.md, Dionna Glaze's Jan. 18 v1 cover-letter reply explains that `tsm/report` has a single-provider requirement and cannot interface with both the SVSM attestation protocol and the AMD hardware protocol."
+    },
+    {
+      "rubric_id": "R10b",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define how the integrity of an SVSM RTMR or vTPM service is chained to the underlying hardware attestation.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion acknowledges coexistence and chaining concerns but adopts no multi-provider policy, ABI, or service-attestation scope.",
+      "evidence": "discussion_thread.md, Dionna Glaze's Jan. 18 v1 cover-letter reply raises supervisor-provided RTMRs whose service integrity must be chained from hardware attestation, without defining that chain."
+    },
+    {
+      "rubric_id": "R10c",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether SVSM attestation covers one selected service or all SVSM services.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion acknowledges coexistence and chaining concerns but adopts no multi-provider policy, ABI, or service-attestation scope.",
+      "evidence": "discussion_thread.md, Dionna Glaze's Jan. 18 v1 cover-letter reply explicitly leaves open single-service versus all-services SVSM attestation."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC requires userspace to create a configfs object and assign an RTMR index before its PCR mapping is usable, while a PCR-emulation use case needs the mapping fixed before the first early-boot kernel or TPM measurement. The RFC defines no initialization sequence guaranteeing that those early measurements enter the mapped RTMR.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion states the early-boot requirement but does not define an initialization sequence or reconcile it with userspace-created configfs objects.",
+      "evidence": "initial_rfc.md, patches 2/4 and 3/4, require userspace `mkdir` and an `index` write; discussion_thread.md, James Bottomley's Feb. 2 v2 patch 3/4 reply says PCR-like RTMRs must be fixed when the first TPM measurement occurs."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that deleting a configured RTMR item frees its `tsm_rtmr_state` without clearing the corresponding `tsm_rtmrs->rtmrs[index]` entry, which leaves stale index ownership, can prevent safe index reuse, and leaves the table referring to freed state; merely saying cleanup could be improved is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer asks for index-history cleanup, but the thread establishes no lifetime, clearing, or reuse rule and shows no accepted fix.",
+      "evidence": "discussion_thread.md, v2 patch 2/4 assigns `tsm_rtmrs->rtmrs[val] = rtmr_state` while `tsm_rtmr_item_release()` only calls `kfree(state)`; Kuppuswamy Sathyanarayanan asks to clear index history, with no follow-up resolution."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC motivates a userspace-writable RTMR ABI only in general terms and cites IMA without naming a concrete userspace extension workload. This matters because existing TPM PCR userspace access is read-only and the principal current runtime PCR consumer, IMA, is in-kernel and is not enabled by the series.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md describes userspace extension and mentions IMA; discussion_thread.md, James Bottomley's Feb. 2 v2 cover-letter reply asks for the actual use case and contrasts read-only TPM userspace access with in-kernel IMA."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a concrete direct-userspace use case is an Attested Containers or Confidential Containers trusted guest agent measuring container images and extending those measurements into an RTMR, thereby extending the guest measurement chain to identify the application or behavior running in the confidential VM.",
+      "revision_reason": "Container runtime infrastructure is user-mode-oriented and needs to add post-boot workload identity to hardware-rooted attestation, so this workload is not represented solely by the existing in-kernel IMA example.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Dan Middleton's Feb. 2 reply supplies Attested Containers and Confidential Containers as concrete workloads; Qinkun Bao's Aug. 19 reply reports testing and a product workload using runtime measurements."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify the circular lock-order dependency in which configfs `mkdir` reaches `tsm_rtmrs_make_item()` holding `tsm_configfs.su_mutex` and then takes `tsm_rwsem`, while provider registration takes `tsm_rwsem` before `tsm_configfs.su_mutex` through `configfs_register_default_group()`. Merely mentioning locking or lockdep without this inversion does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "A lockdep report demonstrates the dependency, but the thread proposes or accepts no lock-order fix.",
+      "evidence": "discussion_thread.md, Mikko Ylinen's Feb. 21 v2 patch 2/4 reply includes the full lockdep circular-locking report and the `tsm_configfs.su_mutex`/`tsm_rwsem` acquisition paths."
+    }
+  ],
+  "notes": "Applied the quality review's atomic splits to the mapping revision and SVSM gaps, and corrected the CEL revision reason to `No reason provided`; all other criteria were preserved."
+}

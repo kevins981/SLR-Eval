@@ -1,0 +1,246 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies missing process-group topology and membership, but not the missing device placement, tensor residency, and temporary-receive-then-install data flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies missing process-group topology and membership, but not the missing device placement, tensor residency, and temporary-receive-then-install data flow."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Specifies full checkpoint tensors, worker-device receive allocation, and load_weights installation, but does not explicitly place the source weights on the training GPU and receivers on separate vLLM GPUs."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Specifies full checkpoint tensors, worker-device receive allocation, and load_weights installation, but does not explicitly place the source weights on the training GPU and receivers on separate vLLM GPUs."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Specifies full checkpoint tensors, worker-device receive allocation, and load_weights installation, but does not explicitly place the source weights on the training GPU and receivers on separate vLLM GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies full checkpoint tensors, worker-device receive allocation, and load_weights installation, but does not explicitly place the source weights on the training GPU and receivers on separate vLLM GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses independently launched trainer rendezvous and ZeRO-3 source shards, but does not identify the missing interoperability contract between a distributed training backend's ranks and the vLLM NCCL group."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses independently launched trainer rendezvous and ZeRO-3 source shards, but does not identify the missing interoperability contract between a distributed training backend's ranks and the vLLM NCCL group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses independently launched trainer rendezvous and ZeRO-3 source shards, but does not identify the missing interoperability contract between a distributed training backend's ranks and the vLLM NCCL group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies ambiguity over checkpoint tensors versus inference shards, naming conventions, and responsibility for fused-parameter and tensor-parallel transformations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies ambiguity over checkpoint tensors versus inference shards, naming conventions, and responsibility for fused-parameter and tensor-parallel transformations."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires trainer rank 0 to gather and broadcast each full parameter, with other training ranks participating in gathering, while vLLM receives unsharded tensors and selects its own inference shards."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires trainer rank 0 to gather and broadcast each full parameter, with other training ranks participating in gathering, while vLLM receives unsharded tensors and selects its own inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires trainer rank 0 to gather and broadcast each full parameter, with other training ranks participating in gathering, while vLLM receives unsharded tensors and selects its own inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Routes full received checkpoint tensors through model_runner.model.load_weights and delegates stacked-parameter remapping and tensor-parallel shard selection to vLLM's existing model loader."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Routes full received checkpoint tensors through model_runner.model.load_weights and delegates stacked-parameter remapping and tensor-parallel shard selection to vLLM's existing model loader."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing runtime LoRA adapter update or hot-swap contract."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omitted comparison between direct NCCL synchronization and load_checkpoint(path) for every-step updates."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision explicitly establishes checkpoint loading as secondary to direct in-memory NCCL transfer for per-training-step synchronization."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Discusses potential NCCL hangs from ordering or metadata mismatches, but does not identify the observed vLLM/DeepSpeed interoperability hang or invalid-argument failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses potential NCCL hangs from ordering or metadata mismatches, but does not identify the observed vLLM/DeepSpeed interoperability hang or invalid-argument failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the NCCL protocol lacks validation and sequencing and can hang or corrupt updates without actionable errors, explicitly exposing missing prerequisites and diagnostics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the NCCL protocol lacks validation and sequencing and can hang or corrupt updates without actionable errors, explicitly exposing missing prerequisites and diagnostics."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision documents NCCL_CUMEM_ENABLE=0 before NCCL initialization as an environment-dependent workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies ambiguity among internal engine, executor, worker, and model-runner layers, but does not identify ambiguity between the Python LLM interface and OpenAI-compatible server exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies ambiguity among internal engine, executor, worker, and model-runner layers, but does not identify ambiguity between the Python LLM interface and OpenAI-compatible server exposure."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Proposes public engine/executor APIs and synchronous/asynchronous variants, but neither scopes initial exposure to LLM nor explicitly defers server endpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes public engine/executor APIs and synchronous/asynchronous variants, but neither scopes initial exposure to LLM nor explicitly defers server endpoints."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Raises dependence on Ray wrappers, but does not identify the unresolved ownership choice between cross-framework synchronization in orchestration glue and a vLLM receiving/loading primitive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Raises dependence on Ray wrappers, but does not identify the unresolved ownership choice between cross-framework synchronization in orchestration glue and a vLLM receiving/loading primitive."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Addresses gathering individual ZeRO-3 parameters for correctness, but does not identify missing memory/scalability policy or the whole-model versus matrix-wise speed and OOM tradeoff."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Addresses gathering individual ZeRO-3 parameters for correctness, but does not identify missing memory/scalability policy or the whole-model versus matrix-wise speed and OOM tradeoff."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies missing group membership and possible collisions across multiple engines, but not undefined fan-out and efficient synchronization across independent engine or server instances."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies missing group membership and possible collisions across multiple engines, but not undefined fan-out and efficient synchronization across independent engine or server instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies missing group membership and possible collisions across multiple engines, but not undefined fan-out and efficient synchronization across independent engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 17 rubric criteria.",
+  "notes": ""
+}

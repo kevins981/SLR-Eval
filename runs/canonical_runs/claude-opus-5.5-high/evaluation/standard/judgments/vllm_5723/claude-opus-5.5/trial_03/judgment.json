@@ -1,0 +1,240 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions note that the receive buffer and group rank layout are unspecified. They do not identify the missing device placement or the source/receive tensor flow as one topology gap."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions note that the receive buffer and group rank layout are unspecified. They do not identify the missing device placement or the source/receive tensor flow as one topology gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions note that the receive buffer and group rank layout are unspecified. They do not identify the missing device placement or the source/receive tensor flow as one topology gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they specify the full HF-format broadcast into a torch.empty(shape, dtype, cuda) temporary buffer on each worker. Each worker then calls model.load_weights to update the resident model."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they specify the full HF-format broadcast into a torch.empty(shape, dtype, cuda) temporary buffer on each worker. Each worker then calls model.load_weights to update the resident model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they specify the full HF-format broadcast into a torch.empty(shape, dtype, cuda) temporary buffer on each worker. Each worker then calls model.load_weights to update the resident model."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC never explains how one NCCL group spans the trainer and vLLM workers, given their existing default groups. It also notes missing rank assignment, rendezvous parameters and which side creates the group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC never explains how one NCCL group spans the trainer and vLLM workers, given their existing default groups. It also notes missing rank assignment, rendezvous parameters and which side creates the group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC leaves unspecified how full HF tensors are TP-sliced, how PP ranks handle parameters, and how stacked q/k/v and gate/up names are remapped."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC leaves unspecified how full HF tensors are TP-sliced, how PP ranks handle parameters, and how stacked q/k/v and gate/up names are remapped."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Says workers receive the full unsharded tensor from trainer rank 0. It does not mention gathering on the training side or gathering one parameter at a time to stay within memory limits."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Says workers receive the full unsharded tensor from trainer rank 0. It does not mention gathering on the training side or gathering one parameter at a time to stay within memory limits."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says workers receive the full unsharded tensor from trainer rank 0. It does not mention gathering on the training side or gathering one parameter at a time to stay within memory limits."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Routes received full tensors through model.load_weights so the existing weight_loader handles TP slicing and stacked remapping. This avoids a second resharding implementation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Routes received full tensors through model.load_weights so the existing weight_loader handles TP slicing and stacked remapping. This avoids a second resharding implementation."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses LoRA adapter updates or hot-swapping."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint(path) alternative or the tradeoff between disk loading and direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction positions disk or checkpoint loading as secondary to in-memory NCCL transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the vLLM/DeepSpeed NCCL hang or the Cuda 'invalid argument' failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Proposes a pluggable transport for colocated setups where NCCL cannot work. It does not identify missing NCCL prerequisites, diagnostics or fallback behavior for failures in general."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a pluggable transport for colocated setups where NCCL cannot work. It does not identify missing NCCL prerequisites, diagnostics or fallback behavior for failures in general."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that the RFC does not say whether the update API is exposed through the OpenAI-compatible server or which API layer owns it."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that the RFC does not say whether the update API is exposed through the OpenAI-compatible server or which API layer owns it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that the RFC does not say whether the update API is exposed through the OpenAI-compatible server or which API layer owns it."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Limits the capability to the offline LLM/engine API and keeps it off the OpenAI-compatible HTTP server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Limits the capability to the offline LLM/engine API and keeps it off the OpenAI-compatible HTTP server."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Questions whether RL-specific synchronization belongs in vLLM core. It proposes that vLLM expose only a generic worker hook, leaving the transport to each framework."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Questions whether RL-specific synchronization belongs in vLLM core. It proposes that vLLM expose only a generic worker hook, leaving the transport to each framework."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Raises the overhead of per-parameter granularity and the need for buffer headroom. It does not identify the tradeoff where whole-model gathering is faster but can OOM on 70B models."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Raises the overhead of per-parameter granularity and the need for buffer headroom. It does not identify the tradeoff where whole-model gathering is faster but can OOM on 70B models."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Raises the overhead of per-parameter granularity and the need for buffer headroom. It does not identify the tradeoff where whole-model gathering is faster but can OOM on 70B models."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC does not define group numbering, world size or init ordering across multiple engines. It proposes a fan-out membership scheme."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC does not define group numbering, world size or init ordering across multiple engines. It proposes a fan-out membership scheme."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 17 rubric criteria.",
+  "notes": ""
+}

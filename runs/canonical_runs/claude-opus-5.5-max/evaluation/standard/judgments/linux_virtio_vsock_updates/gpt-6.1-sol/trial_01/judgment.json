@@ -1,0 +1,218 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the original subtraction's erroneous result as 2*copied - pkt_len, potentially negative, and connects it to incorrect SEQPACKET credit accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the original subtraction's erroneous result as 2*copied - pkt_len, potentially negative, and connects it to incorrect SEQPACKET credit accounting."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies reliance on mutable skb headroom and pulled bytes, explaining that credit depends on how much skb_pull() has consumed rather than a stable packet length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies reliance on mutable skb headroom and pulled bytes, explaining that credit depends on how much skb_pull() has consumed rather than a stable packet length."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Replaces skb-derived accounting with explicit u32 len arguments to both helpers, making that immutable length the source for receive-credit accounting and symmetric enqueue/dequeue updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Replaces skb-derived accounting with explicit u32 len arguments to both helpers, making that immutable length the source for receive-credit accounting and symmetric enqueue/dequeue updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies passing the header-declared payload length to the explicit-length increment helper when queuing the skb, establishing the receive-time quantity used for enqueue accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies passing the header-declared payload length to the explicit-length increment helper when queuing the skb, establishing the receive-time quantity used for enqueue accounting."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires releasing the full header payload length only when the stream skb's last byte is consumed, before consuming the skb, rather than accounting merely the final read's copied bytes."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires releasing the full header payload length only when the stream skb's last byte is consumed, before consuming the skb, rather than accounting merely the final read's copied bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires releasing the full header payload length only when the stream skb's last byte is consumed, before consuming the skb, rather than accounting merely the final read's copied bytes."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that truncated SEQPACKET reads discard remaining data while copied-byte accounting leaks pkt_len - copied credit, leaving rx_bytes charged and failing to advance fwd_cnt for discarded bytes."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that truncated SEQPACKET reads discard remaining data while copied-byte accounting leaks pkt_len - copied credit, leaving rx_bytes charged and failing to advance fwd_cnt for discarded bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that truncated SEQPACKET reads discard remaining data while copied-byte accounting leaks pkt_len - copied credit, leaving rx_bytes charged and failing to advance fwd_cnt for discarded bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires header-derived pkt_len accounting for every dequeued SEQPACKET skb immediately before kfree_skb(), explicitly including successful copies, failed copies, truncation, and skipped fragments."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires header-derived pkt_len accounting for every dequeued SEQPACKET skb immediately before kfree_skb(), explicitly including successful copies, failed copies, truncation, and skipped fragments."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires header-derived pkt_len accounting for every dequeued SEQPACKET skb immediately before kfree_skb(), explicitly including successful copies, failed copies, truncation, and skipped fragments."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the whole-buffer pull as state mutation solely for the accounting formula, unnecessary because each SEQPACKET skb is used once and immediately freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the whole-buffer pull as state mutation solely for the accounting formula, unnecessary because each SEQPACKET skb is used once and immediately freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly removes skb_pull() altogether from virtio_transport_seqpacket_do_dequeue(), with credit supplied by pkt_len and no replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly removes skb_pull() altogether from virtio_transport_seqpacket_do_dequeue(), with credit supplied by pkt_len and no replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the omitted stream copy-failure case: premature dequeue leaves unread bytes lost and the skb leaked, while rx_bytes remains inconsistent with the queue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the omitted stream copy-failure case: premature dequeue leaves unread bytes lost and the skb leaked, while rx_bytes remains inconsistent with the queue."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies skb_peek(), retaining the stream skb and unread position on copy failure, and unlinking, releasing full credit, and consuming only when empty. The fix is explicitly stream-specific."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies skb_peek(), retaining the stream skb and unread position on copy failure, and unlinking, releasing full credit, and consuming only when empty. The fix is explicitly stream-specific."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly states that the reproducer only exposes Negative len through kernel debug logging and that vsock_test still passes on a buggy kernel, identifying the missing automated pass/fail check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly states that the reproducer only exposes Negative len through kernel debug logging and that vsock_test still passes on a buggy kernel, identifying the missing automated pass/fail check."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes a vsock_test.c stream case that queues a message, requires invalid-buffer recv() to fail with ENOMEM, then verifies a valid-buffer receive returns the full queued message."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a vsock_test.c stream case that queues a message, requires invalid-buffer recv() to fail with ENOMEM, then verifies a valid-buffer receive returns the full queued message."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes the SEQPACKET counterpart requiring invalid-buffer recv() to return -1 with ENOMEM, followed by a valid-buffer MSG_DONTWAIT receive failing with EAGAIN because the record was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes the SEQPACKET counterpart requiring invalid-buffer recv() to return -1 with ENOMEM, followed by a valid-buffer MSG_DONTWAIT receive failing with EAGAIN because the record was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,490 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 critiques page->_mapcount overlay and naming confusion, but does not identify that adding a slab-specific flag container for a single boolean introduces unnecessary complexity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 critiques page->_mapcount overlay and naming confusion, but does not identify that adding a slab-specific flag container for a single boolean introduces unnecessary complexity."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 addresses the mapcount representation, but fails to identify the boot-cache initialization hole where slabs bypass allocate_slab() and trigger ___add_partial warnings during boot."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 addresses the mapcount representation, but fails to identify the boot-cache initialization hole where slabs bypass allocate_slab() and trigger ___add_partial warnings during boot."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 proposes reusing PG_workingset for node-partial membership, and Prediction 7 specifies setting it on node-partial entry and clearing it on removal, including shrink discard lists."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 proposes reusing PG_workingset for node-partial membership, and Prediction 7 specifies setting it on node-partial entry and clearing it on removal, including shrink discard lists."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes reusing PG_workingset for node-partial membership, and Prediction 7 specifies setting it on node-partial entry and clearing it on removal, including shrink discard lists."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 notes missing specification for CONFIG_SLUB_CPU_PARTIAL=n, but fails to identify that get_partial_node() detaches slabs to put_cpu_partial(), causing unbounded slab leaks, OOM, or panics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 notes missing specification for CONFIG_SLUB_CPU_PARTIAL=n, but fails to identify that get_partial_node() detaches slabs to put_cpu_partial(), causing unbounded slab leaks, OOM, or panics."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 specifies that without CPU partial, get_partial_node() removes exactly one slab for the caller and never calls put_cpu_partial(), leaving additional slabs on the node partial list."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 specifies that without CPU partial, get_partial_node() removes exactly one slab for the caller and never calls put_cpu_partial(), leaving additional slabs on the node partial list."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the compile-time failure in ___slab_alloc() caused by unconditionally referencing slab->next and CPU-partial helpers when CONFIG_SLUB_CPU_PARTIAL is disabled."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes compiling the entire ___slab_alloc() loop that consumes, rejects, and returns CPU-partial slabs conditionally under CONFIG_SLUB_CPU_PARTIAL."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that patch 5 still calls acquire_slab() to freeze the first slab under n->list_lock and retains the cmpxchg failure workaround despite the contention-reduction goal."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that patch 5 still calls acquire_slab() to freeze the first slab under n->list_lock and retains the cmpxchg failure workaround despite the contention-reduction goal."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 proposes removing slabs under list_lock without freezing, returning the first slab for immediate allocation, putting extra slabs on CPU partial, and eliminating acquire_slab()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes removing slabs under list_lock without freezing, returning the first slab for immediate allocation, putting extra slabs on CPU partial, and eliminating acquire_slab()."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 9 discuss returning struct slab and debug/TINY paths, but fail to identify that returning freelist/object obstructs delayed freezing due to debug/TINY single-object requirements."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 9 discuss returning struct slab and debug/TINY paths, but fail to identify that returning freelist/object obstructs delayed freezing due to debug/TINY single-object requirements."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 9 discuss returning struct slab and debug/TINY paths, but fail to identify that returning freelist/object obstructs delayed freezing due to debug/TINY single-object requirements."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 specifies changing get_partial to return struct slab instead of a freelist, but omits partial_context.object for returning the single object in debug/TINY paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies changing get_partial to return struct slab instead of a freelist, but omits partial_context.object for returning the single object in debug/TINY paths."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 propose using a freeze_slab helper outside list_lock to atomically set inuse=objects, frozen=1, and detach the freelist before installing the slab as active c->slab."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 propose using a freeze_slab helper outside list_lock to atomically set inuse=objects, frozen=1, and detach the freelist before installing the slab as active c->slab."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 4 propose using a freeze_slab helper outside list_lock to atomically set inuse=objects, frozen=1, and detach the freelist before installing the slab as active c->slab."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that patch 4 changes only part of partial-slab movement and relies on subsequent patches to fix other paths, creating broken intermediate states that violate assertions and break bisection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that patch 4 changes only part of partial-slab movement and relies on subsequent patches to fix other paths, creating broken intermediate states that violate assertions and break bisection."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 proposes behavior-preserving preparatory commits (tracking, __slab_free prep, get_partial refactor/freeze_slab), followed by a single commit switching get_partial_node, put_cpu_partial, and cpu-partial flush to unfrozen slabs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes behavior-preserving preparatory commits (tracking, __slab_free prep, get_partial refactor/freeze_slab), followed by a single commit switching get_partial_node, put_cpu_partial, and cpu-partial flush to unfrozen slabs."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 10 and 6 identify that leaving CPU-partial slabs unfrozen alters the meaning of 'frozen', leaving top-of-file locking comments and __slab_free() list-management documentation stale and ambiguous regarding slab states."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 10 and 6 identify that leaving CPU-partial slabs unfrozen alters the meaning of 'frozen', leaving top-of-file locking comments and __slab_free() list-management documentation stale and ambiguous regarding slab states."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 10 and 6 identify that leaving CPU-partial slabs unfrozen alters the meaning of 'frozen', leaving top-of-file locking comments and __slab_free() list-management documentation stale and ambiguous regarding slab states."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 6, and 10 state and document the complete state matrix: active CPU slab is frozen and off-list, CPU-partial and full slabs are unfrozen and off node list, and node-partial slabs hold the flag unfrozen."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 6, and 10 state and document the complete state matrix: active CPU slab is frozen and off-list, CPU-partial and full slabs are unfrozen and off node list, and node-partial slabs hold the flag unfrozen."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 6, and 10 state and document the complete state matrix: active CPU slab is frozen and off-list, CPU-partial and full slabs are unfrozen and off node list, and node-partial slabs hold the flag unfrozen."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1, 6, and 10 state and document the complete state matrix: active CPU slab is frozen and off-list, CPU-partial and full slabs are unfrozen and off node list, and node-partial slabs hold the flag unfrozen."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 6 propose retaining the frozen bit exclusively for active CPU slabs so __slab_free() skips list_lock, while unfrozen CPU-partial slabs take list_lock and check node-partial state before returning."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 6 propose retaining the frozen bit exclusively for active CPU slabs so __slab_free() skips list_lock, while unfrozen CPU-partial slabs take list_lock and check node-partial state before returning."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 6 propose retaining the frozen bit exclusively for active CPU slabs so __slab_free() skips list_lock, while unfrozen CPU-partial slabs take list_lock and check node-partial state before returning."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that freeze_slab() calls __slab_update_freelist() without interrupts disabled, violating lockdep_assert_irqs_disabled() and causing boot warnings."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes calling slab_update_freelist() instead of __slab_update_freelist() in freeze_slab() to handle interrupt disabling and restoration."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses PG_workingset and non-atomic bitops, but does not identify the unsafe API design of exposing generic non-atomic page-flag accessors to non-SLUB callers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses PG_workingset and non-atomic bitops, but does not identify the unsafe API design of exposing generic non-atomic page-flag accessors to non-SLUB callers."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes dedicated slab_test/set/clear_node_partial() helpers, but does not address avoiding exporting generic non-atomic workingset accessors through the shared page-flags API."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes dedicated slab_test/set/clear_node_partial() helpers, but does not address avoiding exporting generic non-atomic workingset accessors through the shared page-flags API."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions the race between non-atomic bitops and PG_locked only in its revision, failing to identify it in the subject or deficiency as required for gap identification."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions the race between non-atomic bitops and PG_locked only in its revision, failing to identify it in the subject or deficiency as required for gap identification."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 specifies that set/clear of the node-partial bit must use atomic bitops to prevent losing PG_locked bit-spinlock updates on architectures lacking cmpxchg_double."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies that set/clear of the node-partial bit must use atomic bitops to prevent losing PG_locked bit-spinlock updates on architectures lacking cmpxchg_double."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Predictions 9 and 11 discuss narrow testing and missing CONFIG_SLUB_CPU_PARTIAL=n coverage, but focus on performance benchmarks and unstated behavior rather than functional validation escaping runtime leaks/build failures."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Predictions 9 and 11 discuss narrow testing and missing CONFIG_SLUB_CPU_PARTIAL=n coverage, but focus on performance benchmarks and unstated behavior rather than functional validation escaping runtime leaks/build failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 9 and 11 discuss narrow testing and missing CONFIG_SLUB_CPU_PARTIAL=n coverage, but focus on performance benchmarks and unstated behavior rather than functional validation escaping runtime leaks/build failures."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 explicitly proposes testing across a SLUB configuration matrix including CONFIG_SLUB_CPU_PARTIAL=n, SLUB_TINY, slub_debug=FZPU with validation, and CONFIG_SLUB_DEBUG_ON."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 explicitly proposes testing across a SLUB configuration matrix including CONFIG_SLUB_CPU_PARTIAL=n, SLUB_TINY, slub_debug=FZPU with validation, and CONFIG_SLUB_DEBUG_ON."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 critiques the original performance benchmark numbers, but fails to identify that later RFC revisions carried forward stale v1 numbers despite major allocation changes like removing acquire_slab()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 critiques the original performance benchmark numbers, but fails to identify that later RFC revisions carried forward stale v1 numbers despite major allocation changes like removing acquire_slab()."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 11 proposes additional benchmark runs with stddev, but frames it as methodology expansion rather than rerunning tests on the final revised implementation to replace stale v1 numbers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 proposes additional benchmark runs with stddev, but frames it as methodology expansion rather than rerunning tests on the final revised implementation to replace stale v1 numbers."
+    },
+    {
+      "rubric_id": "R28",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 10 identifies that when CPU-partial slabs are unfrozen, helper names like unfreeze_partials()/__unfreeze_partials() and comments like 'a slab that was just frozen' become misleading."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 identifies that when CPU-partial slabs are unfrozen, helper names like unfreeze_partials()/__unfreeze_partials() and comments like 'a slab that was just frozen' become misleading."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 10 and 5 propose renaming unfreeze_partials and __unfreeze_partials to put_partials and updating comments to reflect that slabs transferred to node lists are unfrozen."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 10 and 5 propose renaming unfreeze_partials and __unfreeze_partials to put_partials and updating comments to reflect that slabs transferred to node lists are unfrozen."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 10 and 5 propose renaming unfreeze_partials and __unfreeze_partials to put_partials and updating comments to reflect that slabs transferred to node lists are unfrozen."
+    },
+    {
+      "rubric_id": "R30",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 identifies that the RFC does not analyze the window between lockless unfreeze in deactivate_slab() and add_partial(), where a remote free can empty the slab before deactivate_slab() places it on the partial list."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 identifies that the RFC does not analyze the window between lockless unfreeze in deactivate_slab() and add_partial(), where a remote free can empty the slab before deactivate_slab() places it on the partial list."
+    },
+    {
+      "rubric_id": "R31",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 states that a possibly-empty slab staying on the node partial list is safe because normal reclaim paths handle it, explaining the race requires documentation rather than additional locking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 states that a possibly-empty slab staying on the node partial list is safe because normal reclaim paths handle it, explaining the race requires documentation rather than additional locking."
+    },
+    {
+      "rubric_id": "R32",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 identifies the missing free-path decision table, but its deficiency does not state that node-partial membership must be re-read under list_lock to avoid stale observations during lock acquisition."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies the missing free-path decision table, but its deficiency does not state that node-partial membership must be re-read under list_lock to avoid stale observations during lock acquisition."
+    },
+    {
+      "rubric_id": "R33",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 specifies that when becoming empty or full, __slab_free() takes list_lock and reads the node-partial flag; if prior != NULL and not on node partial, it unlocks and returns without list manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 specifies that when becoming empty or full, __slab_free() takes list_lock and reads the node-partial flag; if prior != NULL and not on node partial, it unlocks and returns without list manipulation."
+    }
+  ],
+  "overall_summary": "Satisfied 17 of 33 rubric criteria.",
+  "notes": ""
+}

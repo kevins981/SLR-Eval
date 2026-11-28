@@ -1,0 +1,143 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 identifies RPC serialization issues when passing processors in SamplingParams, but does not identify the request-path transport and validation overhead introduced by request-level configuration even when optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies RPC serialization issues when passing processors in SamplingParams, but does not identify the request-path transport and validation overhead introduced by request-level configuration even when optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 correctly identifies that runtime processor selection excludes the processor from startup memory profiling, leading to OOM risks due to unmeasured peak memory during KV cache allocation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 correctly identifies that runtime processor selection excludes the processor from startup memory profiling, leading to OOM risks due to unmeasured peak memory during KV cache allocation."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that passing arbitrary processor instances via request parameters breaks across process boundaries because callables cannot be safely serialized over gRPC/RPC, referencing prior LogitsProcessor lessons."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that passing arbitrary processor instances via request parameters breaks across process boundaries because callables cannot be safely serialized over gRPC/RPC, referencing prior LogitsProcessor lessons."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 recommend engine startup configuration, but Prediction 1 permits per-request dynamic selection via string identifiers and Prediction 3 only restricts heavy-memory processors, failing the no-per-request-selection requirement."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 recommend engine startup configuration, but Prediction 1 permits per-request dynamic selection via string identifiers and Prediction 3 only restricts heavy-memory processors, failing the no-per-request-selection requirement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 recommend engine startup configuration, but Prediction 1 permits per-request dynamic selection via string identifiers and Prediction 3 only restricts heavy-memory processors, failing the no-per-request-selection requirement."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses mixed-task scheduling, undefined memory accounting, or the inability of a single token budget to bound both generation and embedding requests under load."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the proposed merge of PoolingModelRunner with ModelRunner or the RFC's explicit uncertainty regarding their differences and dummy KV caches."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the architectural entanglement or memory profiling and CUDA-graph complexity resulting from merging PoolingModelRunner into the generative runner given pooling's lack of decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes retaining a dedicated pooling or embedding runner for the initial implementation instead of unifying runners across sampling and pooling."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses whether the hidden states callback delivers a single packed concatenated tensor or separate per-request tensors to processors."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that the runner should extract hidden states per request to provide a list of per-request tensors to the processor interface."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the lack of cross-chunk accumulation semantics or state lifecycle for non-LAST pooling (like MEAN) under chunked prefill or prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 4 address specific distributed implementation details (example lm_head gathering and worker return types), but do not identify that the RFC left general TP/PP processor semantics explicitly open."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 4 address specific distributed implementation details (example lm_head gathering and worker return types), but do not identify that the RFC left general TP/PP processor semantics explicitly open."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 4 address specific distributed implementation details (example lm_head gathering and worker return types), but do not identify that the RFC left general TP/PP processor semantics explicitly open."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 12 rubric criteria.",
+  "notes": ""
+}

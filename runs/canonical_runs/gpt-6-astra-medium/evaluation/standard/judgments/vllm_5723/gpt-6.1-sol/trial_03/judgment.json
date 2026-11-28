@@ -1,0 +1,260 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify communicator membership, tensor representation, and GPU staging memory gaps, but do not identify the complete missing topology and source-to-temporary-receiver-to-resident-model data flow."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify communicator membership, tensor representation, and GPU staging memory gaps, but do not identify the complete missing topology and source-to-temporary-receiver-to-resident-model data flow."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify communicator membership, tensor representation, and GPU staging memory gaps, but do not identify the complete missing topology and source-to-temporary-receiver-to-resident-model data flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions identify communicator membership, tensor representation, and GPU staging memory gaps, but do not identify the complete missing topology and source-to-temporary-receiver-to-resident-model data flow."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full GPU source tensors, checkpoint-format loading, and matching receive metadata, but do not explicitly establish direct NCCL transfer into matching temporary tensors on separate vLLM worker GPUs."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full GPU source tensors, checkpoint-format loading, and matching receive metadata, but do not explicitly establish direct NCCL transfer into matching temporary tensors on separate vLLM worker GPUs."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions specify full GPU source tensors, checkpoint-format loading, and matching receive metadata, but do not explicitly establish direct NCCL transfer into matching temporary tensors on separate vLLM worker GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions specify full GPU source tensors, checkpoint-format loading, and matching receive metadata, but do not explicitly establish direct NCCL transfer into matching temporary tensors on separate vLLM worker GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies trainer-to-engine rendezvous ambiguity, while prediction 3 discusses ZeRO training ranks gathering parameters. Neither identifies how a distributed training backend and its ranks interoperate with the vLLM NCCL group."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies trainer-to-engine rendezvous ambiguity, while prediction 3 discusses ZeRO training ranks gathering parameters. Neither identifies how a distributed training backend and its ranks interoperate with the vLLM NCCL group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies trainer-to-engine rendezvous ambiguity, while prediction 3 discusses ZeRO training ranks gathering parameters. Neither identifies how a distributed training backend and its ranks interoperate with the vLLM NCCL group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies ambiguity between training/checkpoint tensors and vLLM fused, sharded parameters, including the risk of duplicate sharding and incompatible names."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies ambiguity between training/checkpoint tensors and vLLM fused, sharded parameters, including the risk of duplicate sharding and incompatible names."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions require gathering each ZeRO parameter across training ranks, broadcasting its full tensor from a designated sender, and letting vLLM receive unsharded checkpoint-format weights rather than mapping training shards to inference shards."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions require gathering each ZeRO parameter across training ranks, broadcasting its full tensor from a designated sender, and letting vLLM receive unsharded checkpoint-format weights rather than mapping training shards to inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions require gathering each ZeRO parameter across training ranks, broadcasting its full tensor from a designated sender, and letting vLLM receive unsharded checkpoint-format weights rather than mapping training shards to inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Each worker invokes the existing model.load_weights path on full checkpoint-format tensors, leaving fused-projection mapping and tensor-parallel slicing to the model-specific loader."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Each worker invokes the existing model.load_weights path on full checkpoint-format tensors, leaving fused-projection mapping and tensor-parallel slicing to the model-specific loader."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing runtime update or hot-swap contract for LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omitted checkpoint-loading alternative or its tradeoff against direct transfer on every training step."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision explicitly makes checkpoint loading secondary to direct in-memory NCCL synchronization for per-step RL updates."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the observed vLLM/DeepSpeed NCCL hang or CUDA invalid-argument interoperability failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify unsupported device backends and missing collective failure protocols, but do not identify the missing NCCL prerequisites, diagnostics, or fallback contract."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify unsupported device backends and missing collective failure protocols, but do not identify the missing NCCL prerequisites, diagnostics, or fallback contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions identify unsupported device backends and missing collective failure protocols, but do not identify the missing NCCL prerequisites, diagnostics, or fallback contract."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision documents NCCL_CUMEM_ENABLE=0 before NCCL initialization as the environment-dependent workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The prediction identifies an unlocated API and missing engine-to-worker routing, but does not identify ambiguity between the Python LLM interface and OpenAI-compatible server exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction identifies an unlocated API and missing engine-to-worker routing, but does not identify ambiguity between the Python LLM interface and OpenAI-compatible server exposure."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The revision exposes updates through LLM/LLMEngine but does not explicitly defer server or API endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision exposes updates through LLM/LLMEngine but does not explicitly defer server or API endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "The deficiency concerns routing calls from engines to workers, not the unresolved ownership boundary between vLLM synchronization responsibilities and Ray or other orchestration glue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency concerns routing calls from engines to workers, not the unresolved ownership boundary between vLLM synchronization responsibilities and Ray or other orchestration glue."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "These predictions discuss parameter gathering correctness and receive-buffer memory, but do not identify the missing policy balancing faster whole-model gathering against 70B OOM risk and slower matrix-wise synchronization."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "These predictions discuss parameter gathering correctness and receive-buffer memory, but do not identify the missing policy balancing faster whole-model gathering against 70B OOM risk and slower matrix-wise synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These predictions discuss parameter gathering correctness and receive-buffer memory, but do not identify the missing policy balancing faster whole-model gathering against 70B OOM risk and slower matrix-wise synchronization."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify group membership and collective routing across independently initialized engines, but do not identify the missing efficient multi-instance synchronization and fan-out semantics contract."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions identify group membership and collective routing across independently initialized engines, but do not identify the missing efficient multi-instance synchronization and fan-out semantics contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions identify group membership and collective routing across independently initialized engines, but do not identify the missing efficient multi-instance synchronization and fan-out semantics contract."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 17 rubric criteria.",
+  "notes": ""
+}

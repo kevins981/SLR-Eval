@@ -1,0 +1,294 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 says the sentinel is missing and that zero is a bad default. It never identifies the signed -1 initializer of a u64 field as the problem."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the sentinel is missing and that zero is a bad default. It never identifies the signed -1 initializer of a u64 field as the problem."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 initializes the u64 context_id to UINT64_MAX before decoding each record, and only a decoded CONTEXT packet replaces it. This matches (u64)-1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 initializes the u64 context_id to UINT64_MAX before decoding each record, and only a decoded CONTEXT packet replaces it. This matches (u64)-1."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 says applying CPU-wide attribution to per-thread queues would override the owner TID and attempt a current-task update for CPU -1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 says applying CPU-wide attribution to per-thread queues would override the owner TID and attempt a current-task update for CPU -1."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 keeps per-thread queues on the owner TID. However, it selects the mode from queue ownership rather than timestamps, which is not the !timeless_decoding guard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 keeps per-thread queues on the owner TID. However, it selects the mode from queue ownership rather than timestamps, which is not the !timeless_decoding guard."
+    },
+    {
+      "rubric_id": "R5a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the queue decoding performed inside the arm_spe_process_auxtrace_info() setup callback."
+    },
+    {
+      "rubric_id": "R5b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 asks whether the choice is session-wide or per-record. It does not identify the first-record probe that can miss later CONTEXT packets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 asks whether the choice is session-wide or per-record. It does not identify the first-record probe that can miss later CONTEXT packets."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction removes the pre-scan helper or the up-front flag assignment from the auxtrace_info callback."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions prefer each CPU-bound record's valid context, checked against the sentinel, and resolve that identity before the record is synthesized."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions prefer each CPU-bound record's valid context, checked against the sentinel, and resolve that identity before the record is synthesized."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions prefer each CPU-bound record's valid context, checked against the sentinel, and resolve that identity before the record is synthesized."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together these predictions prefer each CPU-bound record's valid context, checked against the sentinel, and resolve that identity before the record is synthesized."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 4 explicitly says not to latch hardware availability for the session and to keep switch events updating identity. That conflicts with the flag suppressing switch updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly says not to latch hardware availability for the session and to keep switch events updating identity. That conflicts with the flag suppressing switch updates."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 15 says missing CONTEXT is normal for queues with a per-thread owner, so warning there would be spurious."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 says missing CONTEXT is normal for queues with a per-thread owner, so warning there would be spurious."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 limits the warning to CPU-bound fallback. It does not specify keeping the timeless flush branch unchanged or placing the warning after process_queues when the flag is false."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 limits the warning to CPU-bound fallback. It does not specify keeping the timeless flush branch unchanged or placing the warning after process_queues when the flag is false."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 13 says the effect of --no-switch-events is unstated, framed as a documentation inconsistency. It never identifies the ignored opt-out as a defect."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 says the effect of --no-switch-events is unstated, framed as a documentation inconsistency. It never identifies the ignored opt-out as a defect."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 says SPE always requests switch records and that --no-switch-events does not disable them. That conflicts with the required guard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 says SPE always requests switch records and that --no-switch-events does not disable them. That conflicts with the required guard."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 says the RFC enables automatic switch recording but does not update the perf-record --switch-events manual entry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 says the RFC enables automatic switch recording but does not update the perf-record --switch-events manual entry."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 lists Arm SPE but limits the suppression statement to Intel PT and CoreSight. That conflicts with documenting that --no-switch-events suppresses the behavior for Arm SPE."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 lists Arm SPE but limits the suppression statement to Intel PT and CoreSight. That conflicts with documenting that --no-switch-events suppresses the behavior for Arm SPE."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says treating the hardware TID as the PID as well can associate a thread with the wrong process."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says treating the hardware TID as the PID as well can associate a thread with the wrong process."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 registers a hardware-revealed TID with an unknown PID of -1, rather than a PID equal to the TID."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 registers a hardware-revealed TID with an unknown PID of -1, rather than a PID equal to the TID."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 keeps using next_prev_pid and next_prev_tid from switch records. Prediction 1 applies PID -1 only to the TID-only hardware context."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 keeps using next_prev_pid and next_prev_tid from switch records. Prediction 1 applies PID -1 only to the TID-only hardware context."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 keeps using next_prev_pid and next_prev_tid from switch records. Prediction 1 applies PID -1 only to the TID-only hardware context."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the author metadata of the context-switch patch."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the Signed-off-by attribution on the context-ID patch."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states respinning the patch with From: Namhyung Kim as the commit author."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction corrects the context-ID patch's Signed-off-by, Reviewed-by, or Acked-by lines."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 22 rubric criteria.",
+  "notes": ""
+}

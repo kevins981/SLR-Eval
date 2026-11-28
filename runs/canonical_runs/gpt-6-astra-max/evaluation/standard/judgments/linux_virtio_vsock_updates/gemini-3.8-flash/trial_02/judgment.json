@@ -1,0 +1,207 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes eliminating the negative value alone is insufficient, but fails to identify the arithmetic error or redundant subtraction of - skb->len in virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes eliminating the negative value alone is insufficient, but fails to identify the arithmetic error or redundant subtraction of - skb->len in virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the item by asserting that calculating credit from mutable skb headroom and length remains valid across pulls, rather than identifying that mutable skb-derived accounting is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the item by asserting that calculating credit from mutable skb headroom and length remains valid across pulls, rather than identifying that mutable skb-derived accounting is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 proposes retaining credit calculation from live skb state (headroom plus length), contradicting the requirement to pass an explicit u32 len payload argument to virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes retaining credit calculation from live skb state (headroom plus length), contradicting the requirement to pass an explicit u32 len payload argument to virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses virtio_transport_recv_enqueue() passing the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 proposes debiting credit using live skb headroom and length upon consumption, contradicting the requirement to pass the original header length le32_to_cpu(virtio_vsock_hdr(skb)->len) when a stream skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes debiting credit using live skb headroom and length upon consumption, contradicting the requirement to pass the original header length le32_to_cpu(virtio_vsock_hdr(skb)->len) when a stream skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 identify that seqpacket frees skbs after one read attempt, and debiting only pulled/copied bytes leaves discarded remainder data charged in rx_bytes and absent from fwd_cnt."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 identify that seqpacket frees skbs after one read attempt, and debiting only pulled/copied bytes leaves discarded remainder data charged in rx_bytes and absent from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 identify that seqpacket frees skbs after one read attempt, and debiting only pulled/copied bytes leaves discarded remainder data charged in rx_bytes and absent from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 specifies unconditional disposal and crediting across short buffers and copy faults, but omits reading pkt_len from le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies unconditional disposal and crediting across short buffers and copy faults, but omits reading pkt_len from le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies removing the whole-buffer pull done solely for accounting, but attributes this to its skb formula rather than credit decoupling via an explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies removing the whole-buffer pull done solely for accounting, but attributes this to its skb formula rather than credit decoupling via an explicit header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes removing the seqpacket accounting pull, but replaces it with an skb-headroom calculation rather than handling credit through explicit pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes removing the seqpacket accounting pull, but replaces it with an skb-headroom calculation rather than handling credit through explicit pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that the RFC omitted SOCK_STREAM copy-failure handling, causing unreturned data loss and desynchronization between rx_bytes and actual receive state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that the RFC omitted SOCK_STREAM copy-failure handling, causing unreturned data loss and desynchronization between rx_bytes and actual receive state."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 2 proposes detaching the skb and restoring it to the queue head on failure, contradicting the requirement to inspect with skb_peek() and unlink only on empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes detaching the skb and restoring it to the queue head on failure, contradicting the requirement to inspect with skb_peek() and unlink only on empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 9 identify that the reproducer lacked automated pass/fail assertions, relying instead on temporary kernel pr_emerg() diagnostics and manual observation of 'Negative len:' prints."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 9 identify that the reproducer lacked automated pass/fail assertions, relying instead on temporary kernel pr_emerg() diagnostics and manual observation of 'Negative len:' prints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 6 and 9 identify that the reproducer lacked automated pass/fail assertions, relying instead on temporary kernel pr_emerg() diagnostics and manual observation of 'Negative len:' prints."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes testing stream copy failure with invalid buffers expecting ENOMEM, followed by reading all queued bytes into valid storage to verify retrievability and length matching."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes testing stream copy failure with invalid buffers expecting ENOMEM, followed by reading all queued bytes into valid storage to verify retrievability and length matching."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 5 proposes a seqpacket invalid-buffer test expecting ENOMEM, but tests recovery using a following complete message rather than verifying single-message discard via MSG_DONTWAIT returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a seqpacket invalid-buffer test expecting ENOMEM, but tests recovery using a following complete message rather than verifying single-message discard via MSG_DONTWAIT returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 14 rubric criteria.",
+  "notes": ""
+}

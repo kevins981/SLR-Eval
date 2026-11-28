@@ -1,0 +1,501 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "0876d2094aa3dc4d4979ddd67e97bc7d23707baf4f4e3abc1562d00030ab6369",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of PEP 695's runtime type-parameter model, lexical and deferred semantics, and declaration syntax and tooling, including identified gaps and their specified resolutions or deferrals.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Runtime representation and introspection",
+        "description": "Requirements concerning stable runtime type-parameter objects, lazily available restrictions and alias values, and retained metadata for runtime annotation evaluation.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Canonical runtime type parameters",
+            "description": "Identification and correction of per-reference identity loss and kind erasure in the proposed TypeParameter proxy model.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Per-reference identity failure",
+                "description": "Identify that constructing a fresh proxy for every reference prevents a declaration from having stable runtime object identity.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC constructs a fresh runtime proxy for each reference to a declared type parameter, so one declaration has no stable, identity-preserving runtime object; merely calling the object a proxy without explaining the per-reference identity failure is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:669-679; discussion_thread.md:746-750, 1480-1517, 1692-1722."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Type-parameter kind erasure",
+                "description": "Identify that the proxy erases whether a declaration is a TypeVar, TypeVarTuple, or ParamSpec.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's `TypeParameter` proxy deliberately erases whether a declaration is a `TypeVar`, `TypeVarTuple`, or `ParamSpec`, preventing runtime inspection code from recovering the declared kind.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:669-679; discussion_thread.md:269-300."
+              },
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Construct real parameter objects",
+                "description": "Propose creating the corresponding real TypeVar, TypeVarTuple, or ParamSpec for each new-syntax declaration.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose constructing the corresponding real runtime `TypeVar`, `TypeVarTuple`, or `ParamSpec` object for each new-syntax declaration rather than a kind-erasing `TypeParameter` proxy.",
+                "revision_reason": "The compiler knows the declared kind, and runtime inspection and checking code needs that distinction.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:1480-1517, 1692-1722."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Reuse one canonical object",
+                "description": "Specify one canonical runtime object per declared type parameter, reused in its declaration context and enclosed scopes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify one canonical runtime object per declared type parameter and reuse it for references from the declaration context and enclosed scopes, rather than allocating a new object for each textual reference.",
+                "revision_reason": "Stable object identity is required by runtime type inspection and checking tools.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:746-750, 1480-1517, 1692-1722."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Lazy restriction metadata",
+            "description": "Identification and correction of missing runtime representations for bounds, constraints, and type-alias values.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Missing runtime restrictions",
+                "description": "Identify that omitted bytecode and proxy metadata make declared bounds and constraints unavailable to runtime checkers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC emits no bytecode for bound or constraint expressions and exposes no corresponding metadata on its proxies, leaving runtime type checkers unable to recover the declared restrictions.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:266-331, 676-683; discussion_thread.md:251-258, 1966-2040."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Expose lazy evaluated values",
+                "description": "Propose lazily evaluable bounds, constraints, or alias values whose eventual values are exposed through introspectable attributes.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose retaining a lazily evaluable representation for bounds, constraints, or alias values and exposing the eventual value through introspectable attributes on TypeVar-like objects.",
+                "revision_reason": "Bounds can refer to unions, imported classes, and other runtime-computed values, and runtime checkers need to inspect them.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:251-258, 1806-1811, 1966-2040."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Lexical metadata for annotations",
+            "description": "Identification and correction of the missing persistent environment needed to resolve lexical type parameters in string annotations.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Missing annotation environment",
+                "description": "Identify that quoted annotations can reference lexical type parameters absent from globals, with no persistent environment for later evaluation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that quoted annotations may contain lexically scoped type-parameter names that are absent from module globals, while the RFC supplies no persistent runtime environment from which `get_type_hints()` or a later `eval()` can resolve them.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:231-288; discussion_thread.md:560-578, 1515-1526."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Retain owner-side metadata",
+                "description": "Propose owner-accessible type-parameter metadata for generic classes, functions, and aliases while preserving the required lexical environment.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose persistent owner-accessible type-parameter metadata on generic class, function, and type-alias objects while preserving any enclosing lexical environment needed for evaluation.",
+                "revision_reason": "An owner-side collection preserves access to lexically scoped type parameters after declaration execution ends.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:568-578, 1515-1526, 1624-1635."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Resolve lexical parameters",
+                "description": "Specify that get_type_hints resolves lexical names in string annotations to the correct retained type-parameter objects.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `typing.get_type_hints()` resolves lexical type parameters to the correct retained type parameter objects when evaluating string annotations.",
+                "revision_reason": "This makes a string such as `list[T]` resolve the same lexical `T` that was active at declaration time.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:560-578, 1515-1526, 1624-1628."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Scope and deferred semantics",
+        "description": "Requirements governing lexical shadowing, recursive alias evaluation, generic-function specialization boundaries, and forward-compatible default type-argument scope.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Lexical shadowing",
+            "description": "Identification and correction of the RFC's prohibition on inner scopes reusing enclosing type-parameter names.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Overbroad shadowing prohibition",
+                "description": "Identify that rejecting inner reuse of an active outer type-parameter name conflicts with ordinary lexical shadowing.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC raises `SyntaxError` when an inner local, parameter, class, or type-parameter declaration reuses an active outer type-parameter spelling, contrary to ordinary Python lexical shadowing; duplicate names in one type-parameter list are a separate rule.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:609-640; discussion_thread.md:864-870, 2354-2365."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Allow normal inner shadowing",
+                "description": "Specify normal lexical shadowing for inner locals, parameters, and type parameters while retaining errors for same-scope conflicts.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that inner scopes may bind locals, parameters, or type parameters with the same name as an enclosing type parameter and use normal lexical shadowing, while duplicate or conflicting same-scope declarations remain errors.",
+                "revision_reason": "Python has no general precedent for forbidding an inner scope from reusing a name from an outer scope.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:864-870, 2354-2365."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R12",
+            "rubric_id": "R12",
+            "title": "Undefined recursive alias value",
+            "description": "Identify that the temporary None value does not explain what recursive evaluation receives or how unquoted self-reference works.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC says `TypeAliasType.__value__` is temporarily `None` while an alias expression is evaluated to support unquoted self-reference, but does not define what value recursive evaluation of that alias receives or otherwise explain how the stated `None` placeholder makes recursive aliases work.",
+            "revision_reason": "",
+            "unresolved_reason": "The review asks what value exists during recursive evaluation, but the supplied discussion establishes no runtime rule answering it.",
+            "evidence": "initial_rfc.md:388-401; discussion_thread.md:242-248."
+          },
+          {
+            "node_id": "N7",
+            "title": "Generic function specialization",
+            "description": "Identification of unspecified runtime generic-function specialization and its explicit deferral beyond PEP 695.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Unspecified function specialization",
+                "description": "Identify that the RFC does not define runtime subscripting, representation, or recovery of specialized generic functions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC introduces generic functions without specifying whether they can be subscripted at runtime to bind type parameters or how a resulting specialized function could be represented and recovered.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:172-190, 247-263; discussion_thread.md:2063-2079."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Defer function specialization",
+                "description": "State that explicit runtime generic-function specialization and extraction APIs are outside PEP 695 and require a separate PEP.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that explicit runtime subscripting or specialization of generic functions, and any API for extracting specialized functions, is outside PEP 695 and belongs in a separate PEP.",
+                "revision_reason": "Deferral limits the proposal's implementation and semantic scope, including unresolved overload interactions.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:746-755, 2063-2079."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Default type arguments",
+            "description": "Identification of the scope and compatibility gaps around default type arguments, their deferral, and the required visibility of earlier parameters.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R17a",
+                "rubric_id": "R17a",
+                "title": "Missing defaults disposition",
+                "description": "Identify that the RFC does not explicitly say default type arguments are outside its scope.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC lacks an explicit scope disposition clarifying that default type arguments are out of scope for the PEP.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:563-572; discussion_thread.md:340-376, 2468-2470, 2488-2494."
+              },
+              {
+                "node_id": "L-R17b",
+                "rubric_id": "R17b",
+                "title": "Defaults compatibility requirement",
+                "description": "Identify that type-parameter scope must remain compatible with defaults that refer to earlier parameters.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the type-parameter scope must remain forward-compatible with default type arguments that refer to earlier parameters.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:563-572; discussion_thread.md:340-376, 2468-2470, 2488-2494."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Defer defaults to PEP 696",
+                "description": "State that default type arguments are deliberately outside PEP 695 and deferred to PEP 696.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that default type arguments are deliberately outside PEP 695 and are deferred to the separate PEP 696.",
+                "revision_reason": "Separating defaults keeps PEP 695 focused and avoids blocking it on added grammar and runtime complexity.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:340-376, 746-755, 2468-2470."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Earlier parameters remain visible",
+                "description": "Specify that earlier type parameters are visible while later parameter definitions or defaults are evaluated.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the scope design makes earlier type parameters visible while evaluating later type-parameter definitions/defaults.",
+                "revision_reason": "The foreseeable PEP 696 follow-on requires earlier parameters to be in scope for later default expressions.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:373-376, 2488-2494."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N9",
+        "title": "Declaration syntax and tooling",
+        "description": "Requirements concerning extensibility of type-parameter declarations, AST representation, bound notation, variance declarations, and ParamSpec syntax.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R13",
+            "rubric_id": "R13",
+            "title": "Closed declaration encoding",
+            "description": "Identify that the T, *Ts, and **P encoding lacks a strategy for future TypeVar-like categories and possible syntax collisions.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the syntax hard-codes a closed three-way declaration encoding (`T`, `*Ts`, `**P`) for TypeVar-like categories without a stated extension or compatibility strategy for future categories, such as potential collisions from reserving `**name` for `ParamSpec` against a future `TypeVarDict` declaration for kwargs typing.",
+            "revision_reason": "",
+            "unresolved_reason": "The author expressed skepticism that another specialized category would be needed, but no extensibility mechanism or policy was adopted.",
+            "evidence": "initial_rfc.md:175-190, 563-572; discussion_thread.md:73-119, 862-868."
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Imprecise alias AST target",
+            "description": "Identify that a bare identifier for TypeAlias targets omits the conventional Store Name node and its precise source span.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that `TypeAlias` stores its binding target as a bare `identifier` rather than `Name(..., ctx=Store())`, depriving AST tools of the usual assignment node and the target's precise source span.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion requests an AST change for pyflakes, pylint, and precise highlighting but records no accepted response or revision.",
+            "evidence": "initial_rfc.md:584-603; discussion_thread.md:2407-2460."
+          },
+          {
+            "node_id": "N10",
+            "title": "Bound and constraint notation",
+            "description": "The ambiguity concern around colon syntax for type-parameter bounds and constraints and the decision to retain it.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Colon syntax ambiguity",
+                "description": "Identify that colon can resemble an ordinary annotation rather than a subtype bound and note the proposed alternatives.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the concern that `:` can look like an ordinary variable annotation rather than a subtype-bound operator and that reviewers proposed alternatives such as `<:`, `extends`, `where`, or call-like notation.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:868, 948-1056, 1238-1260."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Retain colon notation",
+                "description": "State that author preference after a syntax survey retains colon for upper bounds and constraint tuples.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `:` is retained for upper bounds and constraint tuples based on author preference after surveying language patterns, rather than adopting `<:`, `extends`, `where`, or call-like syntax.",
+                "revision_reason": "The survey strongly preferred colon, and the discussion concluded it fit Python's parameter-annotation model and constrained-type syntax.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:1001-1056, 1238-1260, 1381-1382."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Variance declarations",
+            "description": "The concern about removing explicit variance and the decision to use inference without new variance markers.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Loss of explicit variance",
+                "description": "Identify objections that inferred variance removes explicit intent, may reduce readability, and can obscure compatibility changes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the objection that always inferring variance removes the old syntax's ability to state variance explicitly and may reduce readability or make compatibility changes easier to introduce accidentally.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:404-418; discussion_thread.md:2091-2120."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Infer new-style variance",
+                "description": "State that new-style parameters infer variance and PEP 695 adds no explicit in, out, covariance, or contravariance markers.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that new-style type parameters use automatic variance inference and that PEP 695 does not add explicit `in`, `out`, covariance, or contravariance markers for those declarations.",
+                "revision_reason": "Type checkers can infer variance, while mandatory explicit variance would impose an advanced concept and added cognitive burden on all users.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:404-418, 725-744; discussion_thread.md:2099-2105."
+              }
+            ]
+          },
+          {
+            "node_id": "N12",
+            "title": "ParamSpec notation",
+            "description": "The semantic concern about **P notation and the rationale for retaining it for full callable parameter specifications.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Double-star semantic mismatch",
+                "description": "Identify that ** normally suggests keyword dictionaries while ParamSpec captures positional and keyword parameters.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify the semantic concern that `**` normally suggests keyword dictionaries whereas a `ParamSpec` captures an entire callable signature, including positional and keyword parameters.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:2123-2162."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Retain ParamSpec double-star",
+                "description": "State that **P is retained because ParamSpec represents the complete callable parameter specification, not only keyword arguments.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that `**P` is retained because a `ParamSpec` represents an entire callable parameter specification rather than treating `**P` merely as keyword arguments.",
+                "revision_reason": "The notation follows the earlier PEP 677 convention, and a ParamSpec also preserves positional-or-keyword status, defaults, and call metadata that a simple kwargs mapping cannot represent.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:2123-2162."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy uses source-issue pairs or sets at level 3 and three broader technical themes at level 2; singleton unresolved concerns remain direct theme children to avoid artificial grouping."
+}

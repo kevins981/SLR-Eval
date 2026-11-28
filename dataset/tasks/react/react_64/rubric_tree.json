@@ -1,0 +1,327 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "61fe9137548c1523e10788d18273794f1eaebae4d89d282dd93bba5b70050afb",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of React.lazy's invocation and module contracts, loading and server behavior, composition with React APIs, and public naming.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Invocation and module contracts",
+        "description": "Clarifies deferred factory invocation, the module-object and default-export scope, named-export workarounds and limitations, and literal default-property interoperation.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Deferred factory contract",
+            "description": "Identifies and corrects the ambiguity between passing a module object and supplying a deferred Promise factory invoked on first render.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Ambiguous lazy argument",
+                "description": "Identifies the substantive conflict between the summary's module-object argument and the deferred Promise factory required by the example and design.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's summary says React.lazy takes a module object even though the example and detailed design require a deferred Promise factory. The distinction is substantive because evaluating and passing import() directly starts loading during module evaluation rather than on the lazy component's first render; merely saying that React.lazy uses dynamic import does not identify the unclear public call contract.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 8, 14, 27, and 41; discussion_thread.md lines 485-515 confirms that an intermediate function is required to avoid an immediate import side effect."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "First-render Promise factory",
+                "description": "Specifies that React.lazy accepts a function returning a Promise and invokes it only when the lazy type is first rendered.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that React.lazy accepts a function returning a Promise, not an already-created Promise or module object, and invokes that factory only when the lazy component type is first rendered.",
+                "revision_reason": "The factory defers the dynamic-import side effect until the component is actually rendered.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 14, 27, and 41; discussion_thread.md lines 485-515 explicitly confirms the function-returning-Promise form and its deferred-loading rationale."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Module export scope",
+            "description": "Covers the default-only module contract, its named-export and transformation limitations, the deliberately narrow accepted API, and its userland escape hatch.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3a",
+                "rubric_id": "R3a",
+                "title": "Named-export limitation",
+                "description": "Identifies that reading only the resolved module's default property provides no native path for named-export components.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that React.lazy reads only the resolved module object's .default property, leaving no built-in path for components exposed as named exports and presenting a compatibility limitation for named-export codebases; merely noting that default exports are used is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 41-80; discussion_thread.md lines 15-83 and 130-173 raises named-export, transformation, and synthetic-wrapper concerns; lines 323-333 and 386-390 settle the initial scope."
+              },
+              {
+                "node_id": "L-R3b",
+                "rubric_id": "R3b",
+                "title": "Transformation and identity constraints",
+                "description": "Identifies how requiring an untouched module constrains post-import transformation and how synthetic wrappers can compromise module identity and introspection.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that requiring the untouched module object constrains post-import transformation or instrumentation, and that wrapping exports in synthetic {default: ...} objects may defeat intended module identity or future module-introspection benefits.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 41-80; discussion_thread.md lines 15-83 and 130-173 raises named-export, transformation, and synthetic-wrapper concerns; lines 323-333 and 386-390 settle the initial scope."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Intentional default-only API",
+                "description": "States that the initial API intentionally requires a factory resolving to a module whose default export is used, excluding direct components and native named-export selection.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the accepted initial React.lazy API is intentionally limited to a factory Promise resolving to a module object whose .default export React uses as the component; resolving directly to a component or natively selecting a named export is outside this RFC, though named-import support may be reconsidered later.",
+                "revision_reason": "The narrow initial surface preserves the raw module link for possible future server and streaming integration and avoids committing to a broader API that might soon require deprecation or breaking changes.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 41 and 64-80; discussion_thread.md lines 21-41, 67-83, 323-333, and 386-390 confirms the module-object/default contract and final default-import-only scope."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Named-export userland escape hatch",
+                "description": "Documents Promise mapping to a synthetic default object or helper as a hacky workaround, not native support, with possible future streaming costs.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that developers needing a named-export split point may use a factory-side Promise mapping such as lazy(() => import('./components').then(module => ({default: module.Button}))), or an equivalent helper, while making clear that this is a hacky userland escape hatch rather than native named-export support and may hinder future streaming integration.",
+                "revision_reason": "A userland escape hatch serves current named-export needs without broadening the deliberately limited native API before the design space is better understood, reducing the risk of later deprecation or breaking changes.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 323-333 acknowledges the workaround and explains the limited-scope and breaking-change rationale; lines 430-444 shows the concrete {default: module.Button} mapping and its future-work caveat."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Transpiler default interoperation",
+            "description": "Addresses whether default resolution follows Babel-style CommonJS interop conventions and establishes literal default-property behavior.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Unspecified Babel interop",
+                "description": "Identifies the missing decision on transpiled ESM or Babel-style CommonJS default-export interop, including the __esModule flag.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify whether resolving .default should account for transpiled ESM or Babel-style CommonJS default-export interop conventions, such as handling the __esModule flag.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 41-75 specifies literal .default access without discussing tooling flags; discussion_thread.md lines 541-566 asks for and resolves Babel-style interop handling."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Literal default-property access",
+                "description": "Specifies that React.lazy ignores Babel's __esModule flag and always requires and reads the resolved value's literal default property.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that React.lazy does not inspect Babel's __esModule interop flag to choose between the resolved value and its .default property; it requires and reads the literal .default property.",
+                "revision_reason": "React should not add another dependency on messy, non-standard tooling interop behavior that would be difficult to correct later.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 541-566 proposes flag-based interop and rejects adding that tooling dependency."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Loading and server coordination",
+        "description": "Covers pre-render loading, hydration coordination between server and client, and import execution under a future Suspense-capable server renderer.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R6",
+            "rubric_id": "R6",
+            "title": "Unspecified preloading mechanism",
+            "description": "Identifies the lack of a public API or supported pattern for warming a lazy component before its first render.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC defines loading on first render but gives no public API or supported pattern for preloading or warming a React.lazy component before it is rendered, leaving open whether applications should use a dedicated operation or hidden rendering under Suspense.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread asks about a special preloading API versus hidden rendering, but no maintainer response selects an API or pattern.",
+            "evidence": "initial_rfc.md lines 27 and 41 defines first-render loading; discussion_thread.md lines 105-110 asks the unanswered preload question."
+          },
+          {
+            "node_id": "N6",
+            "title": "Hydration module coordination",
+            "description": "Distinguishes unspecified hydration-priming mechanics from the accepted high-level requirement for automatic server-to-client module communication.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Unspecified hydration protocol",
+                "description": "Identifies missing details for representing rendered modules, mapping them to lazy types, timing transmission, and priming client caches before hydration.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that while the server is expected to communicate which lazy modules were rendered, the specific protocol and mechanics—such as the data representation, mapping to lazy types, timing, or how the client primes its lazy caches before hydration—remain unspecified.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion establishes automatic server-to-client transmission at a high level but does not define the data format, mapping to lazy types, API surface, lifecycle timing, or exact eager-load/cache-priming procedure.",
+                "evidence": "initial_rfc.md lines 41, 75, 79, and 94; discussion_thread.md lines 175-180 raises hydration priming and lines 348-354 gives only a high-level automatic mechanism."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Automatic hydration coordination",
+                "description": "Specifies automatic recording and client transmission of rendered lazy-module information through an embedded runtime instead of manual provider population.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that hydration coordination should be automatic: the future server renderer records module information for lazy components it rendered and sends that information to the client embedded in a small runtime, rather than requiring application code to populate a provider manually.",
+                "revision_reason": "Retaining the module object gives the server the identity needed to communicate rendered modules to the client automatically.",
+                "unresolved_reason": "The discussion establishes automatic server-to-client transmission at a high level but does not define the data format, mapping to lazy types, API surface, lifecycle timing, or exact eager-load/cache-priming procedure.",
+                "evidence": "discussion_thread.md lines 348-354 says priming should be automatic and that the server could embed module information in a small client runtime."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R13",
+            "rubric_id": "R13",
+            "title": "Unspecified server import execution",
+            "description": "Identifies the unresolved timing and mechanism for lazy imports in a future Suspense-capable server renderer and their streaming and server-only effects.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G6",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not specify when and how lazy imports execute under a future Suspense-capable server renderer—for example, eager loading, render-time asynchronous waiting, or transformation into synchronous requires. These choices affect streaming order and server-only behavior, so merely noting that current SSR is unsupported is insufficient.",
+            "revision_reason": "",
+            "unresolved_reason": "Support for the current server renderer is expressly outside this proposal with no adopted fallback or implementation path, while the future-renderer response supplies only a tentative mental model rather than an adopted import-timing policy.",
+            "evidence": "initial_rfc.md lines 75, 79, and 94; discussion_thread.md lines 356-378 enumerates incompatible server-loading models and answers with only a tentative mental model."
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "API composition and naming",
+        "description": "Clarifies React.lazy's wrapper interaction with React.memo and the rationale for retaining the concise React.lazy name.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "React.memo composition",
+            "description": "Identifies the unspecified wrapper relationship and establishes that a lazy special component type is not a valid direct input to React.memo.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Unspecified memo interoperability",
+                "description": "Identifies the missing definition of direct React.memo compatibility and whether the lazy and memo wrapper orders differ.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define React.lazy's interoperability with React.memo, especially whether the special type returned by React.lazy is a valid direct argument to React.memo and whether the two wrapper orders behave differently.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 8 and 41 calls lazy's result a special component type but does not discuss memo; discussion_thread.md lines 273-305 asks and resolves the wrapper-order behavior."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Invalid memo-around-lazy order",
+                "description": "Specifies that React.memo(React.lazy(...)) is invalid and should error because memo requires a function while lazy returns a special non-function type.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that React.memo(React.lazy(...)) is invalid and should produce an error because React.memo requires a function component while React.lazy returns a special, non-function component type.",
+                "revision_reason": "The direct wrapper order violates React.memo's input contract and should surface that type mismatch.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 289-295 explicitly says this order does not work and should error."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Public API name",
+            "description": "Covers the discoverability concern with the terse name and the accepted decision to retain React.lazy for low syntactic overhead and familiarity.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Unjustified terse name",
+                "description": "Identifies that the RFC offers createLazyComponent without explaining why the less self-documenting React.lazy name is preferable.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC lists createLazyComponent as an alternative without justifying the terse React.lazy name, which reviewers considered less self-documenting than React API names that explicitly refer to refs, elements, or components.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md line 86; discussion_thread.md lines 112-124 raises the naming and discoverability concern and lines 137-141 supplies the accepted tradeoff."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Retain React.lazy",
+                "description": "States that React.lazy remains the API name because expected pervasive use favors low syntax overhead and makes the short name familiar.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the API remains React.lazy rather than adopting a longer name such as createLazyComponent.",
+                "revision_reason": "The long-term vision could place this call around every component, making low syntactic overhead important, while pervasive use would make the short name familiar enough to offset explicitness concerns.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 112-141 contrasts the names and explains the syntax-overhead and familiarity rationale; the final discussion retains React.lazy."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "The hierarchy groups all 16 finalized criteria into module-contract, loading/server, and API-composition themes while preserving separate gap-identification and revision leaves."
+}

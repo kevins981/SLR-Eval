@@ -1,0 +1,261 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions cover group rendezvous, the naming and shape contract, and receive-buffer memory. None names the missing topology: where tensors sit on each device, or that each broadcast lands in a temporary worker tensor that is installed afterward."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Predictions cover group rendezvous, the naming and shape contract, and receive-buffer memory. None names the missing topology: where tensors sit on each device, or that each broadcast lands in a temporary worker tensor that is installed afterward."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Predictions cover group rendezvous, the naming and shape contract, and receive-buffer memory. None names the missing topology: where tensors sit on each device, or that each broadcast lands in a temporary worker tensor that is installed afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions cover group rendezvous, the naming and shape contract, and receive-buffer memory. None names the missing topology: where tensors sit on each device, or that each broadcast lands in a temporary worker tensor that is installed afterward."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively: the sender broadcasts full checkpoint-named GPU tensors into worker receive buffers with matching dtype and element count, and each worker then calls model.load_weights with the received tensor."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively: the sender broadcasts full checkpoint-named GPU tensors into worker receive buffers with matching dtype and element count, and each worker then calls model.load_weights with the received tensor."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively: the sender broadcasts full checkpoint-named GPU tensors into worker receive buffers with matching dtype and element count, and each worker then calls model.load_weights with the received tensor."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Collectively: the sender broadcasts full checkpoint-named GPU tensors into worker receive buffers with matching dtype and element count, and each worker then calls model.load_weights with the received tensor."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC does not explain how the trainer and separately initialized vLLM engines join the NCCL group, since their default process-group worlds have different memberships."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC does not explain how the trainer and separately initialized vLLM engines join the NCCL group, since their default process-group worlds have different memberships."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that names and shapes do not say whether they mean training tensors or vLLM's fused, sharded parameters, which risks double sharding or name mismatches."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that names and shapes do not say whether they mean training tensors or vLLM's fused, sharded parameters, which risks double sharding or name mismatches."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "A designated sender broadcasts full unsharded tensors gathered one parameter at a time. The sender converts already-sharded tensors, so training shards do not map directly onto inference shards."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "A designated sender broadcasts full unsharded tensors gathered one parameter at a time. The sender converts already-sharded tensors, so training shards do not map directly onto inference shards."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "A designated sender broadcasts full unsharded tensors gathered one parameter at a time. The sender converts already-sharded tensors, so training shards do not map directly onto inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "A designated sender broadcasts full unsharded tensors gathered one parameter at a time. The sender converts already-sharded tensors, so training shards do not map directly onto inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Workers call model.load_weights so the existing loader handles fused projections, tied weights and tensor-parallel slicing, instead of assuming the training and inference layouts match."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Workers call model.load_weights so the existing loader handles fused projections, tied weights and tensor-parallel slicing, instead of assuming the training and inference layouts match."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating or hot-swapping LoRA adapters."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint(path) alternative or the direct-transfer versus disk tradeoff."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says that disk or checkpoint loading is not the per-step synchronization path."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 covers collective deadlocks from bad metadata, not the observed vLLM/DeepSpeed NCCL hang or the 'invalid argument' CUDA failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 covers collective deadlocks from bad metadata, not the observed vLLM/DeepSpeed NCCL hang or the 'invalid argument' CUDA failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Limits the transport to NCCL GPU workers and adds timeouts, but does not identify the missing NCCL prerequisites, diagnostics or fallback behavior as a whole."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "Limits the transport to NCCL GPU workers and adds timeouts, but does not identify the missing NCCL prerequisites, diagnostics or fallback behavior as a whole."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Limits the transport to NCCL GPU workers and adds timeouts, but does not identify the missing NCCL prerequisites, diagnostics or fallback behavior as a whole."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Identifies missing API routing to workers, but not the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies missing API routing to workers, but not the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Exposes the API through LLM and LLMEngine but does not explicitly defer exposure through the server or an API endpoint."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Exposes the API through LLM and LLMEngine but does not explicitly defer exposure through the server or an API endpoint."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Calls the Ray wrapper a caller-side choice, but does not identify the undefined boundary between vLLM and glue code for owning cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Calls the Ray wrapper a caller-side choice, but does not identify the undefined boundary between vLLM and glue code for owning cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Discusses receive-buffer memory and per-parameter streaming, but not the tradeoff between fast whole-model gathering that can run out of memory and slow matrix-at-a-time sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses receive-buffer memory and per-parameter streaming, but not the tradeoff between fast whole-model gathering that can run out of memory and slow matrix-at-a-time sync."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies undefined group membership and rank assignment across several independently initialized engines, plus fan-out of receives to all engines before the broadcast."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies undefined group membership and rank assignment across several independently initialized engines, plus fan-out of receives to all engines before the broadcast."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies undefined group membership and rank assignment across several independently initialized engines, plus fan-out of receives to all engines before the broadcast."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

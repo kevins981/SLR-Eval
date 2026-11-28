@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 notes Patch 2 removes the '- skb->len' term and discusses patch overlap, but does not identify the arithmetic error or redundant subtraction as an original gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 notes Patch 2 removes the '- skb->len' term and discusses patch overlap, but does not identify the arithmetic error or redundant subtraction as an original gap."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that deriving credit from mutable skb pointer state (headroom, data, len) that changes across skb_pull is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that deriving credit from mutable skb pointer state (headroom, data, len) that changes across skb_pull is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes changing dec_rx_pkt() to take a u32 length from the virtio header, but omits changing inc_rx_pkt() to accept an explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes changing dec_rx_pkt() to take a u32 length from the virtio header, but omits changing inc_rx_pkt() to accept an explicit length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 8 mention recv_enqueue() and inc_rx_pkt(), but neither proposes passing the received payload length directly from recv_enqueue() to inc_rx_pkt()."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 8 mention recv_enqueue() and inc_rx_pkt(), but neither proposes passing the received payload length directly from recv_enqueue() to inc_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 8 mention recv_enqueue() and inc_rx_pkt(), but neither proposes passing the received payload length directly from recv_enqueue() to inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that stream dequeue passes the full header length le32_to_cpu(hdr->len) to dec_rx_pkt() when skb->len reaches 0 before consumption."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that stream dequeue passes the full header length le32_to_cpu(hdr->len) to dec_rx_pkt() when skb->len reaches 0 before consumption."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that stream dequeue passes the full header length le32_to_cpu(hdr->len) to dec_rx_pkt() when skb->len reaches 0 before consumption."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that seqpacket skbs are freed after one dequeue attempt, and uncopied bytes on truncated or failed reads corrupt rx_bytes and fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that seqpacket skbs are freed after one dequeue attempt, and uncopied bytes on truncated or failed reads corrupt rx_bytes and fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 1 specify passing le32_to_cpu(hdr->len) to dec_rx_pkt() for every dequeued seqpacket skb before freeing, including error and truncated paths."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 1 specify passing le32_to_cpu(hdr->len) to dec_rx_pkt() for every dequeued seqpacket skb before freeing, including error and truncated paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 1 specify passing le32_to_cpu(hdr->len) to dec_rx_pkt() for every dequeued seqpacket skb before freeing, including error and truncated paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7's deficiency critiques patch overlap rather than identifying that whole-buffer skb_pull is unnecessary state mutation once credit uses explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7's deficiency critiques patch overlap rather than identifying that whole-buffer skb_pull is unnecessary state mutation once credit uses explicit header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing skb_pull(skb, bytes_to_copy) from the seqpacket success path as redundant without adding replacement pointer manipulations."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing skb_pull(skb, bytes_to_copy) from the seqpacket success path as redundant without adding replacement pointer manipulations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 7 explicitly propose removing skb_pull(skb, bytes_to_copy) from the seqpacket success path as redundant without adding replacement pointer manipulations."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC ignored memcpy_to_msg() failure in stream dequeue, where dropping the dequeued skb silently loses queued data and leaks credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC ignored memcpy_to_msg() failure in stream dequeue, where dropping the dequeued skb silently loses queued data and leaks credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 proposes using skb_peek() for stream dequeue, leaving the skb queued on copy failure, and only unlinking and consuming it once skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes using skb_peek() for stream dequeue, leaving the skb queued on copy failure, and only unlinking and consuming it once skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the RFC's reproducer was not self-checking because it relied on adding pr_emerg('Negative len') kernel instrumentation rather than userspace validation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the RFC's reproducer was not self-checking because it relied on adding pr_emerg('Negative len') kernel instrumentation rather than userspace validation."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes an automated stream invalid-buffer test with data recovery on second read, but expects errno EFAULT instead of ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes an automated stream invalid-buffer test with data recovery on second read, but expects errno EFAULT instead of ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 tests seqpacket invalid buffers by expecting the next message rather than using MSG_DONTWAIT to assert -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 tests seqpacket invalid buffers by expecting the next message rather than using MSG_DONTWAIT to assert -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,190 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions cite per-request Python call overhead and IPC cost for processor objects. Neither identifies transport and validation overhead on the request path that applies even when the optional feature is unused."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions cite per-request Python call overhead and IPC cost for processor objects. Neither identifies transport and validation overhead on the request path that applies even when the optional feature is unused."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cite per-request Python call overhead and IPC cost for processor objects. Neither identifies transport and validation overhead on the request path that applies even when the optional feature is unused."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States that a per-request processor is unknown at startup, so profile_run and CUDA graphs cannot account for it, which leaves OOM risk."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that a per-request processor is unknown at startup, so profile_run and CUDA graphs cannot account for it, which leaves OOM risk."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies arbitrary processor objects in params crossing process boundaries. Cites the prior need to cloudpickle logits processors and notes that closures fail to serialize."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies arbitrary processor objects in params crossing process boundaries. Cites the prior need to cloudpickle logits processors and notes that closures fail to serialize."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Registers processors at startup but keeps per-request selection by name through SamplingParams/PoolingParams, which conflicts with having no per-request processor selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Registers processors at startup but keeps per-request selection by name through SamplingParams/PoolingParams, which conflicts with having no per-request processor selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Discusses one engine serving several tasks and memory from extra heads. Does not identify that mixed generation/embedding scheduling and token-budget memory accounting are undefined."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses one engine serving several tasks and memory from extra heads. Does not identify that mixed generation/embedding scheduling and token-budget memory accounting are undefined."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the RFC speculatively claims the only difference is dummy KV caches, while many more differences exist, so the merge's scope is unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the RFC speculatively claims the only difference is dummy KV caches, while many more differences exist, so the merge's scope is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "RELATED",
+          "explanation": "Lists pooling-specific behaviors that the merge must preserve, but does not identify the entanglement or the added profiling/warmup/CUDA-graph complexity as a cost of merging."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Lists pooling-specific behaviors that the merge must preserve, but does not identify the entanglement or the added profiling/warmup/CUDA-graph complexity as a cost of merging."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes making the merged V1 runner a tracked work item rather than keeping a dedicated pooling runner."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes making the merged V1 runner a tracked work item rather than keeping a dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes making the merged V1 runner a tracked work item rather than keeping a dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Notes that the processor gets a flattened batch tensor with no request boundaries. Does not address the packed vs per-request tradeoff between pooling algorithms."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that the processor gets a flattened batch tensor with no request boundaries. Does not address the packed vs per-request tradeoff between pooling algorithms."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Keeps concatenated hidden-state rows with offset metadata instead of having the runner pass a list of per-request tensors."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Keeps concatenated hidden-state rows with offset metadata instead of having the runner pass a list of per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps concatenated hidden-state rows with offset metadata instead of having the runner pass a list of per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that prompt-scope pooling breaks under chunked prefill and prefix caching. Calls for buffering or an incremental update hook with finalization after the last chunk."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that prompt-scope pooling breaks under chunked prefill and prefix caching. Calls for buffering or an incremental update hook with finalization after the last chunk."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly flags that the RFC leaves the TP/PP question open, including whether processors see shards and whether they must be rank-aware."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly flags that the RFC leaves the TP/PP question open, including whether processors see shards and whether they must be rank-aware."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 12 rubric criteria.",
+  "notes": ""
+}

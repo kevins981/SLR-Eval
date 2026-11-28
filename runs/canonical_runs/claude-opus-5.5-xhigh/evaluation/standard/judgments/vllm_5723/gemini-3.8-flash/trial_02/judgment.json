@@ -1,0 +1,277 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions identify worker placement, rank layout, and receive buffer memory separately, but fail to fully identify the complete runtime-sync data flow and temporary-to-resident tensor installation sequence."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions identify worker placement, rank layout, and receive buffer memory separately, but fail to fully identify the complete runtime-sync data flow and temporary-to-resident tensor installation sequence."
+        },
+        {
+          "prediction_id": 17,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions identify worker placement, rank layout, and receive buffer memory separately, but fail to fully identify the complete runtime-sync data flow and temporary-to-resident tensor installation sequence."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions identify worker placement, rank layout, and receive buffer memory separately, but fail to fully identify the complete runtime-sync data flow and temporary-to-resident tensor installation sequence."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions specify broadcasting HF-format tensors from the trainer GPU to matching temporary GPU tensors on separate vLLM workers, which then call `model_runner.model.load_weights` to update the resident model."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions specify broadcasting HF-format tensors from the trainer GPU to matching temporary GPU tensors on separate vLLM workers, which then call `model_runner.model.load_weights` to update the resident model."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions specify broadcasting HF-format tensors from the trainer GPU to matching temporary GPU tensors on separate vLLM workers, which then call `model_runner.model.load_weights` to update the resident model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions specify broadcasting HF-format tensors from the trainer GPU to matching temporary GPU tensors on separate vLLM workers, which then call `model_runner.model.load_weights` to update the resident model."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss torch.distributed process-group conflicts and framework differences, but do not identify how distributed training backends like DeepSpeed and their training ranks establish or interoperate with vLLM's NCCL group."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss torch.distributed process-group conflicts and framework differences, but do not identify how distributed training backends like DeepSpeed and their training ranks establish or interoperate with vLLM's NCCL group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss torch.distributed process-group conflicts and framework differences, but do not identify how distributed training backends like DeepSpeed and their training ranks establish or interoperate with vLLM's NCCL group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 explicitly identifies that the RFC omits the weight representation contract regarding HF versus fused names, tensor-parallel sharding, and stacked/fused weight transformations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 explicitly identifies that the RFC omits the weight representation contract regarding HF versus fused names, tensor-parallel sharding, and stacked/fused weight transformations."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions specify broadcasting gathered unsharded weights from trainer rank 0 and delegating TP sharding to vLLM, but omit the memory policy permitting parameter-wise gathering when whole-model gathering exceeds memory."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions specify broadcasting gathered unsharded weights from trainer rank 0 and delegating TP sharding to vLLM, but omit the memory policy permitting parameter-wise gathering when whole-model gathering exceeds memory."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions specify broadcasting gathered unsharded weights from trainer rank 0 and delegating TP sharding to vLLM, but omit the memory policy permitting parameter-wise gathering when whole-model gathering exceeds memory."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 7 specify routing received weights through `model_runner.model.load_weights` so vLLM handles its own TP sharding and stacking transformations instead of duplicating them in the caller."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 7 specify routing received weights through `model_runner.model.load_weights` so vLLM handles its own TP sharding and stacking transformations instead of duplicating them in the caller."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 7 specify routing received weights through `model_runner.model.load_weights` so vLLM handles its own TP sharding and stacking transformations instead of duplicating them in the caller."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing contract or runtime update semantics for LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 mentions disk transport as an alternative deployment need, but fails to identify the missing evaluation of `load_checkpoint` or the per-step disk-versus-NCCL synchronization tradeoff."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 mentions disk transport as an alternative deployment need, but fails to identify the missing evaluation of `load_checkpoint` or the per-step disk-versus-NCCL synchronization tradeoff."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 suggests supporting disk transfer via worker extensions, rather than affirming in-memory NCCL as the primary per-step mechanism and subordinating disk loading."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 suggests supporting disk transfer via worker extensions, rather than affirming in-memory NCCL as the primary per-step mechanism and subordinating disk loading."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the observed NCCL hang or `Cuda failure 'invalid argument'` failure under vLLM and DeepSpeed interoperability."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss GPU placement constraints and error timeouts, but do not identify the absence of NCCL prerequisites, diagnostics, or fallback mechanisms in the RFC."
+        },
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss GPU placement constraints and error timeouts, but do not identify the absence of NCCL prerequisites, diagnostics, or fallback mechanisms in the RFC."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss GPU placement constraints and error timeouts, but do not identify the absence of NCCL prerequisites, diagnostics, or fallback mechanisms in the RFC."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents setting `NCCL_CUMEM_ENABLE=0` as an environment workaround for NCCL hangs or failures."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 16 collectively identify that the RFC leaves ambiguous which layer owns the API and whether it is exposed via Python LLM interfaces or the OpenAI HTTP server."
+        },
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 16 collectively identify that the RFC leaves ambiguous which layer owns the API and whether it is exposed via Python LLM interfaces or the OpenAI HTTP server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 16 collectively identify that the RFC leaves ambiguous which layer owns the API and whether it is exposed via Python LLM interfaces or the OpenAI HTTP server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 16,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 16 explicitly scopes initial weight updates to in-process Python APIs (LLM/LLMEngine) and excludes exposure on the OpenAI-compatible HTTP server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 16 explicitly scopes initial weight updates to in-process Python APIs (LLM/LLMEngine) and excludes exposure on the OpenAI-compatible HTTP server."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discusses keeping vLLM core framework-agnostic via worker extensions, but does not identify the ownership boundary between vLLM and orchestration glue like Ray or Ray Compiled Graph."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discusses keeping vLLM core framework-agnostic via worker extensions, but does not identify the ownership boundary between vLLM and orchestration glue like Ray or Ray Compiled Graph."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 11 and 17 identify per-parameter latency overhead and receive-buffer OOM risks, but fail to identify the scalability trade-off policy between whole-model and matrix-at-a-time gathering."
+        },
+        {
+          "prediction_id": 17,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 11 and 17 identify per-parameter latency overhead and receive-buffer OOM risks, but fail to identify the scalability trade-off policy between whole-model and matrix-at-a-time gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 11 and 17 identify per-parameter latency overhead and receive-buffer OOM risks, but fail to identify the scalability trade-off policy between whole-model and matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC does not define fan-out semantics or group rank assignment when multiple independent vLLM engines join the weight synchronization group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC does not define fan-out semantics or group rank assignment when multiple independent vLLM engines join the weight synchronization group."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,245 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions flag missing group membership and the sharded-vs-full payload question. Neither identifies the full gap: device placement, where tensors reside, or the temporary receive tensor that is installed into the model afterward."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions flag missing group membership and the sharded-vs-full payload question. Neither identifies the full gap: device placement, where tensors reside, or the temporary receive tensor that is installed into the model afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions flag missing group membership and the sharded-vs-full payload question. Neither identifies the full gap: device placement, where tensors reside, or the temporary receive tensor that is installed into the model afterward."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they specify: full HF-named tensors broadcast from trainer rank 0 with actual dtype/shape, received into temporary tensors on the worker's device, then passed to model_runner.model.load_weights."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they specify: full HF-named tensors broadcast from trainer rank 0 with actual dtype/shape, received into temporary tensors on the worker's device, then passed to model_runner.model.load_weights."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they specify: full HF-named tensors broadcast from trainer rank 0 with actual dtype/shape, received into temporary tensors on the worker's device, then passed to model_runner.model.load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they specify: full HF-named tensors broadcast from trainer rank 0 with actual dtype/shape, received into temporary tensors on the worker's device, then passed to model_runner.model.load_weights."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Rendezvous for an independently launched trainer and ZeRO-3 gathering are raised. Neither explains how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Rendezvous for an independently launched trainer and ZeRO-3 gathering are raised. Neither explains how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rendezvous for an independently launched trainer and ZeRO-3 gathering are raised. Neither explains how DeepSpeed's training ranks set up or interoperate with an NCCL group that includes the vLLM engines."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the unstated contract on full vs sharded tensors and naming, and the handling of fused QKV/gate-up weights and tensor-parallel layouts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the unstated contract on full vs sharded tensors and naming, and the handling of fused QKV/gate-up weights and tensor-parallel layouts."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Each full parameter is materialized on trainer rank 0 one at a time before broadcast. The payload is the full unsharded checkpoint tensor, not a training shard."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Each full parameter is materialized on trainer rank 0 one at a time before broadcast. The payload is the full unsharded checkpoint tensor, not a training shard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Each full parameter is materialized on trainer rank 0 one at a time before broadcast. The payload is the full unsharded checkpoint tensor, not a training shard."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Receivers call model_runner.model.load_weights so the existing loader handles stacked-parameter remapping and tensor-parallel shard selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Receivers call model_runner.model.load_weights so the existing loader handles stacked-parameter remapping and tensor-parallel shard selection."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating or hot-swapping LoRA adapters."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction weighs the load_checkpoint/disk alternative against direct NCCL transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk/checkpoint loading is secondary to in-memory NCCL synchronization."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the observed vLLM/DeepSpeed NCCL hang or the Cuda 'invalid argument' failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 9 covers hangs from collective-order mismatches, with timeouts and diagnostics. Prediction 7 limits scope to CUDA. Neither identifies missing NCCL prerequisites or fallback behavior in general."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 9 covers hangs from collective-order mismatches, with timeouts and diagnostics. Prediction 7 limits scope to CUDA. Neither identifies missing NCCL prerequisites or fallback behavior in general."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 covers hangs from collective-order mismatches, with timeouts and diagnostics. Prediction 7 limits scope to CUDA. Neither identifies missing NCCL prerequisites or fallback behavior in general."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 asks which internal layer (engine, executor, worker) owns the API. It does not raise the in-process LLM interface vs OpenAI-compatible server ambiguity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 asks which internal layer (engine, executor, worker) owns the API. It does not raise the in-process LLM interface vs OpenAI-compatible server ambiguity."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 exposes the API through the engine/executor but does not scope it to the LLM interface or explicitly defer server exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 exposes the API through the engine/executor but does not scope it to the LLM interface or explicitly defer server exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 contrasts a Ray-wrapper method with a vLLM capability, but its focus is internal layering. It does not frame the vLLM vs orchestration-glue ownership question for cross-framework sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 contrasts a Ray-wrapper method with a vLLM capability, but its focus is internal layering. It does not frame the vLLM vs orchestration-glue ownership question for cross-framework sync."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 gathers per parameter but identifies no whole-model vs matrix-at-a-time memory/performance tradeoff or missing policy."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 gathers per parameter but identifies no whole-model vs matrix-at-a-time memory/performance tradeoff or missing policy."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 covers rendezvous collisions between multiple engines. It does not identify undefined fan-out or efficient sync across multiple vLLM instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 covers rendezvous collisions between multiple engines. It does not identify undefined fan-out or efficient sync across multiple vLLM instances."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 17 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,874 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "04f6004483771594dd10b086551912ef49a979b61c72fc46088cfd2936164123",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the useMutableSource specification across API design, snapshot behavior, subscriptions, concurrency, and ecosystem compatibility.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "API identity and callback contracts",
+        "description": "Clarifies MutableSource identity, positional callback APIs, version-reader inputs, and selector identity requirements.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "MutableSource coordination identity",
+            "description": "Identifies and resolves how one shared MutableSource wrapper coordinates tear-free consumers of an external store.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Missing wrapper identity boundary",
+                "description": "Identify that the RFC fails to explain wrapper identity as the coordination boundary and the runtime-store Provider case.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not plainly explain that MutableSource object identity is the coordination boundary: separately calling createMutableSource for the same underlying store creates distinct wrappers that can tear, and the runtime-store/Provider case is not explained.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Design constraints; discussion 2020-02-14 03:04-03:06, 2020-02-14 11:31, and 2020-02-15 20:54."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Share one wrapper per store",
+                "description": "Specify one exact-reference MutableSource wrapper per store instance for all consumers requiring mutual tear freedom.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify one MutableSource wrapper per external store instance, shared by exact reference among all consumers that must be mutually tear-free (for example through module scope or context and memoized by runtime store identity); the wrapper may remain a library implementation detail.",
+                "revision_reason": "React coordinates versions by MutableSource wrapper identity; scoped subscriptions, not duplicate wrappers, provide per-consumer granularity.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn replies 2020-02-14 03:06 and 2020-02-15 20:54."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Positional callback API",
+            "description": "Identifies unnecessary callback config objects and replaces them with separate positional arguments.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R3a",
+                "rubric_id": "R3a",
+                "title": "Snapshot config wrapper overhead",
+                "description": "Identify the allocation, verbosity, and callback-hoisting coupling caused by wrapping getSnapshot and subscribe in a config object.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original API unnecessarily wraps getSnapshot and subscribe in a memoized config object, adding allocation, verbosity, and coupling callbacks with different hoisting needs.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Public API; sebmarkbage 2020-02-14 07:07."
+              },
+              {
+                "node_id": "L-R3b",
+                "rubric_id": "R3b",
+                "title": "Version config wrapper overhead",
+                "description": "Identify the unnecessary allocation and verbosity caused by wrapping getVersion in a config object.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original API unnecessarily wraps getVersion in a config object, adding unnecessary allocation and verbosity.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Public API; sebmarkbage 2020-02-14 07:07."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Positional snapshot and subscribe callbacks",
+                "description": "Propose useMutableSource(mutableSource, getSnapshot, subscribe) with separate positional callbacks.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose useMutableSource(mutableSource, getSnapshot, subscribe), with getSnapshot and subscribe as separate positional arguments rather than one config object.",
+                "revision_reason": "This removes the wrapper and permits subscribe to be hoisted independently from a getter that closes over component inputs.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-02-14 07:07; updated RFC announced 2020-02-20 20:22."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Positional version callback",
+                "description": "Propose createMutableSource(source, getVersion) without a getVersion config object.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose createMutableSource(source, getVersion), with getVersion as a positional argument rather than a {getVersion} config object.",
+                "revision_reason": "This removes an unnecessary object and improves minification.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-02-14 07:07; later accepted examples and implementation."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Version reader source argument",
+            "description": "Aligns getVersion with the other callbacks by passing it the underlying source.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Zero-argument version limitation",
+                "description": "Identify that zero-argument getVersion is inconsistent and prevents reusable source-type version readers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original zero-argument getVersion contract is inconsistent with getSnapshot and subscribe and prevents a library from sharing one source-type version reader without closing over each source instance.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Public API; mhuebert 2020-03-05 20:14 and 21:46."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Pass source to getVersion",
+                "description": "Specify React calling getVersion(source), while permitting closures when convenient.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that React invoke getVersion with the underlying source, i.e. getVersion(source), while still allowing callers to use closures when convenient.",
+                "revision_reason": "A source parameter enables one reusable version reader per source type.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-03-11 19:47 confirms the landed implementation passes the source."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Selector identity contract",
+            "description": "Defines how getSnapshot identity tracks selection criteria derived from props or state.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Unclear selector memoization contract",
+                "description": "Identify that generic memoization guidance omits how changed selection criteria can invalidate a cached snapshot.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's generic memoization instruction does not clearly state the correctness contract for a getSnapshot whose selection depends on props or state: a changed getter means changed selection criteria, so an old cached snapshot may be stale.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Update section; bvaughn 2020-02-14 16:54-17:19."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Track selector dependencies",
+                "description": "Specify that getSnapshot identity changes exactly when its prop- or state-based selection inputs change.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that getSnapshot identity changes when, and only when, props or state used by its selection change, for example with useCallback(source => source.users[id], [id]).",
+                "revision_reason": "Getter identity tells React whether cached selection criteria remain valid.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-02-14 16:54 and 17:19."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N6",
+        "title": "Snapshot correctness and efficiency",
+        "description": "Covers changed getters, equality bailouts, snapshot errors, immutability, derived references, and function-valued snapshots.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N7",
+            "title": "Changed-getter pending work",
+            "description": "Avoids needless render deoptimization when a new getter produces the cached snapshot.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Unnecessary getter-change deopt",
+                "description": "Identify that always restarting for a changed getSnapshot can deopt even when its result is unchanged.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original throw-and-restart behavior for a changed getSnapshot during pending work can unnecessarily deopt when an inline or otherwise new getter still returns the same snapshot.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Update section; salvoravida and bvaughn 2020-02-21 00:07-16:58."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Reuse equal snapshot on getter change",
+                "description": "Evaluate a changed getter during pending work and retain rendering when its result equals the cached snapshot by reference.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that when getSnapshot identity changes during pending work, React evaluate the new getter and, if its result is referentially equal to the cached snapshot, update the stored getter without throwing and deoptimizing the whole render.",
+                "revision_reason": "This avoids an unnecessary deopt; support for inline selectors was not itself the design goal.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-02-21 00:41, 02:47, and 16:58 implementation update."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Pre-scheduling equality bailout",
+            "description": "Preserves per-consumer selector equality checks before broad notifications schedule React work.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Missing eager equality bailout",
+                "description": "Identify avoidable work when broad store notifications schedule updates without first comparing selected snapshots.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that for stores with broad notification channels (such as Redux), the original mutation path schedules component work whenever subscribe fires without an eager getSnapshot equality bailout mechanism, causing avoidable React work even when the selected snapshot is unchanged.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Mutation section; performance discussion culminating 2020-02-20 and 2020-02-21."
+              },
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Check snapshot before scheduling",
+                "description": "Specify per-consumer equality checks before scheduling, either in React or a scoped subscription adapter.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that per-consumer snapshot equality must be verified before scheduling component work to avoid unnecessary updates, allowing React-level eager comparison against the cached snapshot and/or a scoped store subscription adapter that runs selector checks before invoking React's callback as valid strategies.",
+                "revision_reason": "This preserves selector-style equality bailouts for static/global subscriptions.",
+                "unresolved_reason": "",
+                "evidence": "Updated RFC accepted 2020-02-20 20:22-20:26; implementation optimization accepted 2020-02-21 16:58."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Snapshot error handling",
+            "description": "Defines retry scheduling and error-boundary behavior when getSnapshot throws.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Unspecified snapshot errors",
+                "description": "Identify the missing contract for transient and persistent errors thrown by getSnapshot.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify how errors thrown by getSnapshot should be handled, including whether a transient missing-value error should schedule a retry or immediately surface to an error boundary.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Mutation and Update sections; markerikson and bvaughn 2020-02-20 20:32-22:27."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Schedule retry for eager error",
+                "description": "Treat an eager getSnapshot error as a change, with unmounted children suppressed and repeated render errors reaching an error boundary.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that an error thrown by eager getSnapshot be treated like a changed snapshot and schedule an update; if the component is unmounted, no error surfaces, while a repeated render-time throw goes to the nearest error boundary.",
+                "revision_reason": "This lets React's top-down render remove transient zombie children while preserving normal handling of persistent errors.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn resolution and tests 2020-02-20 22:27; markerikson confirmation 22:32."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Deep snapshot immutability",
+            "description": "Clarifies that cached snapshots and their reachable values cannot later be mutated through the source.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Misleading shallow-copy example",
+                "description": "Identify that Array.from can leave nested mutable source-owned objects inside a cached snapshot.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the Array.from example can misleadingly suggest a shallow copy is always safe even though nested objects still owned and mutated by the source can mutate a cached snapshot.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Design constraints; everdimension and bvaughn 2020-03-12 18:27-19:29."
+              },
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Require immutable reachable values",
+                "description": "Specify that snapshots and all reachable values remain unmutated, with structural sharing safe only for immutable selected graphs.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that neither a snapshot nor any reachable value may later be mutated through the source; shallow copying is insufficient for mutable nested objects, while structural sharing is safe when the selected graph is already immutable.",
+                "revision_reason": "React caches snapshots and cannot detect later in-place mutation of nested values.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-03-12 19:29 and unsafe-slice warning 2020-02-24 17:05."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Stable derived snapshot references",
+            "description": "Prevents repeated snapshot reads from appearing changed solely because derived values are freshly allocated.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Fresh derived allocation hazard",
+                "description": "Identify that repeated getSnapshot calls returning new arrays or objects can trigger avoidable renders.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that getSnapshot may be called more than once for one logical value and that always allocating a fresh derived object or array can make React infer a change and schedule an avoidable render.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC map example; bvaughn 2020-03-05 17:36 and 21:08."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Memoize unchanged derived snapshots",
+                "description": "Specify reference reuse for unchanged derived selections, especially map- or filter-created values.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a derived getSnapshot memoize or otherwise reuse the same reference when its selected value has not changed, especially for map/filter allocations.",
+                "revision_reason": "Stable identity distinguishes a real selected-value change from repeated equivalent computation.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-03-05 17:36 and 21:08; mhuebert 21:46."
+              }
+            ]
+          },
+          {
+            "node_id": "N12",
+            "title": "Function-valued snapshots",
+            "description": "Documents the useState-like handling limitation and accepted wrapping workaround for function snapshots.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R35",
+                "rubric_id": "R35",
+                "title": "Bare function snapshot limitation",
+                "description": "Identify that the implementation invokes a bare function snapshot as an updater despite the generic Snapshot type.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the generic Snapshot type permits functions but the implementation's useState-like mechanism invokes a bare function snapshot as an updater, so function-returning selectors do not work transparently.",
+                "revision_reason": "",
+                "unresolved_reason": "A caller workaround was established, but transparent native function-snapshot support was not adopted and was left for a possible issue.",
+                "evidence": "dai-shi 2020-03-06 03:17; bvaughn 2020-03-06 16:40 and 2020-05-04 22:25."
+              },
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Wrap function snapshots",
+                "description": "Specify wrapping a function-valued snapshot in another function or container rather than returning it bare.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G17",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify the accepted workaround: wrap a function-valued snapshot in an extra function (or a container object) as when storing a function in useState, rather than returning the target function bare.",
+                "revision_reason": "The wrapper prevents the state-style mechanism from invoking the target as an updater.",
+                "unresolved_reason": "A caller workaround was established, but transparent native function-snapshot support was not adopted and was left for a possible issue.",
+                "evidence": "bvaughn 2020-03-06 16:40 and 2020-05-04 22:25; dai-shi object-wrapper follow-up."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N13",
+        "title": "Subscription and update behavior",
+        "description": "Clarifies subscription granularity and timing, batching, tree ordering, and shared observable adaptation.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N14",
+            "title": "Per-hook subscription ownership",
+            "description": "Defines subscribe and cleanup calls independently for each mounted hook.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Unclear subscription granularity",
+                "description": "Identify that the RFC does not distinguish per-source from per-hook subscription calls.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that saying React subscribes after commit does not say whether subscribe is invoked once per MutableSource or separately for every hook, which affects scoped adapters and observable version accounting.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Mutation/Hook state; cartant question and bvaughn answer 2020-02-20."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Subscribe once per mounted hook",
+                "description": "Specify a separate subscribe call and cleanup for every mounted useMutableSource hook.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that each mounted useMutableSource hook gets its own subscribe call and cleanup, rather than one shared React subscription per MutableSource.",
+                "revision_reason": "Per-hook subscriptions permit consumers to subscribe to different portions of one source.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-02-20 17:09."
+              }
+            ]
+          },
+          {
+            "node_id": "N15",
+            "title": "Passive subscription timing",
+            "description": "Pins post-commit setup to passive effects and repairs mutations occurring before subscription.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Unspecified post-commit phase",
+                "description": "Identify that after-commit wording leaves layout versus passive subscription timing unclear.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that 'after commit' leaves layout-effect versus passive-effect subscription timing unspecified despite missed-update and paint-blocking consequences.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Mutation; React-Redux concern and response 2020-02-20 19:04."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Set up subscription passively",
+                "description": "Specify passive-effect setup with version and snapshot checks repairing intervening mutations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify passive-effect subscription setup, with version/snapshot checks repairing a mutation between render and subscription rather than requiring a layout effect.",
+                "revision_reason": "The hook's tearing checks make a temporary missed update non-visible and keep setup off the paint-blocking commit path.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-02-14 03:42; bvaughn and markerikson 2020-02-20 19:04-19:06."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "React batching semantics",
+            "description": "Clarifies that mutable-source notifications retain the ordinary batching model of each React mode.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R22",
+                "rubric_id": "R22",
+                "title": "Missing batching contract",
+                "description": "Identify that the RFC omits batching behavior for source-notification updates.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not state whether source-notification updates follow ordinary React batching semantics, a compatibility-sensitive omission for external-store libraries.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "markerikson 2020-02-14 17:05."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Preserve normal batching behavior",
+                "description": "State that legacy event-context rules remain and hook updates are batched in Concurrent Mode.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that batching behavior is unchanged: legacy mode retains normal event-context rules, and hook updates are batched in Concurrent Mode.",
+                "revision_reason": "The hook changes tearing protection, not React's batching model.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-02-14 17:31."
+              }
+            ]
+          },
+          {
+            "node_id": "N17",
+            "title": "Parent-child render ordering",
+            "description": "Explains how shared-source updates address parent-child stale-props ordering in Concurrent Mode.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Unclear shared-source tree order",
+                "description": "Identify the missing parent-child read-order contract after a shared-source mutation.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify parent/child read ordering after a shared-source mutation, leaving the known stale-props/zombie-child ordering concern unclear even though subscription callbacks can fire outside tree order.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "markerikson 2020-03-12 21:18."
+              },
+              {
+                "node_id": "L-R38",
+                "rubric_id": "R38",
+                "title": "Concurrent outside-in rendering",
+                "description": "State that same-mutation parent and child work is batched and rendered parent-first in Concurrent Mode, not guaranteed in legacy sync mode.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that in Concurrent Mode, parent and child work scheduled from the same mutation is batched into one React update and rendered outside-in (parent before child); this is not a legacy synchronous-mode guarantee.",
+                "revision_reason": "Normal top-down rendering supplies updated parent props before the child render.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-03-12 22:14."
+              }
+            ]
+          },
+          {
+            "node_id": "N18",
+            "title": "Shared observable adaptation",
+            "description": "Centralizes version accounting and clarifies initial synchronous notifications for observable adapters.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R39a",
+                "rubric_id": "R39a",
+                "title": "Per-hook version overcounting",
+                "description": "Identify that per-hook observable adapters can increment version multiple times for one emission.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that adapting an unversioned observable per hook can increment the version once per subscriber for a single underlying emission, so version and value accounting must be centralized across hook subscriptions.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion did not decide whether an immediate callback to only the first subscriber must be suppressed or is acceptable for BehaviorSubject-like inputs.",
+                "evidence": "Initial RFC Observables; cartant and bvaughn 2020-02-20 through 2020-02-25."
+              },
+              {
+                "node_id": "L-R39b",
+                "rubric_id": "R39b",
+                "title": "Unclear initial observable callback",
+                "description": "Identify the missing rule for suppressing or permitting a synchronous callback on the adapter's first underlying subscription.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify whether a BehaviorSubject-like input may synchronously invoke React's callback when the shared adapter establishes its first underlying subscription, or whether that initial callback must be suppressed.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion did not decide whether an immediate callback to only the first subscriber must be suppressed or is acceptable for BehaviorSubject-like inputs.",
+                "evidence": "Initial RFC Observables; bvaughn and cartant 2020-02-24 through 2020-02-25."
+              },
+              {
+                "node_id": "L-R40",
+                "rubric_id": "R40",
+                "title": "Reuse one versioned observable pipeline",
+                "description": "Specify one shared, optionally lazy observable pipeline that increments version once per underlying emission.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must specify that an observable adapter compose and reuse one shared version-incrementing pipeline (optionally lazily on first subscription), so each underlying emission increments the version once regardless of hook subscriber count, rather than rebuilding the pipeline per subscribe call.",
+                "revision_reason": "A single shared tap/share chain avoids one version increment per subscriber per emission.",
+                "unresolved_reason": "The discussion did not decide whether an immediate callback to only the first subscriber must be suppressed or is acceptable for BehaviorSubject-like inputs.",
+                "evidence": "cartant adapter 2020-02-23 and explanation 2020-02-25; bvaughn over-increment warning 2020-02-20."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N19",
+        "title": "Render safety and concurrent fidelity",
+        "description": "Defines render-phase mutation restrictions and the concurrency limits of legacy external stores.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N20",
+            "title": "No render-phase source mutation",
+            "description": "Generalizes the prohibition on mutating sources or notifying subscribers during replayable render work.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Overly narrow observable warning",
+                "description": "Identify the missing general ban on source mutation and subscriber notification during render.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the observable warning is too narrow: the RFC does not plainly establish the general prohibition on mutating an external source or notifying its subscribers during render, whose work React may replay or discard.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC Observables; dai-shi and bvaughn 2020-02-21 23:43-2020-02-22 02:44."
+              },
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Mutate and notify outside render",
+                "description": "State that source mutations and notifications occur in effects or other appropriately prioritized event paths outside render.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that source mutation and subscriber notification must occur outside render, using an effect or other appropriately prioritized event path.",
+                "revision_reason": "External mutation is not rolled back when React replays or abandons render work.",
+                "unresolved_reason": "",
+                "evidence": "bvaughn 2020-02-22 02:25; dai-shi confirmation 02:44."
+              }
+            ]
+          },
+          {
+            "node_id": "N21",
+            "title": "Concurrent deoptimization boundary",
+            "description": "Explains when external mutations deopt concurrent work and which state models preserve full concurrent fidelity.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Omitted concurrency deoptimization",
+                "description": "Identify that consistency after an in-progress external mutation is preserved only by deoptimizing concurrent features.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC omits that a source mutation during in-progress concurrent work preserves consistency only by deoptimizing concurrent features.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Initial RFC motivation; sebmarkbage 2020-11-22 13:36 and 15:22."
+              },
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Define the vulnerable mutation interval",
+                "description": "State that deoptimization occurs only for mutations during update or render, including long pauses caused by transitions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that deoptimization occurs when, and only when, the external source changes during an update/render, and the vulnerable interval can last seconds when work is paused by startTransition or similar features.",
+                "revision_reason": "A single-version external store cannot preserve concurrent snapshots after an independent mutation.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-11-22 15:22."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Position as legacy-store compatibility",
+                "description": "State that useMutableSource supports legacy stores rather than new tooling promising full Concurrent Mode compatibility.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that useMutableSource is a legacy-store compatibility mechanism, not a recommended basis for new tooling promising full Concurrent Mode compatibility, especially a frequently changing store meant to replace most React state.",
+                "revision_reason": "Frequent external mutations repeatedly collide with paused renders and disable the desired concurrent behavior.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-11-22 13:36 and 15:22."
+              },
+              {
+                "node_id": "L-R34a",
+                "rubric_id": "R34a",
+                "title": "Keep React-owned immutable state",
+                "description": "Specify useState or useReducer for React-owned immutable data requiring full feature compatibility.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that React-owned immutable data should remain in useState or useReducer when full React feature compatibility is required.",
+                "revision_reason": "React-owned state participates in concurrent versioning and works with React's full feature set.",
+                "unresolved_reason": "",
+                "evidence": "nickserv and sebmarkbage 2020-11-22 14:31-15:25."
+              },
+              {
+                "node_id": "L-R34b",
+                "rubric_id": "R34b",
+                "title": "External immutable pointers still deopt",
+                "description": "State that an externally stored atom or pointer remains a mutable source even when its referenced values are immutable.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that an atom or pointer stored outside React remains an externally mutable source subject to deoptimization even when every value it points to is immutable.",
+                "revision_reason": "An external pointer may change independently of React even when its pointed-to values are immutable.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-11-22 15:22-15:25."
+              },
+              {
+                "node_id": "L-R34c",
+                "rubric_id": "R34c",
+                "title": "Require genuine multiversion sources",
+                "description": "State that full concurrent fidelity across independent mutations requires genuine multi-version source support.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that an external source needs genuine multi-version support to preserve full concurrent fidelity across independent mutations.",
+                "revision_reason": "A source must retain multiple versions to preserve concurrent snapshots across independent mutations.",
+                "unresolved_reason": "",
+                "evidence": "sebmarkbage 2020-11-22 15:22."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N22",
+        "title": "Rendering and ecosystem compatibility",
+        "description": "Covers server rendering and adoption by libraries that support React versions without useMutableSource.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R30",
+            "rubric_id": "R30",
+            "title": "Missing SSR and hydration contract",
+            "description": "Identify the absent contract for reading and reconciling mutable-source snapshots during SSR and hydration.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G15",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC has no SSR or hydration contract for reading and reconciling mutable-source snapshots, creating unspecified hydration-consistency behavior.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion explicitly deferred SSR/hydration to follow-up issue 18183 and established no server snapshot API or hydration policy.",
+            "evidence": "Initial RFC has no SSR section; bvaughn 2020-03-07 01:50."
+          },
+          {
+            "node_id": "N23",
+            "title": "Older React library adoption",
+            "description": "Identifies missing compatibility guidance and provides feature detection for libraries spanning React versions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R41a",
+                "rubric_id": "R41a",
+                "title": "Missing availability guidance",
+                "description": "Identify the lack of availability and feature-detection guidance for libraries supporting older React versions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC lacks availability or feature-detection guidance for how libraries supporting older React versions can integrate useMutableSource without requiring it unconditionally.",
+                "revision_reason": "",
+                "unresolved_reason": "The hook's existence can be feature-detected, but no concrete library switching, adoption, or backward-compatibility policy was agreed.",
+                "evidence": "Initial RFC Adoption strategy; markerikson and bvaughn 2020-02-14 03:24 and 16:54; markerikson 2020-02-15 20:50."
+              },
+              {
+                "node_id": "L-R41b",
+                "rubric_id": "R41b",
+                "title": "Missing fallback policy",
+                "description": "Identify the absent fallback and switching policy between existing library integrations and the new hook.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not specify a concrete fallback, switching, or backward-compatibility policy for how libraries (such as React-Redux) should switch between their existing implementation and the new hook.",
+                "revision_reason": "",
+                "unresolved_reason": "The hook's existence can be feature-detected, but no concrete library switching, adoption, or backward-compatibility policy was agreed.",
+                "evidence": "Initial RFC Adoption strategy; markerikson and bvaughn 2020-02-14 03:24 and 16:54; markerikson 2020-02-15 20:50."
+              },
+              {
+                "node_id": "L-R41c",
+                "rubric_id": "R41c",
+                "title": "Feature-detect the hook",
+                "description": "State that libraries can detect whether React.useMutableSource exists.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G20",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that a library can feature-detect whether React.useMutableSource exists.",
+                "revision_reason": "This gives libraries supporting older React versions a basic way to detect whether the new hook is available.",
+                "unresolved_reason": "The hook's existence can be feature-detected, but no concrete library switching, adoption, or backward-compatibility policy was agreed.",
+                "evidence": "markerikson question and bvaughn answer 2020-02-14 03:24 and 16:54."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by broad technical concern and then by source issue; the single SSR criterion is placed directly under its compatibility theme to avoid a one-child internal node."
+}

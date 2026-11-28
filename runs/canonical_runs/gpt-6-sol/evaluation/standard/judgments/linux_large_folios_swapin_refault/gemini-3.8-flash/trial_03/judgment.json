@@ -1,0 +1,387 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 notes the deferred scope of synchronous I/O and readahead, but fails to identify the omitted need to trap first accesses to prefetched subpages for observing readahead demand."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 notes the deferred scope of synchronous I/O and readahead, but fails to identify the omitted need to trap first accesses to prefetched subpages for observing readahead demand."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 proposes restricting batching to existing large folios found in the swap cache while keeping SWP_SYNCHRONOUS_IO and swapin_readahead on the single-page path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 proposes restricting batching to existing large folios found in the swap cache while keeping SWP_SYNCHRONOUS_IO and swapin_readahead on the single-page path."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the incorrect folio_add_new_anon_rmap() call on the non-anonymous folio branch for refaulting swap-cache folios."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes removing the !folio_test_anon() branch or retaining only the existing anonymous folio batch rmap path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies implementation duplication or potential divergence between swap_free() and swap_free_nr()."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes implementing swap_free() as a static inline wrapper around swap_free_nr(entry, 1)."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 13 addresses CONFIG_SWAP=n builds for swap_free_nr(), but claims a no-swap form was missing rather than identifying that a non-static header stub causes multiple definitions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 addresses CONFIG_SWAP=n builds for swap_free_nr(), but claims a no-swap form was missing rather than identifying that a non-static header stub causes multiple definitions."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 proposes defining a CONFIG_SWAP=n inline no-op for swap_free_nr() alongside swap_free() in include/linux/swap.h."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 proposes defining a CONFIG_SWAP=n inline no-op for swap_free_nr() alongside swap_free() in include/linux/swap.h."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 mentions altered PTEs and concurrent faults, but fails to identify the early vmf->pte dereference and batch calculation before checking for NULL pte_offset_map_lock() or pte_same()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 mentions altered PTEs and concurrent faults, but fails to identify the early vmf->pte dereference and batch calculation before checking for NULL pte_offset_map_lock() or pte_same()."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes verifying the run under PTL including the original fault PTE, but omits rejecting NULL vmf->pte immediately after pte_offset_map_lock() before batch scanning."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes verifying the run under PTL including the original fault PTE, but omits rejecting NULL vmf->pte immediately after pte_offset_map_lock() before batch scanning."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that early initialization of address/PTE state leaves stale variables when vmf->pte is reassigned before the large-folio block."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes late initialization of single-page defaults immediately before the large-folio block after vmf->pte is locked."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 generally mentions rejecting unrelated swap entries, but does not identify that pointer arithmetic plus swap_pte_batch() fails to validate the candidate first PTE against vmf->orig_pte."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 generally mentions rejecting unrelated swap entries, but does not identify that pointer arithmetic plus swap_pte_batch() fails to validate the candidate first PTE against vmf->orig_pte."
+    },
+    {
+      "rubric_id": "R22a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes introducing pte_move_swp_offset() with a signed delta or re-implementing pte_next_swp_offset() with it."
+    },
+    {
+      "rubric_id": "R22b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 proposes verifying the run under PTL, but does not propose requiring pte_same against pte_move_swp_offset(vmf->orig_pte, -page_idx)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes verifying the run under PTL, but does not propose requiring pte_same against pte_move_swp_offset(vmf->orig_pte, -page_idx)."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 notes that additional mapping references must be added, but fails to identify that adding them before testing reuse changes COW-reuse semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 notes that additional mapping references must be added, but fails to identify that adding them before testing reuse changes COW-reuse semantics."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than evaluating reuse before folio_ref_add() retaining folio_ref_count == 1, Prediction 9 invents a multi-reference formula and Prediction 5 does not order reuse before reference addition."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than evaluating reuse before folio_ref_add() retaining folio_ref_count == 1, Prediction 9 invents a multi-reference formula and Prediction 5 does not order reuse before reference addition."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than evaluating reuse before folio_ref_add() retaining folio_ref_count == 1, Prediction 9 invents a multi-reference formula and Prediction 5 does not order reuse before reference addition."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Instead of recognizing that any_shared is redundant because swap_pte_batch() already checks uniform bits, Prediction 5 claims any_shared is insufficient and argues for accumulating exclusivity across all PTEs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Instead of recognizing that any_shared is redundant because swap_pte_batch() already checks uniform bits, Prediction 5 claims any_shared is insufficient and argues for accumulating exclusivity across all PTEs."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 5 directly contradicts removing any_shared by proposing to retain and redefine any_shared to accumulate across all PTEs in the batch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 directly contradicts removing any_shared by proposing to retain and redefine any_shared to accumulate across all PTEs in the batch."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 11 identify that invoking the architecture hook only once for a large folio leaves metadata restoration incomplete for other subpages whose metadata is per-page."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 11 identify that invoking the architecture hook only once for a large folio leaves metadata restoration incomplete for other subpages whose metadata is per-page."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 11 identify that invoking the architecture hook only once for a large folio leaves metadata restoration incomplete for other subpages whose metadata is per-page."
+    },
+    {
+      "rubric_id": "R28",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 11 propose making architecture restoration subpage-aware or per-PTE, but do not propose the concrete arch_do_swap_page_nr() wrapper or its signature and looping logic."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 11 propose making architecture restoration subpage-aware or per-PTE, but do not propose the concrete arch_do_swap_page_nr() wrapper or its signature and looping logic."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 11 propose making architecture restoration subpage-aware or per-PTE, but do not propose the concrete arch_do_swap_page_nr() wrapper or its signature and looping logic."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 identifies software bit handling as unspecified, but incorrectly assumes mixed runs can occur, failing to recognize that swap_pte_batch() already enforces matching software bits across the batch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies software bit handling as unspecified, but incorrectly assumes mixed runs can occur, failing to recognize that swap_pte_batch() already enforces matching software bits across the batch."
+    },
+    {
+      "rubric_id": "R35",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 notes that swap_free_nr() does not specify which entries it may free, but does not identify that it assumed an entire folio starting at its first subpage."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 notes that swap_free_nr() does not specify which entries it may free, but does not identify that it assumed an entire folio starting at its first subpage."
+    },
+    {
+      "rubric_id": "R36",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 7 and 13 define swap_free_nr(entry, nr) for positive contiguous entries with cluster splitting, but do not address eliminating caller folio or alignment assumptions."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 7 and 13 define swap_free_nr(entry, nr) for positive contiguous entries with cluster splitting, but do not address eliminating caller folio or alignment assumptions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 7 and 13 define swap_free_nr(entry, nr) for positive contiguous entries with cluster splitting, but do not address eliminating caller folio or alignment assumptions."
+    },
+    {
+      "rubric_id": "R39a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the kernel stack consumption of the SWAP_BATCH_NR bitmap or its reduction to an unsigned long."
+    },
+    {
+      "rubric_id": "R39b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 identifies that swap_free_nr() fails to specify how it respects cluster boundaries, but does not identify the single-cluster assumption or retaining a lock outside its cluster domain."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 identifies that swap_free_nr() fails to specify how it respects cluster boundaries, but does not identify the single-cluster assumption or retaining a lock outside its cluster domain."
+    },
+    {
+      "rubric_id": "R40a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes bounding inner batches to BITS_PER_LONG or using a single unsigned-long bitmap."
+    },
+    {
+      "rubric_id": "R40b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 proposes defining swap_free_nr(entry, nr) and explicitly splitting internal lock spans at cluster boundaries."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 proposes defining swap_free_nr(entry, nr) and explicitly splitting internal lock spans at cluster boundaries."
+    },
+    {
+      "rubric_id": "R41",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the relationship or potential unification between arch_do_swap_page() and arch_swap_restore() as an unresolved follow-up."
+    },
+    {
+      "rubric_id": "R42",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 touches on applying final slot release per entry, but does not identify repeated swap-slot-cache locking as an unresolved optimization opportunity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 touches on applying final slot release per entry, but does not identify repeated swap-slot-cache locking as an unresolved optimization opportunity."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 30 rubric criteria.",
+  "notes": ""
+}

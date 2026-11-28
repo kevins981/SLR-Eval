@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the erroneous negative delta from subtracting live skb->len when no pull occurs, including seqpacket copy-failure and zero-copy paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the erroneous negative delta from subtracting live skb->len when no pull occurs, including seqpacket copy-failure and zero-copy paths."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies fragile credit reconstruction from mutable skb pointer and length state, including lengths changed by partial stream reads."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies fragile credit reconstruction from mutable skb pointer and length state, including lengths changed by partial stream reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies fragile credit reconstruction from mutable skb pointer and length state, including lengths changed by partial stream reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an explicit u32 length for dec_rx_pkt(), but does not change inc_rx_pkt() to the required explicit-length interface or specify its bound check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an explicit u32 length for dec_rx_pkt(), but does not change inc_rx_pkt() to the required explicit-length interface or specify its bound check."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Discusses receive-time header-length accounting, but does not propose passing the received length directly from recv_enqueue() to inc_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses receive-time header-length accounting, but does not propose passing the received length directly from recv_enqueue() to inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires the stream dequeue path to pass the full header-declared length to dec_rx_pkt(), with consumption occurring only after the skb becomes empty."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires the stream dequeue path to pass the full header-declared length to dec_rx_pkt(), with consumption occurring only after the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires the stream dequeue path to pass the full header-declared length to dec_rx_pkt(), with consumption occurring only after the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that every seqpacket skb is freed, including truncated iterations, and that failing to account for the full packet corrupts rx_bytes and fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that every seqpacket skb is freed, including truncated iterations, and that failing to account for the full packet corrupts rx_bytes and fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires header-derived full packet length accounting for every dequeued seqpacket skb, including copy errors and truncated iterations, before its unconditional freeing."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires header-derived full packet length accounting for every dequeued seqpacket skb, including copy errors and truncated iterations, before its unconditional freeing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires header-derived full packet length accounting for every dequeued seqpacket skb, including copy errors and truncated iterations, before its unconditional freeing."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies seqpacket pulling as redundant because each skb is dequeued once and freed, while explicit header-length credit accounting removes its accounting purpose."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies seqpacket pulling as redundant because each skb is dequeued once and freed, while explicit header-length credit accounting removes its accounting purpose."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies seqpacket pulling as redundant because each skb is dequeued once and freed, while explicit header-length credit accounting removes its accounting purpose."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly removes skb_pull(skb, bytes_to_copy) from the success branch and replaces its accounting dependency with full header-length credit updates, without replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly removes skb_pull(skb, bytes_to_copy) from the success branch and replaces its accounting dependency with full header-length credit updates, without replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the overlooked stream copy-failure path: premature dequeue loses unread data and leaves its receive-credit contribution unreleased."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the overlooked stream copy-failure path: premature dequeue loses unread data and leaves its receive-credit contribution unreleased."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies stream-only skb_peek(), retention untouched on copy failure, and __skb_unlink() plus consume_skb() only after successful copying empties the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies stream-only skb_peek(), retention untouched on copy failure, and __skb_unlink() plus consume_skb() only after successful copying empties the skb."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies the reproducer's dependence on kernel pr_emerg instrumentation and dmesg observation rather than a self-checking userspace pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies the reproducer's dependence on kernel pr_emerg instrumentation and dmesg observation rather than a self-checking userspace pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes the stream invalid-buffer test and successful recovery read, but explicitly requires EFAULT rather than the rubric's required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes the stream invalid-buffer test and successful recovery read, but explicitly requires EFAULT rather than the rubric's required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Requires EFAULT and a second receive returning the next message, rather than ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires EFAULT and a second receive returning the next message, rather than ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 10 of 14 rubric criteria.",
+  "notes": ""
+}

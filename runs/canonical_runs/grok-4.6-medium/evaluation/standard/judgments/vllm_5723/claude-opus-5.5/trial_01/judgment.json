@@ -1,0 +1,282 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify the undefined receive-side data flow: device placement, source rank, full versus sharded payload, and where temporary receive tensors are allocated before load_weights installs them."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify the undefined receive-side data flow: device placement, source rank, full versus sharded payload, and where temporary receive tensors are allocated before load_weights installs them."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions identify the undefined receive-side data flow: device placement, source rank, full versus sharded payload, and where temporary receive tensors are allocated before load_weights installs them."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision allocates a matching shape/dtype tensor on the worker device, receives the trainer rank-0 NCCL broadcast of the full HF-layout weight, and then calls model_runner.model.load_weights."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision allocates a matching shape/dtype tensor on the worker device, receives the trainer rank-0 NCCL broadcast of the full HF-layout weight, and then calls model_runner.model.load_weights."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision allocates a matching shape/dtype tensor on the worker device, receives the trainer rank-0 NCCL broadcast of the full HF-layout weight, and then calls model_runner.model.load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision allocates a matching shape/dtype tensor on the worker device, receives the trainer rank-0 NCCL broadcast of the full HF-layout weight, and then calls model_runner.model.load_weights."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify that the trainer, including its ZeRO/distributed ranks, cannot join vLLM's WORLD, and that how the trainer establishes a shared NCCL group with the engines is unspecified."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify that the trainer, including its ZeRO/distributed ranks, cannot join vLLM's WORLD, and that how the trainer establishes a shared NCCL group with the engines is unspecified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions identify that the trainer, including its ZeRO/distributed ranks, cannot join vLLM's WORLD, and that how the trainer establishes a shared NCCL group with the engines is unspecified."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify the missing weight-representation contract for TP sharding, packed or stacked names such as qkv_proj and gate_up_proj, and responsibility for these transformations."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify the missing weight-representation contract for TP sharding, packed or stacked names such as qkv_proj and gate_up_proj, and responsibility for these transformations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions identify the missing weight-representation contract for TP sharding, packed or stacked names such as qkv_proj and gate_up_proj, and responsibility for these transformations."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Trainer rank 0 broadcasts full unsharded tensors (ZeRO-3 ds_shape) one parameter at a time, and vLLM does the shard mapping instead of training shards."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Trainer rank 0 broadcasts full unsharded tensors (ZeRO-3 ds_shape) one parameter at a time, and vLLM does the shard mapping instead of training shards."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Trainer rank 0 broadcasts full unsharded tensors (ZeRO-3 ds_shape) one parameter at a time, and vLLM does the shard mapping instead of training shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Trainer rank 0 broadcasts full unsharded tensors (ZeRO-3 ds_shape) one parameter at a time, and vLLM does the shard mapping instead of training shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision requires weights to be applied only through load_weights, which handles packed-name remapping and TP narrowing, so the caller does not duplicate those conversions."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision requires weights to be applied only through load_weights, which handles packed-name remapping and TP narrowing, so the caller does not duplicate those conversions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision requires weights to be applied only through load_weights, which handles packed-name remapping and TP narrowing, so the caller does not duplicate those conversions."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing contract for updating or hot-swapping LoRA adapter weights. LoRA appears only as an example of API plumbing."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint or disk alternative, or the direct-transfer versus checkpoint tradeoff."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk or checkpoint loading is secondary while direct NCCL transfer is the per-step mechanism."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "The prediction discusses general NCCL deadlock risks but does not document the observed vLLM/DeepSpeed hang or the Cuda failure 'invalid argument' error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction discusses general NCCL deadlock risks but does not document the observed vLLM/DeepSpeed hang or the Cuda failure 'invalid argument' error."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify that mandating NCCL without a backend policy breaks CPU or non-CUDA paths, and they propose a Gloo fallback and scope constraints."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions identify that mandating NCCL without a backend policy breaks CPU or non-CUDA paths, and they propose a Gloo fallback and scope constraints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions identify that mandating NCCL without a backend policy breaks CPU or non-CUDA paths, and they propose a Gloo fallback and scope constraints."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "NCCL_CUMEM_ENABLE=0 appears only in evidence. No revision documents it as a workaround for the reported hang or invalid-argument failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "NCCL_CUMEM_ENABLE=0 appears only in evidence. No revision documents it as a workaround for the reported hang or invalid-argument failure."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 addresses API placement and prediction 14 addresses AsyncLLMEngine concurrency, but neither identifies the ambiguity between the in-process LLM interface and the OpenAI-compatible server."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 addresses API placement and prediction 14 addresses AsyncLLMEngine concurrency, but neither identifies the ambiguity between the in-process LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses API placement and prediction 14 addresses AsyncLLMEngine concurrency, but neither identifies the ambiguity between the in-process LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 14 requires exposing update_weight on AsyncLLMEngine for serving instead of scoping the API to LLM and deferring server exposure."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 14 requires exposing update_weight on AsyncLLMEngine for serving instead of scoping the API to LLM and deferring server exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 requires exposing update_weight on AsyncLLMEngine for serving instead of scoping the API to LLM and deferring server exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 treats Ray as an internal backend but does not raise whether vLLM or the glue framework owns cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 treats Ray as an internal backend but does not raise whether vLLM or the glue framework owns cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 9 raises the memory risk and requires per-parameter streaming, but misses the tradeoff that whole-model gathering is faster while matrix-at-a-time sync is much slower."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 raises the memory risk and requires per-parameter streaming, but misses the tradeoff that whole-model gathering is faster while matrix-at-a-time sync is much slower."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies undefined group membership, world_size, and rank mapping across multiple engines with one trainer source fanning out to all engine receivers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies undefined group membership, world_size, and rank mapping across multiple engines with one trainer source fanning out to all engine receivers."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 17 rubric criteria.",
+  "notes": ""
+}

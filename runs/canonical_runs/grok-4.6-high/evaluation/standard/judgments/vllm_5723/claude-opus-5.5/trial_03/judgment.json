@@ -1,0 +1,260 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 says the RFC never states who allocates the receive buffer, who the broadcast source is, or how received data is applied via load_weights. That is the missing topology and tensor-flow gap."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 says the RFC never states who allocates the receive buffer, who the broadcast source is, or how received data is applied via load_weights. That is the missing topology and tensor-flow gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 says the RFC never states who allocates the receive buffer, who the broadcast source is, or how received data is applied via load_weights. That is the missing topology and tensor-flow gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4's worker allocates torch.empty(shape, dtype, device) and receives the NCCL broadcast from the trainer at rank 0. It then calls model_runner.model.load_weights with HF-named weights, which matches the required flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4's worker allocates torch.empty(shape, dtype, device) and receives the NCCL broadcast from the trainer at rank 0. It then calls model_runner.model.load_weights with HF-named weights, which matches the required flow."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 9 point out that the RFC does not define how the external trainer and its data-parallel ranks join one NCCL group with the vLLM workers: rendezvous, rank mapping, and races between training ranks."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 9 point out that the RFC does not define how the external trainer and its data-parallel ranks join one NCCL group with the vLLM workers: rendezvous, rank mapping, and races between training ranks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 1 and 9 point out that the RFC does not define how the external trainer and its data-parallel ranks join one NCCL group with the vLLM workers: rendezvous, rank mapping, and races between training ranks."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 says the RFC does not specify what representation a TP>1 engine should receive or who handles sharding and packed qkv. Pred 11 adds the dtype/shape contract gap."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 says the RFC does not specify what representation a TP>1 engine should receive or who handles sharding and packed qkv. Pred 11 adds the dtype/shape contract gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 says the RFC does not specify what representation a TP>1 engine should receive or who handles sharding and packed qkv. Pred 11 adds the dtype/shape contract gap."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer rank broadcasts full, unsharded HF tensors gathered on the trainer side. Training shards are not mapped to vLLM shards, and the per-parameter update_weight API allows one-matrix-at-a-time gathering."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer rank broadcasts full, unsharded HF tensors gathered on the trainer side. Training shards are not mapped to vLLM shards, and the per-parameter update_weight API allows one-matrix-at-a-time gathering."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer rank broadcasts full, unsharded HF tensors gathered on the trainer side. Training shards are not mapped to vLLM shards, and the per-parameter update_weight API allows one-matrix-at-a-time gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "A single trainer rank broadcasts full, unsharded HF tensors gathered on the trainer side. Training shards are not mapped to vLLM shards, and the per-parameter update_weight API allows one-matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Received weights go through load_weights, which applies TP narrowing and HF-name fusion of qkv and gate/up projections. Preds 4 and 7 say this explicitly, so the caller does not duplicate those conversions."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Received weights go through load_weights, which applies TP narrowing and HF-name fusion of qkv and gate/up projections. Preds 4 and 7 say this explicitly, so the caller does not duplicate those conversions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Received weights go through load_weights, which applies TP narrowing and HF-name fusion of qkv and gate/up projections. Preds 4 and 7 say this explicitly, so the caller does not duplicate those conversions."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the missing contract for updating or hot-swapping LoRA adapters at runtime. LoRA is mentioned only in passing, as a prefix-cache analogy."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction weighs the load_checkpoint(path) alternative or the tradeoff between direct transfer and going through disk."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says that disk or checkpoint loading is not the per-step synchronization path."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Preds 2 and 12 discuss NCCL hazards in general: CUDA graphs and concurrent communicators. Neither mentions the observed vLLM/DeepSpeed hang or the Cuda failure 'invalid argument' error."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Preds 2 and 12 discuss NCCL hazards in general: CUDA graphs and concurrent communicators. Neither mentions the observed vLLM/DeepSpeed hang or the Cuda failure 'invalid argument' error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 2 and 12 discuss NCCL hazards in general: CUDA graphs and concurrent communicators. Neither mentions the observed vLLM/DeepSpeed hang or the Cuda failure 'invalid argument' error."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "These predictions discuss which communicator to use and narrow the backend scope. They do not identify the missing NCCL prerequisites, diagnostics, or fallback behavior."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "These predictions discuss which communicator to use and narrow the backend scope. They do not identify the missing NCCL prerequisites, diagnostics, or fallback behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These predictions discuss which communicator to use and narrow the backend scope. They do not identify the missing NCCL prerequisites, diagnostics, or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Pred 3 covers API layering across Worker, Executor, and LLM, but it never raises whether the API is exposed through the Python LLM interface, the OpenAI-compatible server, or both."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 covers API layering across Worker, Executor, and LLM, but it never raises whether the API is exposed through the Python LLM interface, the OpenAI-compatible server, or both."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 3 exposes the API through LLMEngine/LLM, but it does not explicitly defer exposure through the server or an API endpoint."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 exposes the API through LLMEngine/LLM, but it does not explicitly defer exposure through the server or an API endpoint."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Pred 3 says engines should not have to be Ray actors, but it does not ask whether vLLM owns cross-framework synchronization or only exposes the receive/load primitive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 says engines should not have to be Ray actors, but it does not ask whether vLLM owns cross-framework synchronization or only exposes the receive/load primitive."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the memory and performance tradeoff between gathering the whole model and gathering one matrix at a time."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 9 identify that group membership and rank mapping across multiple engines are undefined, and that a per-engine group cannot fan one broadcast out to all engines."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 9 identify that group membership and rank mapping across multiple engines are undefined, and that a per-engine group cannot fan one broadcast out to all engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 1 and 9 identify that group membership and rank mapping across multiple engines are undefined, and that a per-engine group cannot fan one broadcast out to all engines."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 17 rubric criteria.",
+  "notes": ""
+}

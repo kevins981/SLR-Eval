@@ -1,0 +1,295 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses context_id sentinel values but claims records default to zero, failing to identify that arm_spe_read_record() initialized context_id with signed -1 rather than an explicit cast to (u64)-1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses context_id sentinel values but claims records default to zero, failing to identify that arm_spe_read_record() initialized context_id with signed -1 rather than an explicit cast to (u64)-1."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 specifies initializing u64 context_id to UINT64_MAX before packet decoding and for each record, treating it as a missing-packet sentinel replaced only by a decoded CONTEXT packet."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies initializing u64 context_id to UINT64_MAX before packet decoding and for each record, treating it as a missing-packet sentinel replaced only by a decoded CONTEXT packet."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that applying CPU-wide attribution to per-thread queues fails to preserve the queue owner TID and attempts a current-task update for CPU -1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that applying CPU-wide attribution to per-thread queues fails to preserve the queue owner TID and attempts a current-task update for CPU -1."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 proposes selecting tracking from queue recording mode rather than timestamps, failing to specify guarding arm_spe_run_decoder() CONTEXT-packet updates with !spe->timeless_decoding."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes selecting tracking from queue recording mode rather than timestamps, failing to specify guarding arm_spe_run_decoder() CONTEXT-packet updates with !spe->timeless_decoding."
+    },
+    {
+      "rubric_id": "R5a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that calling arm_spe__update_queues() from arm_spe_process_auxtrace_info() improperly decodes trace data during early-initialization setup."
+    },
+    {
+      "rubric_id": "R5b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 discusses record-level versus session-wide tracking, but does not identify that probing only the first decoded queue record misses CONTEXT packets arriving later or in other queues."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 discusses record-level versus session-wide tracking, but does not identify that probing only the first decoded queue record misses CONTEXT packets arriving later or in other queues."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 advises against session-wide latching, but never specifies removing arm_spe__update_queues() or arm_spe_is_ctx_pkt_enabled() from arm_spe_process_auxtrace_info()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 advises against session-wide latching, but never specifies removing arm_spe__update_queues() or arm_spe_is_ctx_pkt_enabled() from arm_spe_process_auxtrace_info()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 4 and 6 suggest resolving hardware context before synthesis, but omit checking record.context_id != (u64)-1 or invoking arm_spe_set_tid() in arm_spe_run_decoder()."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 4 and 6 suggest resolving hardware context before synthesis, but omit checking record.context_id != (u64)-1 or invoking arm_spe_set_tid() in arm_spe_run_decoder()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 6 suggest resolving hardware context before synthesis, but omit checking record.context_id != (u64)-1 or invoking arm_spe_set_tid() in arm_spe_run_decoder()."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 4 explicitly contradicts the rubric by advocating continuing switch-event processing alongside hardware context and rejecting latching hardware availability, rather than having observed CONTEXT suppress switch-event updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly contradicts the rubric by advocating continuing switch-event processing alongside hardware context and rejecting latching hardware availability, rather than having observed CONTEXT suppress switch-event updates."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 recognizes that missing CONTEXT warnings are inaccurate for per-thread queues, but misattributes this to undefined warning frequency rather than identifying arm_spe_flush() restructuring."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 recognizes that missing CONTEXT warnings are inaccurate for per-thread queues, but misattributes this to undefined warning frequency rather than identifying arm_spe_flush() restructuring."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 suggests general guidelines for warning suppression, but omits the concrete placement in arm_spe_flush() after arm_spe_process_queues() when use_ctx_pkt_for_pid is false."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 suggests general guidelines for warning suppression, but omits the concrete placement in arm_spe_flush() after arm_spe_process_queues() when use_ctx_pkt_for_pid is false."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 identifies that setting attr.context_switch directly for SPE tracking fails to respect or document the user-visible --no-switch-events opt-out contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 identifies that setting attr.context_switch directly for SPE tracking fails to respect or document the user-visible --no-switch-events opt-out contract."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 contradicts the rubric by proposing that Arm SPE recording always request switch records and that --no-switch-events should not disable them."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 contradicts the rubric by proposing that Arm SPE recording always request switch records and that --no-switch-events should not disable them."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 13 identifies that the RFC automatically enables switch tracking without updating perf-record.txt documentation where --switch-events and --no-switch-events are described."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 identifies that the RFC automatically enables switch tracking without updating perf-record.txt documentation where --switch-events and --no-switch-events are described."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 13 contradicts the rubric by proposing documentation stating that --no-switch-events does not disable tracking for Arm SPE, rather than stating it suppresses automatic switch events."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 contradicts the rubric by proposing documentation stating that --no-switch-events does not disable tracking for Arm SPE, rather than stating it suppresses automatic switch events."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that the hardware context payload provides only a TID and treating it as both PID and TID falsely associates threads with the wrong process."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the hardware context payload provides only a TID and treating it as both PID and TID falsely associates threads with the wrong process."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 specifies registering an unknown TID with PID -1 rather than setting PID equal to TID, satisfying the concrete resolution."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies registering an unknown TID with PID -1 rather than setting PID equal to TID, satisfying the concrete resolution."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 7 address PID -1 and switch payloads separately, but do not specify preserving switch records installing both identifiers while PID -1 applies only to CONTEXT packets."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 7 address PID -1 and switch payloads separately, but do not specify preserving switch records installing both identifiers while PID -1 applies only to CONTEXT packets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 7 address PID -1 and switch payloads separately, but do not specify preserving switch records installing both identifiers while PID -1 applies only to CONTEXT packets."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the author attribution gap regarding German Gomez and Namhyung Kim on the context-switch patch."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the attribution gap regarding carried-over Signed-off-by lines from Leo Yan and James Clark on the context-ID patch."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies respinning the context-switch patch with From: Namhyung Kim while retaining both sign-offs."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies correcting the context-ID patch metadata to remove carried-over sign-offs and record proper Reviewed-by and Acked-by tags."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 22 rubric criteria.",
+  "notes": ""
+}

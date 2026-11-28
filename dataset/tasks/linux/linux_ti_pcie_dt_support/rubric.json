@@ -1,0 +1,126 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the v1 series was not self-contained because it depended on three separate functional prerequisites: a J784S4 Device ID binding update, support for configuring PCIe mode, lane count, and link speed when the System Controller is modelled as a simple-bus, and a serdes_ln_ctrl lane-mapping fix.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 18-35 lists the three dependencies and testing performed after applying them; discussion_thread.md lines 32-33 declines the series until they are resolved."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the maintainer declined or deferred review of the v1 series due to the burden of tracking multiple external dependencies pending resubmission.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 18-35 lists the three dependencies and testing performed after applying them; discussion_thread.md lines 32-33 declines the series until they are resolved."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the series should be resubmitted only after all three v1 prerequisites have been met, with the resubmission declaring that no functional dependencies remain.",
+      "revision_reason": "The maintainer declined to track and review the series with that many outstanding dependencies and explicitly requested resubmission after resolution.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 32-33 and 76-79 establish the resubmission condition; lines 102-107 record that v2 met all v1 dependencies and had no further functional dependencies."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original System Controller/simple-bus arrangement lacked dedicated per-instance PCIe control subnodes, so ti,syscon-pcie-ctrl access would map the entire scm_conf region instead of only the PCIe0 and PCIe1 control-register regions. Merely mentioning scm_conf or syscon without identifying the overly broad mapping does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 22-27 describes the simple-bus System Controller dependency; discussion_thread.md lines 108-114 and 164-169 describe the scoped correction and the whole-region mapping it avoids."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose dedicated pcie0_ctrl and pcie1_ctrl child nodes within scm_conf for the per-instance PCIe control-register regions and have the Root Complex ti,syscon-pcie-ctrl properties reference those scoped nodes rather than the undifferentiated System Controller region.",
+      "revision_reason": "The scoped child nodes reuse the existing ti,syscon-pcie-ctrl mechanism without mapping the entire System Controller region for PCIe-specific access.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 108-114 and 164-169 establish the pcie0_ctrl/pcie1_ctrl child-node design and its mapping rationale; lines 471-477 preserve it in v4."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the J784S4-EVM Endpoint-mode overlay's ti,syscon-pcie-ctrl properties reference pcie0_ctrl and pcie1_ctrl rather than the broad scm_conf region.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 108-114 and 219-221 explicitly apply the new phandles to the Endpoint overlay; lines 475-477 preserve that change in v4."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC incorrectly described J784S4 as having only two Gen3 x4 PCIe controllers and consequently added SoC-level nodes only for PCIe0 and PCIe1, although the SoC actually has four controllers, PCIe0 through PCIe3. Credit requires identifying the factual controller-count error and incomplete SoC description, not merely suggesting that more controllers might be useful.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 11-15 and 79-86 states and implements only two controllers; discussion_thread.md lines 242-278 identifies the omission and corrects the count to four."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose Root Complex-capable nodes for PCIe0, PCIe1, PCIe2, and PCIe3 in k3-j784s4-main.dtsi so the shared SoC description covers all four hardware instances rather than only those exposed by one board.",
+      "revision_reason": "The SoC-level DTSI should describe the complete SoC independently of which controllers a particular board routes out.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 265-278 agrees to add all four SoC nodes; lines 292-306 and 352-356 describe the implemented four-node revision."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that J784S4 has four Gen3 PCIe controllers: PCIe0 and PCIe1 are four-lane controllers, while PCIe2 and PCIe3 are two-lane controllers; stating only the total controller count is insufficient.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 292-293, 352-354, and 522-524 establish the corrected two-x4/two-x2 Gen3 topology."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that expanding k3-j784s4-main.dtsi to describe all four controllers does not enable all four on J784S4-EVM: k3-j784s4-evm.dts must continue to enable only PCIe0 and PCIe1 because only those instances are brought out on that board; enabling PCIe2 or PCIe3 does not satisfy the accepted board-level boundary.",
+      "revision_reason": "A complete SoC description does not justify enabling controllers that are not routed out on the board.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 272-278 and 292-297 establish the SoC-versus-J784S4-EVM boundary."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that v3 omitted the required parent-bus address ranges for PCIe2 and PCIe3 in k3-j784s4.dtsi after adding the PCIe2 and PCIe3 controller nodes, leaving the SoC's PCIe address mapping incomplete.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 53-62 lists support only for PCIe0 and PCIe1 and no k3-j784s4.dtsi change; discussion_thread.md lines 424-426 and 448-453 establish that PCIe2 and PCIe3 require ranges in k3-j784s4.dtsi."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose adding the corresponding PCIe2 and PCIe3 parent-bus ranges in k3-j784s4.dtsi to accompany the PCIe2 and PCIe3 controller descriptions in k3-j784s4-main.dtsi.",
+      "revision_reason": "The new PCIe2 and PCIe3 controller descriptions require corresponding parent-bus address mappings.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 424-426 promises the missing region reservations; lines 448-453 and 531-539 record their addition in v4."
+    }
+  ],
+  "notes": "Revised R5 and R8 to use the required no-reason sentinel, narrowed R9 to the accepted J784S4-EVM enablement boundary, and regenerated R10 to identify the original RFC's address-range omission rather than a later v3 regression. The AM69-SK criteria proposed only by v1c remain excluded because the discussion presents that support as a newly added v4 scope expansion, not as a gap identified in or a revision required of the original RFC."
+}

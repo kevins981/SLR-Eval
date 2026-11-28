@@ -1,0 +1,463 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that safety is keyed by MutableSource identity and that creating distinct wrappers for the same store defeats tearing guarantees because each has separate version tracking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that safety is keyed by MutableSource identity and that creating distinct wrappers for the same store defeats tearing guarantees because each has separate version tracking."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 specifies creating one MutableSource per underlying store instance and reusing that exact wrapper across all consumers via module scope or memoization with the source."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies creating one MutableSource per underlying store instance and reusing that exact wrapper across all consumers via module scope or memoization with the source."
+    },
+    {
+      "rubric_id": "R3a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that bundling getSnapshot and subscribe in a memoized config object obscures callback identity and couples callbacks with independently changing closures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that bundling getSnapshot and subscribe in a memoized config object obscures callback identity and couples callbacks with independently changing closures."
+    },
+    {
+      "rubric_id": "R3b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the unnecessary wrapping of getVersion in a config object for createMutableSource."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly proposes replacing the config object with separate positional arguments in useMutableSource(source, getSnapshot, subscribe)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly proposes replacing the config object with separate positional arguments in useMutableSource(source, getSnapshot, subscribe)."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions propose changing createMutableSource to accept getVersion as a direct positional argument."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify that getVersion takes zero arguments or cannot be shared across store instances without closing over them."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify that React should invoke getVersion with the underlying source instance as an argument."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes that callback closures change independently and config identity rules are imprecise, but attributes this to config bundling without explicitly identifying the props/state selector staleness contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that callback closures change independently and config identity rules are imprecise, but attributes this to config bundling without explicitly identifying the props/state selector staleness contract."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 specifies that getSnapshot must be referentially stable (via useCallback) until selector inputs change, enabling React to safely discard cached snapshots."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies that getSnapshot must be referentially stable (via useCallback) until selector inputs change, enabling React to safely discard cached snapshots."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 criticizes the throw-and-restart behavior on config change, but focuses on retry priority starvation rather than unnecessary deopts when selectors return referentially equal snapshots."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 criticizes the throw-and-restart behavior on config change, but focuses on retry priority starvation rather than unnecessary deopts when selectors return referentially equal snapshots."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 proposes scheduling retries at pending expiration times, but does not specify evaluating the new getter and reusing cached snapshots upon referential equality."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 proposes scheduling retries at pending expiration times, but does not specify evaluating the new getter and reusing cached snapshots upon referential equality."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses scoped subscriptions, but focuses on missing notifications causing stale snapshots rather than broad notifications causing avoidable work without eager getSnapshot checks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses scoped subscriptions, but focuses on missing notifications causing stale snapshots rather than broad notifications causing avoidable work without eager getSnapshot checks."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 allows omitting mutations proven not to affect a snapshot, but does not specify eager snapshot equality verification before scheduling component work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 allows omitting mutations proven not to affect a snapshot, but does not specify eager snapshot equality verification before scheduling component work."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the lack of an error handling specification for getSnapshot exceptions or transient missing values."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify treating getSnapshot errors as updates or routing repeated render errors to error boundaries."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the ambiguity over whether subscribe is invoked once per MutableSource or separately per hook."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify that each mounted useMutableSource hook receives its own subscribe call and cleanup rather than a shared subscription."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 discusses post-commit subscription timing and missed updates, but does not address the layout-effect versus passive-effect distinction or paint-blocking implications."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 discusses post-commit subscription timing and missed updates, but does not address the layout-effect versus passive-effect distinction or paint-blocking implications."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 specifies post-render version/snapshot verification to repair mutations between render and subscription, but prescribes a commit-phase effect rather than passive-effect setup."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies post-render version/snapshot verification to repair mutations between render and subscription, but prescribes a commit-phase effect rather than passive-effect setup."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the omission of batching semantics for source-notification updates."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address batching behavior across legacy mode and Concurrent Mode."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the misleading shallow-copy Array.from example or mutation of nested snapshot objects."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify that reachable values must remain immutable and that shallow copying is insufficient for nested mutable objects."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 generalizes the observable warning to getter purity and resource leaks, but does not identify the general prohibition on mutating external sources or notifying subscribers during render."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 generalizes the observable warning to getter purity and resource leaks, but does not identify the general prohibition on mutating external sources or notifying subscribers during render."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 states that getVersion and getSnapshot must not mutate the source during render, but does not specify that mutations and notifications must occur in effects or event handlers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 states that getVersion and getSnapshot must not mutate the source during render, but does not specify that mutations and notifications must occur in effects or event handlers."
+    },
+    {
+      "rubric_id": "R28",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 notes getSnapshot may be called repeatedly during render, but does not identify that allocating fresh derived objects causes avoidable render scheduling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 notes getSnapshot may be called repeatedly during render, but does not identify that allocating fresh derived objects causes avoidable render scheduling."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify that derived getSnapshot selectors must memoize or reuse reference identity across map/filter allocations."
+    },
+    {
+      "rubric_id": "R30",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the lack of an SSR or hydration contract for mutable-source snapshots."
+    },
+    {
+      "rubric_id": "R31",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify that preserving consistency during concurrent work requires deoptimizing concurrent features."
+    },
+    {
+      "rubric_id": "R32",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address concurrent deoptimization conditions or the impact of startTransition pauses."
+    },
+    {
+      "rubric_id": "R33",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions characterize useMutableSource as a legacy compatibility mechanism unsuitable for new concurrent-first libraries."
+    },
+    {
+      "rubric_id": "R34a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify that React-owned immutable data should remain in useState or useReducer."
+    },
+    {
+      "rubric_id": "R34b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions discuss external atoms or explain that external pointers remain mutable sources subject to deoptimization."
+    },
+    {
+      "rubric_id": "R34c",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions state that external sources require genuine multi-version support for full concurrent fidelity across independent mutations."
+    },
+    {
+      "rubric_id": "R35",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify that function-valued snapshots are invoked as updaters by useState-like internal mechanisms."
+    },
+    {
+      "rubric_id": "R36",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify the workaround of wrapping function snapshots in an extra function or container object."
+    },
+    {
+      "rubric_id": "R37",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the omission of parent/child read ordering guarantees or zombie-child concerns."
+    },
+    {
+      "rubric_id": "R38",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions state that Concurrent Mode batches parent and child updates and renders outside-in."
+    },
+    {
+      "rubric_id": "R39a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 mentions the RFC's observable section regarding render-time leaks, but does not identify per-hook version over-incrementing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 mentions the RFC's observable section regarding render-time leaks, but does not identify per-hook version over-incrementing."
+    },
+    {
+      "rubric_id": "R39b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address initial synchronous callback invocation or suppression for BehaviorSubject inputs."
+    },
+    {
+      "rubric_id": "R40",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions specify composing and reusing a single shared version-incrementing pipeline for observable adapters."
+    },
+    {
+      "rubric_id": "R41a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the lack of availability or feature-detection guidance for libraries supporting older React versions."
+    },
+    {
+      "rubric_id": "R41b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address backward-compatibility switching policies or migration fallbacks for libraries like React-Redux."
+    },
+    {
+      "rubric_id": "R41c",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions state that libraries can feature-detect the existence of React.useMutableSource."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 45 rubric criteria.",
+  "notes": ""
+}

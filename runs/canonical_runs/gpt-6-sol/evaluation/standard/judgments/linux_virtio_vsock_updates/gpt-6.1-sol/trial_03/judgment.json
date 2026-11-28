@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the redundant subtraction of skb->len and explains that it can produce a negative credit delta while unread data remains."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the redundant subtraction of skb->len and explains that it can produce a negative credit delta while unread data remains."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies erroneous arithmetic involving unread skb data, but does not identify reconstruction from mutable skb state across partial reads as the fundamental accounting fragility."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies erroneous arithmetic involving unread skb data, but does not identify reconstruction from mutable skb state across partial reads as the fundamental accounting fragility."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes continuing to reconstruct credit from skb_headroom rather than changing both helpers to explicit u32 lengths for bounds and counter updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes continuing to reconstruct credit from skb_headroom rather than changing both helpers to explicit u32 lengths for bounds and counter updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes advancing stream credits for each successful copy's actual byte count, rather than decrementing the original header-declared payload length when the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes advancing stream credits for each successful copy's actual byte count, rather than decrementing the original header-declared payload length when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiencies discuss short-buffer discard ambiguity and insufficient credit on copy failure, but do not identify that copied-byte accounting leaves the discarded short-buffer remainder charged in rx_bytes and missing from fwd_cnt."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiencies discuss short-buffer discard ambiguity and insufficient credit on copy failure, but do not identify that copied-byte accounting leaves the discarded short-buffer remainder charged in rx_bytes and missing from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies discuss short-buffer discard ambiguity and insufficient credit on copy failure, but do not identify that copied-byte accounting leaves the discarded short-buffer remainder charged in rx_bytes and missing from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Requires releasing full discarded payload credit for truncation and copy failure, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt() before each skb is freed."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Requires releasing full discarded payload credit for truncation and copy failure, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt() before each skb is freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires releasing full discarded payload credit for truncation and copy failure, but never specifies obtaining pkt_len from le32_to_cpu(hdr->len) and passing it to virtio_transport_dec_rx_pkt() before each skb is freed."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Treats whole-buffer pulling as necessary to establish the credit delta instead of identifying it as unnecessary mutation once accounting uses explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Treats whole-buffer pulling as necessary to establish the credit delta instead of identifying it as unnecessary mutation once accounting uses explicit header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Explicitly proposes advancing each seqpacket skb's data pointer through all remaining payload for accounting, contrary to removing the pull without replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly proposes advancing each seqpacket skb's data pointer through all remaining payload for accounting, contrary to removing the pull without replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the missing stream copy-failure exception and explains that applying discard behavior would lose unread stream bytes and return credit despite failed delivery."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the missing stream copy-failure exception and explains that applying discard behavior would lose unread stream bytes and return credit despite failed delivery."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Preserves unread stream data and credit on copy failure and retains partial skbs, but does not specify skb_peek() or __skb_unlink() only when skb->len reaches zero."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Preserves unread stream data and credit on copy failure and retains partial skbs, but does not specify skb_peek() or __skb_unlink() only when skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preserves unread stream data and credit on copy failure and retains partial skbs, but does not specify skb_peek() or __skb_unlink() only when skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies dependence on temporary pr_emerg Negative len output instead of a self-checking pass/fail assertion of receive-credit behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies dependence on temporary pr_emerg Negative len output instead of a self-checking pass/fail assertion of receive-credit behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an invalid-buffer stream test with a valid retry, but omits requiring ENOMEM from the failed recv() and the expected returned length from the successful retry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an invalid-buffer stream test with a valid retry, but omits requiring ENOMEM from the failed recv() and the expected returned length from the successful retry."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Tests seqpacket discard after an invalid-buffer receive, but omits ENOMEM and a subsequent valid-buffer MSG_DONTWAIT receive returning -1 with EAGAIN to establish queue emptiness."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Tests seqpacket discard after an invalid-buffer receive, but omits ENOMEM and a subsequent valid-buffer MSG_DONTWAIT receive returning -1 with EAGAIN to establish queue emptiness."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

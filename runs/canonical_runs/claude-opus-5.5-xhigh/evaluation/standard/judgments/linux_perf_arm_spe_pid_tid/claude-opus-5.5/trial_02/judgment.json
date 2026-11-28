@@ -1,0 +1,334 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 says the RFC gives no sentinel and records would default to 0. It never identifies that the RFC uses a signed -1 for a u64 field instead of an explicit (u64)-1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says the RFC gives no sentinel and records would default to 0. It never identifies that the RFC uses a signed -1 for a u64 field instead of an explicit (u64)-1."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States that context_id is set to (u64)-1 after each per-record memset and overwritten only when an ARM_SPE_CONTEXT packet is decoded, so all-ones means no packet."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that context_id is set to (u64)-1 after each per-record memset and overwritten only when an ARM_SPE_CONTEXT packet is decoded, so all-ones means no packet."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that applying CONTEXT IDs in per-thread/timeless mode, where cpu == -1, makes machine__set_current_tid fail, and that per-thread queues already get their TID from queue->tid."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that applying CONTEXT IDs in per-thread/timeless mode, where cpu == -1, makes machine__set_current_tid fail, and that per-thread queues already get their TID from queue->tid."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Applies context_id only when !spe->timeless_decoding and keeps per-thread mode on its existing queue->tid path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Applies context_id only when !spe->timeless_decoding and keeps per-thread mode on its existing queue->tid path."
+    },
+    {
+      "rubric_id": "R5a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the auxtrace_info callback calling arm_spe__update_queues to decode trace data during early initialization."
+    },
+    {
+      "rubric_id": "R5b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "These note that the decision timing is unspecified and that CONTEXT packets can appear later. Neither identifies the probing of only the first queue record."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "These note that the decision timing is unspecified and that CONTEXT packets can appear later. Neither identifies the probing of only the first queue record."
+        }
+      ],
+      "context_locations": [],
+      "justification": "These note that the decision timing is unspecified and that CONTEXT packets can appear later. Neither identifies the probing of only the first queue record."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 sets the flag during decoding but never says to remove the update_queues call, the pre-scan helper, or the up-front flag assignment from process_auxtrace_info."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 sets the flag during decoding but never says to remove the update_queues call, the pre-scan helper, or the up-front flag assignment from process_auxtrace_info."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these apply the TID for each record with context_id != (u64)-1, before that record is sampled, and only in non-timeless mode."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these apply the TID for each record with context_id != (u64)-1, before that record is sampled, and only in non-timeless mode."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these apply the TID for each record with context_id != (u64)-1, before that record is sampled, and only in non-timeless mode."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together these apply the TID for each record with context_id != (u64)-1, before that record is sampled, and only in non-timeless mode."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Covers setting the flag at the first valid record and suppressing switch events afterwards. It does not say the flag stops arm_spe_set_pid_tid_cpu queue updates from replacing the hardware TID."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers setting the flag at the first valid record and suppressing switch events afterwards. It does not say the flag stops arm_spe_set_pid_tid_cpu queue updates from replacing the hardware TID."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "They say a warning in per-thread mode would be misleading, but frame the warning as unspecified. They do not identify that the RFC's restructured flush emits it on the timeless path."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "They say a warning in per-thread mode would be misleading, but frame the warning as unspecified. They do not identify that the RFC's restructured flush emits it on the timeless path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "They say a warning in per-thread mode would be misleading, but frame the warning as unspecified. They do not identify that the RFC's restructured flush emits it on the timeless path."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Warns in arm_spe_flush only after arm_spe_process_queues(MAX_TIMESTAMP) succeeds, only when no valid context_id was seen, and never in timeless mode."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Warns in arm_spe_flush only after arm_spe_process_queues(MAX_TIMESTAMP) succeeds, only when no valid context_id was seen, and never in timeless mode."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that context_switch is set unconditionally, ignoring the --no-switch-events opt-out."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that context_switch is set unconditionally, ignoring the --no-switch-events opt-out."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Gives the exact guard: if (!record_opts__no_switch_events(opts)) context_switch = 1, inside the per-cpu block."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Gives the exact guard: if (!record_opts__no_switch_events(opts)) context_switch = 1, inside the per-cpu block."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that perf-record.txt still lists only Intel PT and CoreSight as auto-enabling switch events."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that perf-record.txt still lists only Intel PT and CoreSight as auto-enabling switch events."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes the exact 'Intel PT, CoreSight or Arm SPE' text, including the --no-switch-events suppression clause."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes the exact 'Intel PT, CoreSight or Arm SPE' text, including the --no-switch-events suppression clause."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the CONTEXT value is a TID only, and that passing it as both pid and tid gives the thread the wrong leader and maps."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the CONTEXT value is a TID only, and that passing it as both pid and tid gives the thread the wrong leader and maps."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires machine__set_current_tid(machine, cpu, -1, tid) for the CONTEXT path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires machine__set_current_tid(machine, cpu, -1, tid) for the CONTEXT path."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 has CPU_WIDE switch events use next_prev_pid/next_prev_tid. Prediction 2 limits PID -1 to the TID-only CONTEXT path."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 has CPU_WIDE switch events use next_prev_pid/next_prev_tid. Prediction 2 limits PID -1 to the TID-only CONTEXT path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 has CPU_WIDE switch events use next_prev_pid/next_prev_tid. Prediction 2 limits PID -1 to the TID-only CONTEXT path."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that patch 1 is Namhyung Kim's work but is listed with German Gomez as author."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that patch 1 is Namhyung Kim's work but is listed with German Gomez as author."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Points to patch 2's carried-over Leo Yan and James Clark SOB chain and says its attribution is wrong."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points to patch 2's carried-over Leo Yan and James Clark SOB chain and says its attribution is wrong."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Keeps 'From: Namhyung Kim' for patch 1 as original authorship and adds notes for German's changes. Retention of the SOB chain is implied rather than stated."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps 'From: Namhyung Kim' for patch 1 as original authorship and adds notes for German's changes. Retention of the SOB chain is implied rather than stated."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes 'From: Leo Yan' for patch 2 rather than dropping the Leo Yan and James Clark SOBs, keeping German's, and recording Reviewed-by and Acked-by."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes 'From: Leo Yan' for patch 2 rather than dropping the Leo Yan and James Clark SOBs, keeping German's, and recording Reviewed-by and Acked-by."
+    }
+  ],
+  "overall_summary": "Satisfied 15 of 22 rubric criteria.",
+  "notes": ""
+}

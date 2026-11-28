@@ -1,0 +1,236 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 11 identifies deployment topology and GPU placement, and prediction 4 notes receiving into temporary allocated tensors before passing to model load_weights, satisfying the gap."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 11 identifies deployment topology and GPU placement, and prediction 4 notes receiving into temporary allocated tensors before passing to model load_weights, satisfying the gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 identifies deployment topology and GPU placement, and prediction 4 notes receiving into temporary allocated tensors before passing to model load_weights, satisfying the gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 specifies receiving HF-named weights via broadcast into temporary tensors and passing them to model_runner.model.load_weights, combined with prediction 11 on separate GPU topology."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 specifies receiving HF-named weights via broadcast into temporary tensors and passing them to model_runner.model.load_weights, combined with prediction 11 on separate GPU topology."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies receiving HF-named weights via broadcast into temporary tensors and passing them to model_runner.model.load_weights, combined with prediction 11 on separate GPU topology."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies group creation timing and process group initialization, but does not identify how DeepSpeed training ranks interoperate/establish the NCCL group with vLLM engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies group creation timing and process group initialization, but does not identify how DeepSpeed training ranks interoperate/establish the NCCL group with vLLM engines."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that update_weight does not specify parameter naming (HF vs fused), full unsharded vs sharded tensors, or how sharding/stacking is applied."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that update_weight does not specify parameter naming (HF vs fused), full unsharded vs sharded tensors, or how sharding/stacking is applied."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 specifies broadcasting full unsharded tensors with gathering (and notes ZeRO-3 gather in 10), but does not specify that one rank supplies unsharded weights one parameter/matrix at a time to prevent OOM."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 specifies broadcasting full unsharded tensors with gathering (and notes ZeRO-3 gather in 10), but does not specify that one rank supplies unsharded weights one parameter/matrix at a time to prevent OOM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies broadcasting full unsharded tensors with gathering (and notes ZeRO-3 gather in 10), but does not specify that one rank supplies unsharded weights one parameter/matrix at a time to prevent OOM."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 specifies passing received gathered weights to model_runner.model.load_weights so existing stacked_params_mapping and TP sharding weight_loader handle sharding and stacking transformations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 specifies passing received gathered weights to model_runner.model.load_weights so existing stacked_params_mapping and TP sharding weight_loader handle sharding and stacking transformations."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 discusses LoRA-enabled models and base weight updates when enable_lora is set, but does not identify whether or how LoRA adapter weights themselves can be updated or hot-swapped at runtime."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 discusses LoRA-enabled models and base weight updates when enable_lora is set, but does not identify whether or how LoRA adapter weights themselves can be updated or hot-swapped at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "None of the predictions identify the lack of evaluation of load_checkpoint(path) versus direct-transfer in-memory NCCL broadcast. Prediction 13 suggests transport alternatives but does not identify the checkpoint tradeoff gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "None of the predictions identify the lack of evaluation of load_checkpoint(path) versus direct-transfer in-memory NCCL broadcast. Prediction 13 suggests transport alternatives but does not identify the checkpoint tradeoff gap."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk/checkpoint loading is not the primary per-training-step synchronization mechanism while runtime updates use direct NCCL transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed hang or Cuda failure 'invalid argument' when interoperating with DeepSpeed/vLLM."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that the RFC mandates NCCL without providing prerequisites, diagnostics, or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents setting NCCL_CUMEM_ENABLE=0 as a workaround for NCCL hang or CUDA invalid argument failures."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 identifies engine-to-worker plumbing and exposure via LLM/LLMEngine, but does not identify ambiguity between the in-process Python LLM interface versus the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies engine-to-worker plumbing and exposure via LLM/LLMEngine, but does not identify ambiguity between the in-process Python LLM interface versus the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "No prediction explicitly defers server or API endpoint exposure while scoping initial exposure to the LLM interface."
+        }
+      ],
+      "context_locations": [],
+      "justification": "No prediction explicitly defers server or API endpoint exposure while scoping initial exposure to the LLM interface."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "No prediction identifies the ownership boundary between vLLM and orchestration glue such as Ray/Ray Compiled Graph regarding cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "No prediction identifies the ownership boundary between vLLM and orchestration glue such as Ray/Ray Compiled Graph regarding cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 discusses batching/RPC overhead for per-parameter sync, but does not identify the scalability/memory tradeoff between whole-model gathering (OOM on 70B) versus matrix-at-a-time synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 discusses batching/RPC overhead for per-parameter sync, but does not identify the scalability/memory tradeoff between whole-model gathering (OOM on 70B) versus matrix-at-a-time synchronization."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 mentions multi-engine topology, but does not identify group membership, fan-out semantics, or efficient synchronization across multiple independent vLLM engine or server instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 mentions multi-engine topology, but does not identify group membership, fan-out semantics, or efficient synchronization across multiple independent vLLM engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 17 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,185 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 addresses placing processors in SamplingParams across process boundaries, but focuses on object serialization and remote worker portability rather than request-path transport and validation overhead when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 addresses placing processors in SamplingParams across process boundaries, but focuses on object serialization and remote worker portability rather than request-path transport and validation overhead when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly identifies that request-supplied processors are absent from startup profiling, creating peak memory and OOM risks after GPU memory has already been allocated to KV cache."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly identifies that request-supplied processors are absent from startup profiling, creating peak memory and OOM risks after GPU memory has already been allocated to KV cache."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 11 explicitly identifies the lack of a serialization-safe lifecycle for custom processor objects passed via SamplingParams or PoolingParams across process boundaries, directly referencing prior LogitsProcessor pickling issues."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 explicitly identifies the lack of a serialization-safe lifecycle for custom processor objects passed via SamplingParams or PoolingParams across process boundaries, directly referencing prior LogitsProcessor pickling issues."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 2 and 11 explicitly retain per-request processor selection from registered processors, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 2 and 11 explicitly retain per-request processor selection from registered processors, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 11 explicitly retain per-request processor selection from registered processors, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 15 discuss multi-task execution and scheduling differences, but fail to identify that mixed-task scheduling and memory accounting are undefined due to incompatible resource profiles and token budget bounding under load."
+        },
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 15 discuss multi-task execution and scheduling differences, but fail to identify that mixed-task scheduling and memory accounting are undefined due to incompatible resource profiles and token budget bounding under load."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 15 discuss multi-task execution and scheduling differences, but fail to identify that mixed-task scheduling and memory accounting are undefined due to incompatible resource profiles and token budget bounding under load."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 15 explicitly identifies that assuming PoolingModelRunner differs only in dummy KV caches understates actual architectural differences, showing runner consolidation scope and feasibility were unverified in the RFC."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 explicitly identifies that assuming PoolingModelRunner differs only in dummy KV caches understates actual architectural differences, showing runner consolidation scope and feasibility were unverified in the RFC."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 notes differences between pooling and generative runners, but does not identify that merging them entangles generative logic and exacerbates memory-profiling, warmup, and CUDA-graph complexity due to pooling lacking a decode phase."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 notes differences between pooling and generative runners, but does not identify that merging them entangles generative logic and exacerbates memory-profiling, warmup, and CUDA-graph complexity due to pooling lacking a decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 15 proposes merging runner classes and sharing model-forward execution in V1 for both pooling and generation requests, contradicting the requirement to retain a dedicated pooling runner initially and revisit unification separately."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 proposes merging runner classes and sharing model-forward execution in V1 for both pooling and generation requests, contradicting the requirement to retain a dedicated pooling runner initially and revisit unification separately."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 notes that hidden states are packed and lack sequence boundaries for pooling, but fails to identify the gap of whether processors receive one packed tensor versus separate per-request tensors based on algorithm requirements."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 notes that hidden states are packed and lack sequence boundaries for pooling, but fails to identify the gap of whether processors receive one packed tensor versus separate per-request tensors based on algorithm requirements."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 3 proposes passing row offsets and metadata alongside the packed tensor to processors, directly contradicting the requirement that the runner extracts hidden states per request to provide a list of per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes passing row offsets and metadata alongside the packed tensor to processors, directly contradicting the requirement that the runner extracts hidden states per request to provide a list of per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 explicitly identifies that under chunked prefill, forward calls contain only prompt chunks, and the processor lacks whole-prompt accumulation semantics needed for pooling like MEAN to compute embeddings over the full prompt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 explicitly identifies that under chunked prefill, forward calls contain only prompt chunks, and the processor lacks whole-prompt accumulation semantics needed for pooling like MEAN to compute embeddings over the full prompt."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly identifies that the RFC leaves TP/PP behavior open, failing to define whether processors see gathered full hidden states, require rank awareness, or need special handling across tensor and pipeline stages."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly identifies that the RFC leaves TP/PP behavior open, failing to define whether processors see gathered full hidden states, require rank awareness, or need special handling across tensor and pipeline stages."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 12 rubric criteria.",
+  "notes": ""
+}

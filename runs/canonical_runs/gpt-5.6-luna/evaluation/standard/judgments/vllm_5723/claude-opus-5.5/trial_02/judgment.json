@@ -1,0 +1,201 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 covers who belongs to the NCCL group. It never covers device placement, where source and receive tensors live, or broadcasting into temporary worker tensors that are installed into the model afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 covers who belongs to the NCCL group. It never covers device placement, where source and receive tensors live, or broadcasting into temporary worker tensors that are installed into the model afterward."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 reuses loader semantics. No prediction states that HF weights on the trainer GPU are broadcast into matching temporary tensors on vLLM GPUs and then passed to model.load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 reuses loader semantics. No prediction states that HF weights on the trainer GPU are broadcast into matching temporary tensors on vLLM GPUs and then passed to model.load_weights."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that the RFC never says how the trainer process joins the shared NCCL group. It does not address a distributed training backend such as DeepSpeed or its multiple training ranks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the RFC never says how the trainer process joins the shared NCCL group. It does not address a distributed training backend such as DeepSpeed or its multiple training ranks."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 identify the undefined shape/sharding semantics, the TP slicing, and the name remapping and stacked gate/up projections. Together they cover the missing representation and responsibility contract."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 identify the undefined shape/sharding semantics, the TP slicing, and the name remapping and stacked gate/up projections. Together they cover the missing representation and responsibility contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 4 identify the undefined shape/sharding semantics, the TP slicing, and the name remapping and stacked gate/up projections. Together they cover the missing representation and responsibility contract."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 offers a full-parameter protocol but leaves per-shard mapping open as an alternative. It does not require one rank to supply gathered weights, so it falls short."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 offers a full-parameter protocol but leaves per-shard mapping open as an alternative. It does not require one rank to supply gathered weights, so it falls short."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 resolves names through the startup loader, but it also accepts vLLM canonical names, which pushes stacking onto the caller. It does not clearly route gathered weights through load_weights for vLLM to transform."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 resolves names through the startup loader, but it also accepts vLLM canonical names, which pushes stacking onto the caller. It does not clearly route gathered weights through load_weights for vLLM to transform."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 resolves names through the startup loader, but it also accepts vLLM canonical names, which pushes stacking onto the caller. It does not clearly route gathered weights through load_weights for vLLM to transform."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions LoRA adapter updates."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint or disk-based alternative."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses checkpoint loading versus in-memory transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 discusses collective hangs caused by validation divergence. It does not mention the observed vLLM/DeepSpeed NCCL hang or the 'invalid argument' CUDA failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 discusses collective hangs caused by validation divergence. It does not mention the observed vLLM/DeepSpeed NCCL hang or the 'invalid argument' CUDA failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 notes that the NCCL requirement and its behavior on non-CUDA backends are unspecified. It does not address NCCL diagnostics or fallback when NCCL fails in a CUDA setup."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes that the NCCL requirement and its behavior on non-CUDA backends are unspecified. It does not address NCCL diagnostics or fallback when NCCL fails in a CUDA setup."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions NCCL_CUMEM_ENABLE=0."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the ambiguity between exposing the API through the LLM interface and through the OpenAI server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction scopes exposure to the LLM interface or defers server endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the ownership boundary between vLLM and Ray or other orchestration glue."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses the memory and performance tradeoff between gathering the whole model and gathering one matrix at a time."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses synchronization across multiple independent vLLM engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 1 of 17 rubric criteria.",
+  "notes": ""
+}

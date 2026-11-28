@@ -1,0 +1,250 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss group membership, tensor representation, and receive-tensor memory, but none identifies the undefined topology: device placement of source/receive tensors and temporary receive tensors later installed into the model."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss group membership, tensor representation, and receive-tensor memory, but none identifies the undefined topology: device placement of source/receive tensors and temporary receive tensors later installed into the model."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Predictions discuss group membership, tensor representation, and receive-tensor memory, but none identifies the undefined topology: device placement of source/receive tensors and temporary receive tensors later installed into the model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions discuss group membership, tensor representation, and receive-tensor memory, but none identifies the undefined topology: device placement of source/receive tensors and temporary receive tensors later installed into the model."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 sends full checkpoint-named tensors to workers, which receive them and call load_weights. Prediction 11 requires identical dtype and element count, matching the required broadcast-into-temporary-tensor-then-load flow."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 sends full checkpoint-named tensors to workers, which receive them and call load_weights. Prediction 11 requires identical dtype and element count, matching the required broadcast-into-temporary-tensor-then-load flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 sends full checkpoint-named tensors to workers, which receive them and call load_weights. Prediction 11 requires identical dtype and element count, matching the required broadcast-into-temporary-tensor-then-load flow."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says the RFC does not explain how the trainer, with its own distributed world, joins an NCCL group with vLLM engines. Prediction 5 covers ZeRO-3 training ranks."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says the RFC does not explain how the trainer, with its own distributed world, joins an NCCL group with vLLM engines. Prediction 5 covers ZeRO-3 training ranks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says the RFC does not explain how the trainer, with its own distributed world, joins an NCCL group with vLLM engines. Prediction 5 covers ZeRO-3 training ranks."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that name/shape representation is unspecified, whether checkpoint, fused vLLM parameters, or partitioned tensors, which covers the TP sharding and fused-weight responsibility gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that name/shape representation is unspecified, whether checkpoint, fused vLLM parameters, or partitioned tensors, which covers the TP sharding and fused-weight responsibility gap."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Training rank 0 broadcasts each fully gathered parameter in a per-parameter gather context; the transfer format is full, unsharded tensors rather than already-sharded payloads."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Training rank 0 broadcasts each fully gathered parameter in a per-parameter gather context; the transfer format is full, unsharded tensors rather than already-sharded payloads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Training rank 0 broadcasts each fully gathered parameter in a per-parameter gather context; the transfer format is full, unsharded tensors rather than already-sharded payloads."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Each worker calls load_weights so the existing loader packs fused projections and selects its TP slice, reusing model-specific mapping rules."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Each worker calls load_weights so the existing loader packs fused projections and selects its TP slice, reusing model-specific mapping rules."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses LoRA adapter update or hot-swap semantics."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction evaluates a load_checkpoint/disk alternative versus in-memory NCCL transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk loading is secondary and NCCL direct transfer is the per-step mechanism."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed vLLM/DeepSpeed NCCL hang or the Cuda invalid-argument failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 13 mentions advertising backend hardware support and failing clearly, but its deficiency concerns opt-in lifecycle, not missing NCCL prerequisites, diagnostics, or fallback."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 13 mentions advertising backend hardware support and failing clearly, but its deficiency concerns opt-in lifecycle, not missing NCCL prerequisites, diagnostics, or fallback."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Asks which public object owns update_weight (Ray actor vs. local executors) but never raises the LLM interface vs. OpenAI-compatible server ambiguity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Asks which public object owns update_weight (Ray actor vs. local executors) but never raises the LLM interface vs. OpenAI-compatible server ambiguity."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Exposes the API through LLM/LLMEngine but does not limit initial scope to LLM or explicitly defer server endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Exposes the API through LLM/LLMEngine but does not limit initial scope to LLM or explicitly defer server endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Proposes a worker extension point and Ray-independent APIs, but does not identify the undefined ownership boundary between vLLM and orchestration glue such as Ray Compiled Graph."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Proposes a worker extension point and Ray-independent APIs, but does not identify the undefined ownership boundary between vLLM and orchestration glue such as Ray Compiled Graph."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a worker extension point and Ray-independent APIs, but does not identify the undefined ownership boundary between vLLM and orchestration glue such as Ray Compiled Graph."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Addresses receive-memory budgeting and per-parameter gathering, but not the whole-model vs. matrix-at-a-time speed/OOM tradeoff policy."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Addresses receive-memory budgeting and per-parameter gathering, but not the whole-model vs. matrix-at-a-time speed/OOM tradeoff policy."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Addresses receive-memory budgeting and per-parameter gathering, but not the whole-model vs. matrix-at-a-time speed/OOM tradeoff policy."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies unspecified group membership when broadcasting to multiple independent engines and defines rank intervals and fan-out membership."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies unspecified group membership when broadcasting to multiple independent engines and defines rank intervals and fan-out membership."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

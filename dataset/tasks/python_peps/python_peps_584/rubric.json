@@ -1,0 +1,306 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that using `+`/`+=` for right-biased dictionary merging is semantically misleading because merging may discard an earlier value rather than behave like ordinary addition or concatenation; merely noting that the operation is noncommutative is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Abstract, Syntax, and Rejected semantics; discussion_thread.md msg336812, msg336816, and msg336847."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that using `+`/`+=` for dictionary merging conflicts with `collections.Counter`'s established arithmetic `+` semantics.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Abstract, Syntax, and Rejected semantics; discussion_thread.md msg336812, msg336816, and msg336847."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify `|` for a new right-biased dictionary union and `|=` for in-place updating, replacing the proposed `+` and `+=` operators.",
+      "revision_reason": "Union better describes the operation, aligns with set union, and avoids the lossy-addition and Counter conflicts.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg336812, msg336847, msg362619, and msg362620."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC expands the proposal beyond dictionary merging by adding separate `-` and `-=` difference operators without independently justifying why that additional built-in operator surface is needed.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Abstract, Examples, and Implementation; discussion_thread.md acceptance decision and msg362619-msg362620."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the accepted operator surface contains `|` and `|=` only and removes the proposed dictionary subtraction operators `-` and `-=` entirely.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md acceptance decision and msg362619-msg362620; the accepted implementation is explicitly Dictionary Union."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC promises the left operand's exact type by constructing `type(self)()`, which cannot safely preserve arbitrary `dict` subclasses because subclasses such as `defaultdict` may require constructor arguments or otherwise have incompatible initialization.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Implementation; discussion_thread.md acceptance follow-up discussing incompatible subclass initializers and `defaultdict`."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that when the base `dict` union implementation handles the operation, its binary result is a plain `dict`, and subclasses that require specialized result types must override the union methods.",
+      "revision_reason": "A plain-dict default avoids assumptions about arbitrary subclass constructors while allowing subclasses to opt into type preservation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md acceptance follow-up: `d1 | d2` ignores operand types and returns dict, while subclasses may override the `__or__` trio."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC defines merge behavior by invoking Python-level `update()` on the new or existing object, allowing a dict subclass override of `update()` to change operator behavior instead of guaranteeing stable built-in-dict semantics.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Implementation invokes `update` in `__add__`, `__radd__`, and `__iadd__`; discussion_thread.md acceptance says `copy` and `update` will not be called."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that built-in binary dict union uses base-dict copying/merging, while in-place union uses base-dict update behavior, and neither operation dispatches through an operand's overridden Python-level `copy()` or `update()` methods.",
+      "revision_reason": "Avoiding method dispatch prevents subclass overrides from changing the built-in operator's settled semantics.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md acceptance decision explicitly settles that `copy` and `update` will not be called."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves open whether union belongs to `collections.abc.Mapping` and does not settle the related `MutableMapping` `|=` contract, a compatibility-sensitive question because concrete ABC methods can alter registered virtual subclasses.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Open questions; discussion_thread.md Mapping/MutableMapping exchange preceding msg362660."
+    },
+    {
+      "rubric_id": "R10a",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Mapping does not gain a concrete | implementation.",
+      "revision_reason": "The ABCs intentionally expose narrower interfaces, and default methods could create discrepancies for virtual subclasses registered with `MutableMapping.register()`.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md Guido and Nick's Mapping/MutableMapping decision: leave both ABCs unchanged and use UserDict for the full API."
+    },
+    {
+      "rubric_id": "R10b",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that MutableMapping does not gain a concrete |= implementation.",
+      "revision_reason": "The ABCs intentionally expose narrower interfaces, and default methods could create discrepancies for virtual subclasses registered with `MutableMapping.register()`.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md Guido and Nick's Mapping/MutableMapping decision: leave both ABCs unchanged and use UserDict for the full API."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC claims `{**d1, **d2}` is guaranteed only for string keys and may fail on other implementations or future CPython, but review challenges the cited support and says this confuses generalized dictionary-display unpacking with the older `dict(d1, **d2)` keyword-argument idiom.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread challenges the factual claim and requests an update, but records no accepted replacement wording or explicit disposition.",
+      "evidence": "initial_rfc.md Current Alternatives and reference [2]; discussion_thread.md msg358305."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that saying only that the right-hand value wins leaves an observable collision case unspecified: when distinct key objects compare equal, the RFC does not state which key object remains stored.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Semantics; discussion_thread.md msg362660 demonstrates the distinct-but-equal-key ambiguity."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a collision between distinct-but-equal keys retains the first-seen key object from the left operand and associates it with the last-seen value from the right operand, for both union and update.",
+      "revision_reason": "This matches established assignment, `dict.update()`, and dictionary-unpacking behavior.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362663 and msg362666 confirm first-seen key, last-seen value as intentional."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not systematically evaluate existing standard-library mapping types for whether they should support the new operators and, if so, what specialized semantics they require.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md Abstract, Implementation, and Open questions; discussion_thread.md stdlib subclass inventory and msg362621-msg364196."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify an explicit union implementation for `collections.defaultdict` that preserves its specialized type and default-factory state rather than inheriting a plain-dict result.",
+      "revision_reason": "`defaultdict` has specialized construction and state that base dict union cannot preserve automatically.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362626, msg362645, and msg363526."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify an explicit union implementation for `collections.OrderedDict` that preserves its specialized type and ordering behavior rather than inheriting a plain-dict result.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362626, msg362645, and msg364107."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `collections.UserDict` exposes the dict union operator trio as part of its full dict-like API while the narrower mapping ABCs remain unchanged.",
+      "revision_reason": "`UserDict` is the concrete option for classes that want the full dict API without widening abstract mapping contracts.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md acceptance follow-up states UserDict was updated and contrasts it with unchanged Mapping ABCs."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `MappingProxyType` supports non-mutating union while `|=` is not supported as a mutation of the proxy.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362626, msg362645, and msg363613."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `os._Environ` supports `|` and `|=`, such that `|` returns a new `dict` rather than a live environment mapping and `|=` updates the existing environment mapping in place.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg363625 and msg364106."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify `|` and `|=` implementations for `weakref.WeakKeyDictionary` that preserve weak-key semantics.",
+      "revision_reason": "Primitive operations preserve the class's essential weak-reference behavior.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg364195, msg364196, and msg364900."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify `|` and `|=` implementations for `weakref.WeakValueDictionary` using primitive mapping operations so weak-value semantics are preserved.",
+      "revision_reason": "Primitive operations preserve the class's essential weak-reference behavior.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg364195, msg364196, and msg364969."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Counter keeps its existing arithmetic + behavior and its existing | max-count behavior rather than adopting ordinary right-biased dict-union semantics.",
+      "revision_reason": "Counter already defines these operators for its count-combining purpose, and review deliberately leaves them unchanged.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md stdlib subclass inventory, msg362852, and msg362855."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `shelve.Shelf` is deliberately left without the new union operators.",
+      "revision_reason": "Shelf is a legacy `MutableMapping` without a `copy()` equivalent, and review explicitly chose to leave it unchanged rather than broaden the ABC.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg364195-msg364196."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that dict-style union is underspecified for `collections.ChainMap`: its leftmost map is both the highest-precedence layer and write target, so prepending or concatenating mappings could change write targets, retained references, precedence, or consistency between `|` and `|=`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362757-msg362852."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `ChainMap.__ior__` updates `cm.maps[0]` with the other mapping and does not replace, prepend, or reorder maps in the chain.",
+      "revision_reason": "Updating the existing first map matches ChainMap's established write target and update semantics.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362757-msg362817 and the ChainMap implementation recorded at msg364887."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `cm | other` returns a new `ChainMap` whose first map is a copied, right-biased merge of `cm.maps[0]` with `other`, while retaining the original references and order of `cm.maps[1:]`; thus `cm | {}` behaves like `cm.copy()`, not like prepending an empty map.",
+      "revision_reason": "This preserves ChainMap's write-target model, aligns `|` with `|=`, and retains the lower mapping layers without flattening or concatenating chains.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md msg362757-msg362852 and msg364887."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not settle whether the `http.cookies` dict subclasses `BaseCookie`, `Morsel`, and `SimpleCookie` should receive `|` and `|=` support.",
+      "revision_reason": "",
+      "unresolved_reason": "The classes were inventoried and a follow-up issue was contemplated, but the supplied thread ultimately passes on them because no relevant experts or maintainers appeared; it establishes no operator behavior for them.",
+      "evidence": "discussion_thread.md stdlib subclass inventory, msg362626, and msg363528."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify the RFC's self-flagged ambiguity over whether update-like handling should prefer an operand's `keys()` method to iteration for `dict` subclasses, which directly questions the accuracy of the proposed `__isub__` behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "No supplied discussion message revisits or resolves the RFC's explicit `Bug or feature?` note.",
+      "evidence": "initial_rfc.md Implementation attention note following `__isub__`."
+    }
+  ],
+  "notes": "Consolidated equivalent criteria while keeping independently satisfiable operator, subclass, concrete-mapping, ChainMap, and unresolved-documentation targets separate. Candidate assertions that treated a challenge as an accepted correction, restated semantics already specified by the RFC as a gap, or promoted post-acceptance alternatives into revisions were rejected."
+}

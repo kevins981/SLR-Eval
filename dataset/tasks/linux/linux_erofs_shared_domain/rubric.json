@@ -1,0 +1,336 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC points shared-domain tests only to the external demand-read-cachefilesd branch and does not integrate this coverage into EROFS's maintained erofs-utils regression suite; merely asking for more tests is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 59-62; discussion_thread.md lines 67-76 and 5923-5928."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose integrating shared-domain cases into the erofs-utils experimental fscache test suite, rather than leaving them only in the standalone demand-read-cachefilesd branch.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 67-76; V5 cover letter lines 5923-5928."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's Opt_domain_id parser frees, duplicates, and stores domain_id before the CONFIG_EROFS_FS_ONDEMAND check, so a build without on-demand support mutates option state for an option it reports as unsupported; merely saying domain_id is on-demand-only is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 1; discussion_thread.md lines 132-159 and V1 change 1 at lines 450-452."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the Opt_domain_id free, kstrdup, and ENOMEM handling execute inside the CONFIG_EROFS_FS_ONDEMAND branch, while the corresponding #else only reports that domain_id is unsupported.",
+      "revision_reason": "The option's success path must be compiled only when on-demand support exists, matching the existing fsid gating pattern.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 132-159; V1 cover letter lines 450-452; V6 mount-option patch lines 6405-6420."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC creates a standalone domain.c abstraction even though all proposed domain lifecycle and registration logic is specific to the fscache backend and no non-fscache consumer justifies a generic subsystem boundary.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 71-78 and patch 2; discussion_thread.md lines 333-384."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose keeping shared-domain management in fs/erofs/fscache.c instead of a separate domain.c until a non-fscache use case exists.",
+      "revision_reason": "The implementation is wholly an fscache facility, so a separate generic compilation unit is premature.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 333-384; V1 cover letter lines 450-455."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC invents an anon_inode_fs_type named pseudo_domainfs solely to host anonymous cookie inodes, adding an unnecessary filesystem identity and lifecycle instead of reusing EROFS's filesystem type.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md design item 3 and patch 2; discussion_thread.md lines 420-436."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing pseudo_domainfs and reusing erofs_fs_type with an internal pseudo superblock for cookie inodes, optionally implementing it via an SB_KERNMOUNT fs-context or get-tree path.",
+      "revision_reason": "Reusing erofs_fs_type supplies the required special superblock without registering a redundant filesystem type.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 420-436; V1 changes 2-3 at lines 450-455; reviewed path at lines 5627-5657."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC uses a spinlock for the global domain list even though the new-domain path performed while that list is locked can allocate memory, mount the pseudo filesystem, and acquire an fscache volume, all of which require a sleepable locking context.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 395-417; the locked initialization path is shown at lines 947-1007; V1 change 4 at lines 450-456."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that erofs_domain_list is protected by a mutex, not a spinlock.",
+      "revision_reason": "Domain discovery and creation include operations that can sleep, so the list lock must be sleepable.",
+      "unresolved_reason": "",
+      "evidence": "V1 cover letter lines 450-456; mutex implementation at discussion_thread.md lines 889-904."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that after the revised design replaces per-domain pseudo mounts with one global pseudo filesystem, looking up shared cookies by name alone can alias same-named blobs owned by different domain_id values; merely noting that cookies share an inode list is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 656-667 and domain-aware lookup review at lines 5151-5185."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a shared cookie is reused only when both its owning erofs_domain is identical and its cookie/blob name is equal; a same-named cookie from another domain must be skipped.",
+      "revision_reason": "One global pseudo superblock contains cookies from every domain, so domain ownership is part of the lookup key.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 5151-5185, especially the domain-and-name predicate at lines 5164-5173."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC describes traversing, inserting, reusing, referencing, and dropping shared-cookie inodes without defining lock ownership or an atomic synchronization protocol covering lookup, insertion, reference acquisition, and final release; merely mentioning a generic race risk is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 45-57; discussion_thread.md lines 2674-2707 and the global-list-lock conversion at lines 5090-5099."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a single global cookie-list mutex replaces domain->mutex and serializes lookup, creation/insertion, igrab reference acquisition, and the final-reference/drop decision on the shared inode list, with the anonymous inode's i_count serving as the shared-cookie reference count.",
+      "revision_reason": "The inode list is shared by all domains, and lookup/reference acquisition must be atomic with insertion and final release.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 2684-2707, V3 change 2 at lines 2865-2872, and reviewed lookup/drop code at lines 5090-5185 and 4039-4059."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that decrementing a domain refcount to zero outside the domain-list mutex leaves the zero-reference object discoverable: a concurrent registration can find it and increment it while destruction is underway, resurrecting an object that will be removed and freed.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md domain-list/refcount flow; explicit CPU1/CPU2 race in discussion_thread.md lines 3423-3461."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that erofs_domain_list_lock is acquired before refcount_dec_and_test() and held through list_del() when the count reaches zero, making the zero transition and loss of discoverability mutually exclusive with lookup-and-increment.",
+      "revision_reason": "Using the same lock for decrement-to-zero/removal and lookup/reference acquisition closes the demonstrated resurrection/use-after-free race.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 3423-3461; V4 change 1.2 at lines 5210-5219; reviewed code at lines 5534-5548."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the V4 domain teardown fix keeps erofs_domain_list_lock held after a zero-reference domain is removed from the list and while fscache_relinquish_volume() runs, unnecessarily blocking all domain lookup and lifecycle operations during potentially sleeping teardown.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md V4 teardown code and review at lines 5534-5548; V5 change 0 at lines 5903-5910."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that after a zero-reference domain is removed from erofs_domain_list, the mutex is released before relinquishing its fscache volume and freeing the domain.",
+      "revision_reason": "Once unlinked, the domain cannot be found by new lookups, so volume teardown need not extend the global critical section.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 5534-5548; V5 cover letter lines 5903-5910."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that shared-cookie construction can fail after erofs_fscache_acquire_cookie() succeeds—such as at name duplication or anonymous-inode allocation—without locally relinquishing the acquired cookie and associated partial state, causing leaks.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md flow step 1.4; discussion_thread.md lines 2635-2663 and 5130-5142."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that every failure after cookie acquisition uses a common erofs_fscache_relinquish_cookie() helper to unuse and relinquish the fscache cookie, drop any metadata inode reference, free the duplicated name and context, and return the error without publishing partial state.",
+      "revision_reason": "Common local rollback makes every partially constructed cookie self-cleaning and avoids leaks or dependence on later superblock teardown.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md V4 change 2 at lines 5210-5220; helper request at lines 5679-5729; accepted path at lines 6139-6187."
+    },
+    {
+      "rubric_id": "R21a",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that fscache cleanup occurs before generic_shutdown_super(), which can invalidate state needed by shutdown-triggered I/O.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 162-177; discussion_thread.md lines 1430-1472 and failed-mount example at lines 2241-2270."
+    },
+    {
+      "rubric_id": "R21b",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that fscache cleanup ownership across separate cleanup sites can lead to duplicate reference drops or unearned reference drops on failed mount paths that never acquired the corresponding domain reference.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 162-177; discussion_thread.md lines 1430-1472 and failed-mount example at lines 2241-2270."
+    },
+    {
+      "rubric_id": "R22a",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose that erofs_fscache_unregister_fs() own bootstrap-cookie unregistration plus domain-or-volume release, and be invoked once through put_super after shutdown has reached superblock cleanup.",
+      "revision_reason": "One teardown entry point after shutdown preserves I/O ordering and prevents duplicate or unearned reference drops on normal and error paths.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1448-1454, 2201-2209, and reviewed V4 cleanup at lines 5495-5517."
+    },
+    {
+      "rubric_id": "R22b",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose clearing released context pointers so kill_sb does not perform a second fscache teardown.",
+      "revision_reason": "One teardown entry point after shutdown preserves I/O ordering and prevents duplicate or unearned reference drops on normal and error paths.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1448-1454, 2201-2209, and reviewed V4 cleanup at lines 5495-5517."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that ordinary fscache-mode EROFS mounts are created with get_tree_nodev(), so generic_shutdown_super() alone does not release their associated anonymous block-device allocation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md V3 patch 1 at lines 2964-2977 and review at lines 3330-3364."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that erofs_kill_sb() uses kill_anon_super() for ordinary nodev fscache-mode mounts and retains kill_block_super() for block-device mounts.",
+      "revision_reason": "kill_anon_super() performs superblock shutdown and frees the anonymous block device allocated by get_tree_nodev().",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 2964-2977 and 3330-3364; V6 patch 1 at lines 6295-6310."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the revised SB_KERNMOUNT path for the shared-cookie pseudo superblock uses kill_litter_super() even though that superblock contains only its root dentry, making d_genocide() unnecessary.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviewed SB_KERNMOUNT teardown at lines 5620-5657."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the SB_KERNMOUNT internal pseudo mount is torn down with kill_anon_super(), not kill_litter_super().",
+      "revision_reason": "The pseudo superblock has only its root dentry, so kill_litter_super()'s d_genocide() adds no useful work.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 5620-5657; V5 change 1 at lines 5903-5910."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC exposes separate top-level registration paths for domain and non-domain fscache mounts, duplicating mount-side branching and volume/bootstrap-cookie acquisition logic instead of providing one fscache entry point.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md patch 5; discussion_thread.md lines 1121-1145 and later consolidation at lines 5012-5043."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose one erofs_fscache_register_fs() entry point that selects shared-domain registration or standalone volume registration from domain_id and then registers the bootstrap cookie; erofs_fscache_register_cookie() similarly dispatches domain sharing internally.",
+      "revision_reason": "A single entry point removes duplicated call-site policy and centralizes the domain/non-domain registration choice.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1138-1145 and implemented consolidation at lines 5012-5043 and 5188-5200."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that placing the domain_id mount-option patch before the domain and cookie-sharing implementation makes the option user-visible in intermediate/bisected revisions before its advertised behavior actually works.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 64-69; discussion_thread.md lines 4310-4324 and 4473-4488."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the patch introducing domain_id is moved to the end of the series, after domain management and cookie sharing are functional.",
+      "revision_reason": "The user-visible option should appear only in a revision where the feature it selects works completely.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 4310-4324 and 4473-4488; V5/V6 list domain_id as patch 6/6 at lines 5986-5992 and 6403-6420."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that using domain_id in shared-domain mode and fsid in non-shared mode for fscache volume keys can lead to a collision if a domain_id matches an fsid; merely discussing cookie names or cache-file paths is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The reviewer proposed a combined domain_id/fsid form and the author said it would be revised, but later revisions retained the either-domain_id-or-fsid key and no final naming policy was agreed.",
+      "evidence": "discussion_thread.md lines 1017-1022, 2556-2565, 2793-2811, 2823-2853, and unchanged later form at lines 4707-4718."
+    }
+  ],
+  "notes": "Applied the item-level quality review. R2, R13, and R33 were repaired; R27-R28 were removed as an unsupported issue. R11, R17, and R25 were retained and reworded as source-supported intermediate-revision gaps because dropping them while retaining their resolved revision partners would violate the required per-issue gap invariant."
+}

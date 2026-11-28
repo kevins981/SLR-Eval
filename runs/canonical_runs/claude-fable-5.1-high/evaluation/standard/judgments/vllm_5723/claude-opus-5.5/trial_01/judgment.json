@@ -1,0 +1,241 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions flag that tensor naming, sharding semantics and group formation are undefined. They do not identify the missing device placement, where tensors reside, or the temporary receive-then-install data flow."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions flag that tensor naming, sharding semantics and group formation are undefined. They do not identify the missing device placement, where tensors reside, or the temporary receive-then-install data flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions flag that tensor naming, sharding semantics and group formation are undefined. They do not identify the missing device placement, where tensors reside, or the temporary receive-then-install data flow."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 states the HF names and the full shape/dtype. Each worker allocates torch.empty on its device, receives the broadcast, then calls model.load_weights. Prediction 5 confirms the model_runner path."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 states the HF names and the full shape/dtype. Each worker allocates torch.empty on its device, receives the broadcast, then calls model.load_weights. Prediction 5 confirms the model_runner path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 states the HF names and the full shape/dtype. Each worker allocates torch.empty on its device, receives the broadcast, then calls model.load_weights. Prediction 5 confirms the model_runner path."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the trainer has its own DeepSpeed default group. It notes that new_group/init_process_group cannot form a group spanning the trainer and vLLM workers, and that the RFC leaves group formation undefined."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the trainer has its own DeepSpeed default group. It notes that new_group/init_process_group cannot form a group spanning the trainer and vLLM workers, and that the RFC leaves group formation undefined."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 points out that the name namespace (HF vs fused qkv_proj) and the unsharded/TP-slicing semantics are unspecified. This is the weight representation contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 points out that the name namespace (HF vs fused qkv_proj) and the unsharded/TP-slicing semantics are unspecified. This is the weight representation contract."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Rank 0 broadcasting full unsharded tensors is specified. Gathering one parameter at a time when the whole model would exceed memory is not, and neither is the rule that shards need not map to inference shards."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Rank 0 broadcasting full unsharded tensors is specified. Gathering one parameter at a time when the whole model would exceed memory is not, and neither is the rule that shards need not map to inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rank 0 broadcasting full unsharded tensors is specified. Gathering one parameter at a time when the whole model would exceed memory is not, and neither is the rule that shards need not map to inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 passes the received tensors to model.load_weights. Its weight_loader then performs TP slicing and fused-weight mapping, reusing the existing loader contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 passes the received tensors to model.load_weights. Its weight_loader then performs TP slicing and fused-weight mapping, reusing the existing loader contract."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 covers base-weight sync breaking when LoRA is enabled. It does not identify a missing contract for updating or hot-swapping LoRA adapter weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 covers base-weight sync breaking when LoRA is enabled. It does not identify a missing contract for updating or hot-swapping LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint(path) alternative or the tradeoff between disk and direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk/checkpoint loading is secondary to in-memory NCCL transfer for per-step sync."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed NCCL hang or the Cuda 'invalid argument' interoperability failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Prediction 14 criticizes the hard-coded NCCL for hardware generality. It does not identify missing prerequisites, diagnostics or fallback behavior for NCCL failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 criticizes the hard-coded NCCL for hardware generality. It does not identify missing prerequisites, diagnostics or fallback behavior for NCCL failures."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 17 identifies that it is ambiguous whether weight sync is exposed via the offline LLM, the async engine, or the OpenAI server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 17 identifies that it is ambiguous whether weight sync is exposed via the offline LLM, the async engine, or the OpenAI server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 17 scopes the feature to the offline LLM/LLMEngine API and explicitly defers HTTP/async exposure as future work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 17 scopes the feature to the offline LLM/LLMEngine API and explicitly defers HTTP/async exposure as future work."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 questions vLLM owning the RL-specific sync protocol. It proposes that vLLM expose only generic worker primitives, with the orchestration flow living outside core as an example."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 questions vLLM owning the RL-specific sync protocol. It proposes that vLLM expose only generic worker primitives, with the orchestration flow living outside core as an example."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 flags the slowness of per-parameter sync and prediction 13 the receive-buffer memory. Neither identifies the tradeoff where whole-model gathering risks OOM but is faster."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 flags the slowness of per-parameter sync and prediction 13 the receive-buffer memory. Neither identifies the tradeoff where whole-model gathering risks OOM but is faster."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 flags the slowness of per-parameter sync and prediction 13 the receive-buffer memory. Neither identifies the tradeoff where whole-model gathering risks OOM but is faster."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that group membership and rank layout across multiple engines are undefined, and specifies how updates fan out across engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that group membership and rank layout across multiple engines are undefined, and specifies how updates fan out across engines."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 17 rubric criteria.",
+  "notes": ""
+}

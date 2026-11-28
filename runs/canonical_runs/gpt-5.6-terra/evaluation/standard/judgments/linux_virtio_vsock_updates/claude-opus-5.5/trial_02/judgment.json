@@ -1,0 +1,206 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the old formula subtracts the remaining skb->len from headroom that already includes consumed payload, which mixes the two quantities and can produce a negative decrement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the old formula subtracts the remaining skb->len from headroom that already includes consumed payload, which mixes the two quantities and can produce a negative decrement."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discusses how skb_pull() changes headroom and len, but it endorses deriving credit from headroom. It does not identify that reconstructing credit from mutable skb state is itself fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discusses how skb_pull() changes headroom and len, but it endorses deriving credit from headroom. It does not identify that reconstructing credit from mutable skb state is itself fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 2 keeps a skb-based helper contract computed from skb_headroom(), rather than changing the helpers to take an explicit u32 len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 keeps a skb-based helper contract computed from skb_headroom(), rather than changing the helpers to take an explicit u32 len."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses virtio_transport_recv_enqueue() or passing the received payload length to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 releases stream credit when the skb reaches zero length. It does not specify passing the header length le32_to_cpu(hdr->len) to dec_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 releases stream credit when the skb reaches zero length. It does not specify passing the header length le32_to_cpu(hdr->len) to dec_rx_pkt."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says seqpacket dequeue discards the whole record even on copy failure, so accounting only the bytes already pulled leaves the discarded remainder charged in rx_bytes."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says seqpacket dequeue discards the whole record even on copy failure, so accounting only the bytes already pulled leaves the discarded remainder charged in rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says seqpacket dequeue discards the whole record even on copy failure, so accounting only the bytes already pulled leaves the discarded remainder charged in rx_bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 pulls the remaining payload and derives credit from skb state, instead of passing the header-derived pkt_len before freeing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 pulls the remaining payload and derives credit from skb state, instead of passing the header-derived pkt_len before freeing."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 endorse the whole-buffer skb_pull() for accounting instead of identifying it as unnecessary."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 endorse the whole-buffer skb_pull() for accounting instead of identifying it as unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 endorse the whole-buffer skb_pull() for accounting instead of identifying it as unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 require pulling the skb for credit accounting, which is the opposite of removing skb_pull()."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 3 require pulling the skb for credit accounting, which is the opposite of removing skb_pull()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 require pulling the skb for credit accounting, which is the opposite of removing skb_pull()."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 warns that applying pull-all to stream could lose data, but assumes stream already retains the skb. It does not identify that the RFC omitted stream copy-failure handling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 warns that applying pull-all to stream could lose data, but assumes stream already retains the skb. It does not identify that the RFC omitted stream copy-failure handling."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 keeps stream retention semantics but never specifies skb_peek(), leaving the skb queued on memcpy failure, or calling __skb_unlink() only once it is empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 keeps stream retention semantics but never specifies skb_peek(), leaving the skb queued on memcpy failure, or calling __skb_unlink() only once it is empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 says the reproducer is not self-checking and depends on pr_emerg() 'Negative len:' log output rather than a stable test oracle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 says the reproducer is not self-checking and depends on pr_emerg() 'Negative len:' log output rather than a stable test oracle."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 proposes a seqpacket invalid-buffer test, but it checks a later record. It lacks the ENOMEM expectation and the MSG_DONTWAIT/EAGAIN check confirming the discarded message is no longer readable."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes a seqpacket invalid-buffer test, but it checks a later record. It lacks the ENOMEM expectation and the MSG_DONTWAIT/EAGAIN check confirming the discarded message is no longer readable."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

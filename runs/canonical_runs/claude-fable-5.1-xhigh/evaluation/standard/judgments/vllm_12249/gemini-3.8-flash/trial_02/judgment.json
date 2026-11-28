@@ -1,0 +1,185 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions 7 and 12 discuss IPC serialization and per-request callable overhead, but fail to identify the request-path transport and validation overhead introduced even when the optional processor feature is unused."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Predictions 7 and 12 discuss IPC serialization and per-request callable overhead, but fail to identify the request-path transport and validation overhead introduced even when the optional processor feature is unused."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 7 and 12 discuss IPC serialization and per-request callable overhead, but fail to identify the request-path transport and validation overhead introduced even when the optional processor feature is unused."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 directly identifies that per-request processors are unknown at startup, excluding them from memory profiling and CUDA-graph warmup, which creates severe OOM risks for heavy processor workloads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 directly identifies that per-request processors are unknown at startup, excluding them from memory profiling and CUDA-graph warmup, which creates severe OOM risks for heavy processor workloads."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 12 identifies that passing arbitrary processor objects via request parameters lacks a serialization-safe lifecycle across engine and worker process boundaries."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 identifies that passing arbitrary processor objects via request parameters lacks a serialization-safe lifecycle across engine and worker process boundaries."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 explicitly retains per-request processor selection via SamplingParams and PoolingParams, directly contradicting the requirement of configuring the processor at engine startup with no per-request processor selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly retains per-request processor selection via SamplingParams and PoolingParams, directly contradicting the requirement of configuring the processor at engine startup with no per-request processor selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 questions serving both request types on one engine and lists runner differences, but does not identify the undefined mixed-task scheduling and token-budget memory accounting under load."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 questions serving both request types on one engine and lists runner differences, but does not identify the undefined mixed-task scheduling and token-budget memory accounting under load."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 10 identifies that the RFC proposes merging runners based on the inaccurate assumption that only dummy KV caches differ, leaving the scope and feasibility unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 identifies that the RFC proposes merging runners based on the inaccurate assumption that only dummy KV caches differ, leaving the scope and feasibility unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 enumerates differences between the runners, but fails to identify that merging would entangle pooling logic with the generative runner and exacerbate memory profiling, warmup, and CUDA-graph complexity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 enumerates differences between the runners, but fails to identify that merging would entangle pooling logic with the generative runner and exacerbate memory profiling, warmup, and CUDA-graph complexity."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 10 specifies retaining separate runners for generation and pooling in Phase 1, deferring runner unification to a separate later phase."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 specifies retaining separate runners for generation and pooling in Phase 1, deferring runner unification to a separate later phase."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 notes the lack of metadata to split flattened batch tensors, but fails to identify that the RFC left undefined whether processors receive packed or per-request tensors for different pooling algorithm efficiencies."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 notes the lack of metadata to split flattened batch tensors, but fails to identify that the RFC left undefined whether processors receive packed or per-request tensors for different pooling algorithm efficiencies."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 specifies that the runner slices the batched tensor per request, but has the processor operate per-request on an individual slice rather than passing a list of per-request tensors to the interface."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies that the runner slices the batched tensor per request, but has the processor operate per-request on an individual slice rather than passing a list of per-request tensors to the interface."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 5 discuss pooling types and chunked prefill accumulation during generation, but do not identify the lack of cross-chunk accumulation semantics and state lifecycle for non-LAST pooling like MEAN."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Predictions 4 and 5 discuss pooling types and chunked prefill accumulation during generation, but do not identify the lack of cross-chunk accumulation semantics and state lifecycle for non-LAST pooling like MEAN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 5 discuss pooling types and chunked prefill accumulation during generation, but do not identify the lack of cross-chunk accumulation semantics and state lifecycle for non-LAST pooling like MEAN."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 directly identifies that TP/PP handling is left open by the RFC, leaving unaddressed whether processors receive gathered hidden states or require rank and shard awareness."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 directly identifies that TP/PP handling is left open by the RFC, leaving unaddressed whether processors receive gathered hidden states or require rank and shard awareness."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 12 rubric criteria.",
+  "notes": ""
+}

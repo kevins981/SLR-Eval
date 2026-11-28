@@ -1,0 +1,306 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's standalone `TypedMapping` plus mixed `TypedMapping`/`TypedDict` inheritance design makes partially writable structured dictionaries conceptually confusing, duplicates `TypedDict` machinery, and creates difficult inheritance and method-semantics edge cases. Merely saying that `TypedMapping` is complex, without identifying the new-type and hybrid-inheritance design, is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 20, 95-112, and 115-139; discussion_thread.md TypedMapping posts 9-10, 14, and 17-22; revised-design posts 1, 7, and 10."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose replacing the separate `TypedMapping` constructor and its mixed-inheritance mechanism with an item-level `typing.ReadOnly[T]` qualifier used directly in `TypedDict` item declarations, so a single `TypedDict` can contain read-only and writable items.",
+      "revision_reason": "The item qualifier directly models the intended capability, avoids hybrid inheritance, provides a standard spelling, and composes with the existing `TypedDict` feature family.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md TypedMapping posts 7, 17, and 22; revised-design posts 1, 7, and 10; acceptance post 39."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not define a complete mutation contract for hybrid `TypedMapping`/`TypedDict` classes: in particular, its class-level rule about synthesized mutator overloads leaves bulk operations such as `update()` and their treatment of read-only versus redeclared writable items unclear.",
+      "revision_reason": "",
+      "unresolved_reason": "The accepted discussion establishes direct assignment and deletion restrictions, but the supplied sources do not reproduce a final normative rule for `TypedDict.update()` when read-only and writable items are mixed.",
+      "evidence": "initial_rfc.md lines 107 and 115-139; discussion_thread.md lines 1365-1368, 1398-1414, 1434-1444, and 1532-1535."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that a type checker rejects assignment to an item declared `ReadOnly[T]` through that `TypedDict` view, while unqualified items retain ordinary writable `TypedDict` behavior. Treating the whole dictionary as immutable is not equivalent.",
+      "revision_reason": "Per-item enforcement supports mixed read/write functions and prevents unsafe writes through a structural view whose value constraints may be incomplete.",
+      "unresolved_reason": "The accepted discussion establishes direct assignment and deletion restrictions, but the supplied sources do not reproduce a final normative rule for `TypedDict.update()` when read-only and writable items are mixed.",
+      "evidence": "discussion_thread.md TypedMapping posts 7, 12, 17, and 18; final discussion posts 7-9."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that a type checker rejects deletion of a `ReadOnly` item through that `TypedDict` view, including when the item is non-required; identifying assignment alone is insufficient.",
+      "revision_reason": "Deletion mutates the item slot and can violate the requiredness and structural-compatibility contract of the underlying dictionary.",
+      "unresolved_reason": "The accepted discussion establishes direct assignment and deletion restrictions, but the supplied sources do not reproduce a final normative rule for `TypedDict.update()` when read-only and writable items are mixed.",
+      "evidence": "initial_rfc.md lines 55-59 and 107; discussion_thread.md TypedMapping post 7 and final discussion posts 7-9 establish item-level, view-only mutation restrictions."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that describing the feature as immutable or permanently read-only lacks an aliasing boundary: removing writes from one structural type does not prevent another compatible reference, callback, or thread from mutating the same dictionary or item.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 81-90; discussion_thread.md TypedMapping post 12 and final discussion posts 7-9."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `ReadOnly[T]` restricts writes only through the `TypedDict` view carrying the qualifier; it does not freeze the runtime dictionary, the referenced value, or other aliases, and the item may change through another compatible view or concurrently.",
+      "revision_reason": "The feature enables safe structural subtyping for a view with incomplete constraints rather than imposing runtime immutability or lifetime finality.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md final posts 7-9 explicitly distinguish a read-only view from finality and object immutability."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that any per-item replacement for the hybrid design must explicitly define which mutability changes are safe under inheritance/structural subtyping.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 110 and 115-139; discussion_thread.md TypedMapping posts 17-18 and 22; revised-design posts 7-8."
+    },
+    {
+      "rubric_id": "R10a",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a subclass may redeclare an inherited read-only `TypedDict` item as writable, because the subtype may expose an additional capability not promised by the read-only base view.",
+      "revision_reason": "A read-only base promises only that users of that base view cannot write, so a more specific subtype may safely expose additional write capability.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 1398-1400, 1438-1439, 1618-1619, and 853-860."
+    },
+    {
+      "rubric_id": "R10b",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that when an inherited read-only `TypedDict` item is redeclared as writable, its value type may be narrowed to a subtype of the inherited value type.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md line 110; discussion_thread.md lines 853-860 establishes structural compatibility from a writable `int` item to a read-only `int | None` item."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a subclass must not redeclare an inherited writable `TypedDict` item as read-only; credit requires distinguishing this prohibited direction from the permitted read-only-to-writable direction.",
+      "revision_reason": "A base writable view promises callers that assignment is available, so a subtype cannot safely remove that capability.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md revised-design posts 7-8 settle the override direction."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the inheritance-based RFC lacks a direct, composable spelling for an item that is independently read-only and required or non-required, despite `TypedDict` already using per-item `Required` and `NotRequired` qualifiers.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 99-102 and 115-139; discussion_thread.md TypedMapping posts 7 and 17."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `ReadOnly` composes with `Required` and `NotRequired` in either nesting order with equivalent semantics, allowing requiredness and write permission to be expressed independently.",
+      "revision_reason": "This follows the established per-item qualifier model and avoids cumbersome inheritance layers for independent item properties.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md TypedMapping posts 7 and 17 show composition; revised-design posts 6-7 show both nesting orders."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that introducing `ReadOnly[T]` requires defining its runtime and introspection behavior, including how it interacts with `get_type_hints()`, `get_origin()`, and `get_args()`.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion confirms that reflection feedback was merged, but the supplied sources do not reproduce the normative results for `get_origin()` and `get_args()` on `ReadOnly[T]`.",
+      "evidence": "initial_rfc.md lines 20 and 95-112 establish the original `TypedMapping` design; discussion_thread.md lines 783-789 requests the reflection contract and lines 802-809 reports the feedback-addressing PR merged."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that `typing.get_type_hints()` strips `ReadOnly` by default and preserves it when `include_extras=True`.",
+      "revision_reason": "Matching other typing qualifiers lets ordinary resolved hints expose the value type while allowing tools to request qualifier metadata explicitly.",
+      "unresolved_reason": "The discussion confirms that reflection feedback was merged, but the supplied sources do not reproduce the normative results for `get_origin()` and `get_args()` on `ReadOnly[T]`.",
+      "evidence": "discussion_thread.md final post 2 recommends this exact behavior and post 4 reports that the feedback-addressing PR merged."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explicitly distinguish static type-checker enforcement from runtime enforcement for misuse of its proposed read-only structured-mapping feature.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 95-112 and 139; discussion_thread.md lines 783-786 and final posts 10-11."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `ReadOnly` requires no Python grammar change and that misuse of read-only `TypedDict` items is enforced by static type checkers, not by runtime checks on dictionary mutation.",
+      "revision_reason": "A permissive runtime allows checker errors to be ignored where necessary and avoids hard-coding restrictions that may conflict with future extensions.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md final post 2 states the grammar/static-only boundary; posts 10-11 discuss permissive runtime behavior; post 4 says the feedback was incorporated."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that a generalized `ReadOnly[X]` type modifier would be ambiguous about whether the item holding `X` or the items inside `X` are read-only.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md line 286 rejects a general wrapper because of wider and nested semantics; discussion_thread.md revised-design posts 1, 8, and 14."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that PEP 705 type checkers accept `ReadOnly` only on individual items in a `TypedDict` definition and reject it in other annotation contexts, while the runtime special form remains available for possible future PEPs or extensions.",
+      "revision_reason": "The narrow static scope avoids unresolved general and nested read-only semantics while leaving future designs possible.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md revised-design posts 7-8 defer whole-`TypedDict` use; post 14 states the accepted PEP 705 scope."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explain why existing `Final` or `@final` annotations cannot express a dictionary item that is non-writable only through one structural view.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md rejected alternatives omit `Final`; discussion_thread.md TypedMapping posts 2-4 and final posts 2 and 6-8."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `Final` and `@final` are not substitutes for `ReadOnly`: `Final` concerns persistent reassignment/redefinition constraints and `@final` concerns subclassing, whereas `ReadOnly` permits the underlying item and writable subtypes or aliases to change but forbids writes through the read-only structural view.",
+      "revision_reason": "Finality would prohibit subtype and alias behavior that the view-based `ReadOnly` design intentionally permits.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md TypedMapping posts 2-4 and final posts 6-9."
+    },
+    {
+      "rubric_id": "R23a",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether read-only structured mappings can be used with PEP 692 `Unpack` in `**kwargs`.",
+      "revision_reason": "",
+      "unresolved_reason": "The author deferred the question; later discussion mentions a keyword-argument example in a revised draft but does not reproduce a normative rule or final resolution.",
+      "evidence": "discussion_thread.md TypedMapping posts 10 and 13; revised-design posts 6 and 11."
+    },
+    {
+      "rubric_id": "R23b",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define whether the local `**kwargs` dictionary is writable when unpacking a read-only structured mapping.",
+      "revision_reason": "",
+      "unresolved_reason": "The author deferred the question; later discussion mentions a keyword-argument example in a revised draft but does not reproduce a normative rule or final resolution.",
+      "evidence": "discussion_thread.md TypedMapping posts 10 and 13; revised-design posts 6 and 11."
+    },
+    {
+      "rubric_id": "R23c",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define what callable-assignability and signature compatibility rules apply when using PEP 692 `Unpack` with read-only structured mappings in `**kwargs`.",
+      "revision_reason": "",
+      "unresolved_reason": "The author deferred the question; later discussion mentions a keyword-argument example in a revised draft but does not reproduce a normative rule or final resolution.",
+      "evidence": "discussion_thread.md TypedMapping posts 10 and 13; revised-design posts 6 and 11."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC explicitly provides only a sketch of type-consistency behavior and leaves the mechanics to checker implementors, risking inconsistent handling of core cases across type checkers.",
+      "revision_reason": "",
+      "unresolved_reason": "The author declined to provide a full specification because of complexity; the reviewer remained unconvinced and deferred the matter to later discussion, with no concrete revision established.",
+      "evidence": "initial_rfc.md line 112; discussion_thread.md review comments dated 2023-02-05, 2023-02-13, and 2023-03-11 on the full-specification request."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not clearly illustrate the consequences of its direct-base rule for ordinary subclasses.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md line 109; discussion_thread.md TypedMapping posts 14 and 16."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the Backwards Compatibility section says code inspecting `TypedDict` must change without explaining that current runtime `TypedDict` base-class checks conflict with the proposed mixed `TypedMapping` inheritance.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 244-253 and mixed-inheritance lines 115-139; discussion_thread.md review comments dated 2023-02-17 through 2023-03-09 and TypedMapping posts 10 and 14."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that 'adds mutator methods only for fields it explicitly (re)declares' is ambiguous because Python expresses per-item writes as overloads of existing methods such as `__setitem__`, not as a separate synthesized method for each item.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md line 122; discussion_thread.md TypedMapping post 5."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether a checker rejects a write to a hybrid `TypedMapping`/`TypedDict` through a key expression not statically known to be a declared writable key, such as a string variable narrowed only by a membership assertion.",
+      "revision_reason": "",
+      "unresolved_reason": "The reviewer asked this specific question, but the author's response addressed only the mutator-overload wording and did not establish behavior for dynamically keyed writes.",
+      "evidence": "discussion_thread.md TypedMapping posts 5-6 (`assert somestr in movie; movie[somestr] = None`)."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that defining compatibility between generic `Mapping[str, V]` and structured dictionaries containing mixed read-only and writable items is an open follow-on requirement of the `ReadOnly` redesign subject to draft-dependent proposals, rather than a rule resolved by the original `TypedMapping` RFC.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion contains competing or draft-dependent proposals (including an all-read-only-and-final condition and a union-of-value-types rule tied to extra-key semantics), but the supplied thread does not establish the candidate's claimed final rule.",
+      "evidence": "initial_rfc.md lines 164-241 cover only `TypedMapping`; discussion_thread.md TypedMapping post 17 and revised-design post 6 contain differing proposals."
+    }
+  ],
+  "notes": "Applied the supplied quality review with source verification. Unsupported exact `update()` and `get_origin()`/`get_args()` resolutions were removed and their issue groups marked partially resolved; R10 was split; contradicted gap wording was repaired while retaining the required gap item for each resolved source issue."
+}

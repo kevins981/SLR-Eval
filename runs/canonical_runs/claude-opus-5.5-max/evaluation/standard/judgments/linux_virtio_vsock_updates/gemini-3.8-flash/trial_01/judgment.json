@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 7 identify that subtracting skb->len in virtio_transport_dec_rx_pkt() leads to erroneous, potentially negative credit calculations (2*copied - pkt_len) for SOCK_SEQPACKET."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 7 identify that subtracting skb->len in virtio_transport_dec_rx_pkt() leads to erroneous, potentially negative credit calculations (2*copied - pkt_len) for SOCK_SEQPACKET."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 7 identify that subtracting skb->len in virtio_transport_dec_rx_pkt() leads to erroneous, potentially negative credit calculations (2*copied - pkt_len) for SOCK_SEQPACKET."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that credit accounting is fragile because it derives credit from mutable skb state that changes across partial reads via skb_pull()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that credit accounting is fragile because it derives credit from mutable skb state that changes across partial reads via skb_pull()."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly proposes changing both virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt() to accept 'u32 len' instead of an skb pointer to update rx_bytes and fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly proposes changing both virtio_transport_inc_rx_pkt() and virtio_transport_dec_rx_pkt() to accept 'u32 len' instead of an skb pointer to update rx_bytes and fwd_cnt."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 specifies passing le32_to_cpu(virtio_vsock_hdr(skb)->len) to virtio_transport_inc_rx_pkt() upon enqueuing the packet in virtio_transport_recv_enqueue()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 specifies passing le32_to_cpu(virtio_vsock_hdr(skb)->len) to virtio_transport_inc_rx_pkt() upon enqueuing the packet in virtio_transport_recv_enqueue()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a SOCK_STREAM skb is consumed (skb->len reaches 0), virtio_transport_dec_rx_pkt() is passed the full original header length before freeing the skb."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a SOCK_STREAM skb is consumed (skb->len reaches 0), virtio_transport_dec_rx_pkt() is passed the full original header length before freeing the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that when a SOCK_STREAM skb is consumed (skb->len reaches 0), virtio_transport_dec_rx_pkt() is passed the full original header length before freeing the skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that SEQPACKET frees single-use skbs after one read attempt, so crediting only copied bytes permanently leaks discarded fragments in rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that SEQPACKET frees single-use skbs after one read attempt, so crediting only copied bytes permanently leaks discarded fragments in rx_bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 specifies that virtio_transport_seqpacket_do_dequeue() pass the full header pkt_len to virtio_transport_dec_rx_pkt() before kfree_skb() across all paths, including truncated and copy-failed ones."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies that virtio_transport_seqpacket_do_dequeue() pass the full header pkt_len to virtio_transport_dec_rx_pkt() before kfree_skb() across all paths, including truncated and copy-failed ones."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 identifies that whole-buffer skb_pull() is unnecessary state mutation once credit accounting uses explicit header length, since single-use SEQPACKET skbs are freed immediately."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that whole-buffer skb_pull() is unnecessary state mutation once credit accounting uses explicit header length, since single-use SEQPACKET skbs are freed immediately."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 7 propose removing skb_pull() entirely from virtio_transport_seqpacket_do_dequeue(), relying on explicit pkt_len for credit accounting without replacing pointer manipulation."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 7 propose removing skb_pull() entirely from virtio_transport_seqpacket_do_dequeue(), relying on explicit pkt_len for credit accounting without replacing pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 6 and 7 propose removing skb_pull() entirely from virtio_transport_seqpacket_do_dequeue(), relying on explicit pkt_len for credit accounting without replacing pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that on copy-to-user failure, SOCK_STREAM dequeues the skb without freeing or requeueing it, silently dropping queued data and desynchronizing rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that on copy-to-user failure, SOCK_STREAM dequeues the skb without freeing or requeueing it, silently dropping queued data and desynchronizing rx_bytes."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 specifies using skb_peek(), leaving the skb queued on copy failure, and unlinking and consuming it only once skb->len reaches zero, preserving stream-specific retention."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies using skb_peek(), leaving the skb queued on copy failure, and unlinking and consuming it only once skb->len reaches zero, preserving stream-specific retention."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 4 and 9 identify that the RFC's reproducer relied on pr_emerg() kernel output instead of self-checking userspace pass/fail logic."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 4 and 9 identify that the RFC's reproducer relied on pr_emerg() kernel output instead of self-checking userspace pass/fail logic."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 4 and 9 identify that the RFC's reproducer relied on pr_emerg() kernel output instead of self-checking userspace pass/fail logic."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a vsock_test.c SOCK_STREAM test where recv() to an invalid buffer returns ENOMEM, followed by successful recv() of the queued data into a valid buffer."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a vsock_test.c SOCK_STREAM test where recv() to an invalid buffer returns ENOMEM, followed by successful recv() of the queued data into a valid buffer."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes a vsock_test.c SOCK_SEQPACKET test where recv() to an invalid buffer fails with ENOMEM, and subsequent nonblocking recv() fails with EAGAIN, verifying message drop."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a vsock_test.c SOCK_SEQPACKET test where recv() to an invalid buffer fails with ENOMEM, and subsequent nonblocking recv() fails with EAGAIN, verifying message drop."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 14 rubric criteria.",
+  "notes": ""
+}

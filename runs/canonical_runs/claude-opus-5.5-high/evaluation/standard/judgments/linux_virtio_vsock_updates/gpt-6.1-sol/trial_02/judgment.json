@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency identifies fragile headroom arithmetic but does not identify the redundant subtraction of skb->len as the arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies fragile headroom arithmetic but does not identify the redundant subtraction of skb->len as the arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies dependence on mutable skb pointer and length state, including skb_pull() behavior and partial reads, as the fundamental accounting fragility."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies dependence on mutable skb pointer and length state, including skb_pull() behavior and partial reads, as the fundamental accounting fragility."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Changes dec_rx_pkt() to accept an explicit length, but does not change inc_rx_pkt() or specify using its explicit argument for the allocation bound and rx_bytes increment."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Changes dec_rx_pkt() to accept an explicit length, but does not change inc_rx_pkt() or specify using its explicit argument for the allocation bound and rx_bytes increment."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Together specify passing the full header-declared payload length to dec_rx_pkt() when the stream skb becomes fully consumed, rather than accounting only the final read."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together specify passing the full header-declared payload length to dec_rx_pkt() when the stream skb becomes fully consumed, rather than accounting only the final read."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together specify passing the full header-declared payload length to dec_rx_pkt() when the stream skb becomes fully consumed, rather than accounting only the final read."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that single-use seqpacket skbs discard uncopied bytes after a short receive, leaving phantom receive charges and withholding sender credit if only copied bytes are accounted."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that single-use seqpacket skbs discard uncopied bytes after a short receive, leaving phantom receive charges and withholding sender credit if only copied bytes are accounted."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively require dec_rx_pkt() accounting from each fragment's full header length before freeing it, including truncated receives and fragments discarded following copy failure."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively require dec_rx_pkt() accounting from each fragment's full header length before freeing it, including truncated receives and fragments discarded following copy failure."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Collectively require dec_rx_pkt() accounting from each fragment's full header length before freeing it, including truncated receives and fragments discarded following copy failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Collectively require dec_rx_pkt() accounting from each fragment's full header length before freeing it, including truncated receives and fragments discarded following copy failure."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the whole-buffer seqpacket pull as accounting-only mutation of an skb immediately freed, unnecessary once accounting uses explicit header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the whole-buffer seqpacket pull as accounting-only mutation of an skb immediately freed, unnecessary once accounting uses explicit header length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly removes accounting-only skb_pull() calls from seqpacket dequeue after switching to header-length accounting, without proposing replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly removes accounting-only skb_pull() calls from seqpacket dequeue after switching to header-length accounting, without proposing replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the omitted stream copy-failure behavior: dequeueing before the failed copy loses queued data, leaks the skb, and leaves credit accounting inconsistent."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the omitted stream copy-failure behavior: dequeueing before the failed copy loses queued data, leaks the skb, and leaves credit accounting inconsistent."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes stream skb_peek(), retention on copy failure, and unlinking only after full consumption, with credit deferred until then; separately preserves seqpacket's discard behavior."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes stream skb_peek(), retention on copy failure, and unlinking only after full consumption, with credit deferred until then; separately preserves seqpacket's discard behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes stream skb_peek(), retention on copy failure, and unlinking only after full consumption, with credit deferred until then; separately preserves seqpacket's discard behavior."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the reproducer requires kernel pr_emerg instrumentation and manual dmesg inspection instead of producing its own automated pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the reproducer requires kernel pr_emerg instrumentation and manual dmesg inspection instead of producing its own automated pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "The proposed stream regression tests expect EFAULT for the invalid-buffer read, contradicting the required ENOMEM result, despite checking that a subsequent valid read retrieves the data."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "The proposed stream regression tests expect EFAULT for the invalid-buffer read, contradicting the required ENOMEM result, despite checking that a subsequent valid read retrieves the data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The proposed stream regression tests expect EFAULT for the invalid-buffer read, contradicting the required ENOMEM result, despite checking that a subsequent valid read retrieves the data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Expects EFAULT instead of ENOMEM and checks for a subsequent message or EOF, rather than requiring a valid-buffer MSG_DONTWAIT receive to fail with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Expects EFAULT instead of ENOMEM and checks for a subsequent message or EOF, rather than requiring a valid-buffer MSG_DONTWAIT receive to fail with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 14 rubric criteria.",
+  "notes": ""
+}

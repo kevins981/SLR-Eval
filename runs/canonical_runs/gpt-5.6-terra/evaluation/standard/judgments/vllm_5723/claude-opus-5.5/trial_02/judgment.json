@@ -1,0 +1,251 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions cover how weights are named and how the process group is bootstrapped. They don't name the missing topology: training-GPU source, vLLM-GPU temporary receive tensors, and installation into the model afterwards."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions cover how weights are named and how the process group is bootstrapped. They don't name the missing topology: training-GPU source, vLLM-GPU temporary receive tensors, and installation into the model afterwards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions cover how weights are named and how the process group is bootstrapped. They don't name the missing topology: training-GPU source, vLLM-GPU temporary receive tensors, and installation into the model afterwards."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 has the separately launched trainer send complete checkpoint-format tensors with checked dtype and shape. Each worker receives the tensor and calls the existing load_weights path, which matches the required flow."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 has the separately launched trainer send complete checkpoint-format tensors with checked dtype and shape. Each worker receives the tensor and calls the existing load_weights path, which matches the required flow."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 has the separately launched trainer send complete checkpoint-format tensors with checked dtype and shape. Each worker receives the tensor and calls the existing load_weights path, which matches the required flow."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 has the separately launched trainer send complete checkpoint-format tensors with checked dtype and shape. Each worker receives the tensor and calls the existing load_weights path, which matches the required flow."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 points out that the RFC never says how an independently launched training job's ranks rendezvous and join an NCCL group with vLLM workers. Pred 5 grounds this in ZeRO-3 (DeepSpeed)."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 points out that the RFC never says how an independently launched training job's ranks rendezvous and join an NCCL group with vLLM workers. Pred 5 grounds this in ZeRO-3 (DeepSpeed)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 points out that the RFC never says how an independently launched training job's ranks rendezvous and join an NCCL group with vLLM workers. Pred 5 grounds this in ZeRO-3 (DeepSpeed)."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 identifies that the representation is undefined (training parameter, local shard, or full tensor). It also identifies fused qkv and TP sharding responsibility as unclear."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 identifies that the representation is undefined (training parameter, local shard, or full tensor). It also identifies fused qkv and TP sharding responsibility as unclear."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 5 and 4 require the designated training source to materialize full unsharded parameters, one at a time inside a gather context. This means training shards are not mapped directly to inference shards."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 5 and 4 require the designated training source to materialize full unsharded parameters, one at a time inside a gather context. This means training shards are not mapped directly to inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 5 and 4 require the designated training source to materialize full unsharded parameters, one at a time inside a gather context. This means training shards are not mapped directly to inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 4 sends received tensors through the model's existing load_weights so that the loader, not the caller, handles remapping, fusion, and TP sharding."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 4 sends received tensors through the model's existing load_weights so that the loader, not the caller, handles remapping, fusion, and TP sharding."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 6 notes that the proposal defines no behavior for LoRA-managed models. It scopes LoRA-adapter updates out until an update path is specified, which identifies the missing contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6 notes that the proposal defines no behavior for LoRA-managed models. It scopes LoRA-adapter updates out until an update path is specified, which identifies the missing contract."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses a checkpoint or disk-loading alternative, or the tradeoff against direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction sets in-memory NCCL as primary and file loading as secondary."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Pred 7 discusses NCCL hangs caused by collective mismatches. It does not mention the observed vLLM/DeepSpeed hang or the 'invalid argument' CUDA failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 discusses NCCL hangs caused by collective mismatches. It does not mention the observed vLLM/DeepSpeed hang or the 'invalid argument' CUDA failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Preds 6 and 7 cover non-CUDA backends and failure semantics. They do not identify missing NCCL prerequisites, diagnostics, and fallback behavior as such."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Preds 6 and 7 cover non-CUDA backends and failure semantics. They do not identify missing NCCL prerequisites, diagnostics, and fallback behavior as such."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 6 and 7 cover non-CUDA backends and failure semantics. They do not identify missing NCCL prerequisites, diagnostics, and fallback behavior as such."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 asks which engine/executor object owns the API. It does not raise the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 asks which engine/executor object owns the API. It does not raise the ambiguity between the Python LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 proposes LLMEngine.update_weights but never explicitly defers exposing the API on the server or an endpoint."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 proposes LLMEngine.update_weights but never explicitly defers exposing the API on the server or an endpoint."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pred 2 deals with executor-level ownership inside vLLM and avoiding a Ray-specific RPC. It does not address whether vLLM or glue such as Ray owns cross-framework sync."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 deals with executor-level ownership inside vLLM and avoiding a Ray-specific RPC. It does not address whether vLLM or glue such as Ray owns cross-framework sync."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the memory/speed policy for whole-model versus matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Pred 1 mentions in passing that multiple engines can't be assumed to belong to the group. It does not define fan-out semantics or efficient sync across multiple instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 mentions in passing that multiple engines can't be assumed to belong to the group. It does not define fan-out semantics or efficient sync across multiple instances."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

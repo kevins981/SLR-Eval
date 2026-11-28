@@ -1,0 +1,320 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "13a55dd18229b28777f7be8c2ca3efb971a37ce23fecb9c738469ed549bf9e71",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of the regulator-output binding, its separation of hardware identity from software policy, userspace-consumer behavior, and compatibility and API decisions.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Binding and policy semantics",
+        "description": "Assessment and revision of lifecycle-policy properties, hardware identification, regulator-boot-on semantics, and limits on whole-system state guarantees.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Lifecycle property ambiguity",
+            "description": "Identification of undefined control-relinquishment triggers and removal of the resulting lifecycle-policy property without an equivalent replacement.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Undefined lifecycle triggers",
+                "description": "Identify that regulator-leave-on fails to define which userspace, driver, shutdown, reboot, or bootloader events relinquish software control.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the proposed optional `regulator-leave-on` property does not define when software has relinquished control: the binding leaves userspace close, driver unbind, module unload, shutdown or reboot, and bootloader handoff unspecified, so implementations can disagree about when an external load must retain power. Credit requires identifying the undefined lifecycle triggers, not merely calling the wording vague.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC patch 2 `regulator-leave-on` description; Rob Herring, 29 Sep 2022, asks whether it applies to userspace close, unbind, module unload, or a bootloader."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Remove lifecycle policy property",
+                "description": "Remove regulator-leave-on without adding any renamed or reworded Device Tree property encoding the same lifecycle policy.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing `regulator-leave-on` from the regulator-output binding and adding no renamed or reworded Device Tree property, such as `regulator-manually-controlled`, that expresses the same software-lifecycle policy.",
+                "revision_reason": "The trigger could not be defined portably, the behavior belongs in software rather than a hardware binding, and the regulator-output compatible string makes a separate policy property unnecessary.",
+                "unresolved_reason": "",
+                "evidence": "Mark Brown and Zev Weiss, 31 Oct 2022; v2 cover letter and patch 2 changelog remove `regulator-leave-on`; v2 was reviewed and applied."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Hardware identity versus OS policy",
+            "description": "Recognition that automatic switching policy does not belong in Device Tree and use of hardware identity to let each OS choose behavior.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Policy misplaced in Device Tree",
+                "description": "Identify that leave-on or manually-controlled properties encode OS and driver switching policy rather than portable hardware description.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that both the proposed `regulator-leave-on` property and the suggested `regulator-manually-controlled` replacement encode OS or driver automatic enable/disable policy in Device Tree instead of describing hardware, making the contract dependent on Linux behavior that other systems or firmware need not share. Credit requires identifying this specification-layer policy problem, not merely the lifecycle ambiguity of `regulator-leave-on` or vague wording such as `external actor`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Krzysztof Kozlowski, 27 Oct 2022, calls the proposal policy and OS behavior in DT and questions `external actor`; Mark Brown, 28 Oct 2022, says policy does not translate into DT."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Describe hardware, defer behavior",
+                "description": "Use regulator-output and vout-supply to identify the hardware while leaving userspace-consumer handling or a separate driver to the OS.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the binding identifies the hardware using the `regulator-output` compatible string and `vout-supply` phandle, and leaves the OS to derive suitable behavior from that identity, either through special handling in userspace-consumer or a separate driver, rather than encoding the behavior in a DT policy property.",
+                "revision_reason": "The compatible identity gives each OS the hardware context needed to choose appropriate behavior without prescribing software lifecycle policy in Device Tree.",
+                "unresolved_reason": "",
+                "evidence": "Mark Brown, 31 Oct 2022, says the compatible may select different userspace-consumer behavior or a new driver and the binding need only identify a BMC output; Zev accepts this approach."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Boot-state handoff semantics",
+            "description": "Correction of the mistaken use of regulator-boot-on as an automatic boot-time switching control.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Misused regulator-boot-on rationale",
+                "description": "Identify that omitting regulator-boot-on does not generally prevent initialization-time enablement because the property serves bootloader-state handoff.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the author's proposed rationale in the discussion incorrectly treats omission of `regulator-boot-on` as the way to prevent automatic enablement during initialization, even though that property is for handoff of bootloader-established state when hardware state cannot be read back, not a general boot-time enable control.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Zev Weiss, 29 Sep 2022, proposes omitting `regulator-boot-on`; Mark Brown, 27 Oct 2022, corrects it as bootloader state handoff for unreadable hardware state."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Restore boot-on handoff meaning",
+                "description": "Remove the erroneous omission claim and preserve regulator-boot-on as bootloader-state handoff, not an autoswitch control for the connector.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removing the RFC's claim that omitting `regulator-boot-on` suppresses automatic initialization-time enablement and must not replace it with another `regulator-boot-on` constraint. The revised rationale must preserve that `regulator-boot-on` records bootloader-established state when hardware enable state cannot be read back, so its presence or absence is not the regulator-output connector's autoswitch-control mechanism.",
+                "revision_reason": "The binding rationale must use the established handoff semantics of `regulator-boot-on` rather than treating it as a complementary boot-enable policy control.",
+                "unresolved_reason": "",
+                "evidence": "Mark Brown, 27 Oct 2022, explains the bootloader-handoff semantics of `regulator-boot-on`."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R9",
+            "rubric_id": "R9",
+            "title": "Unspecified whole-system guarantee",
+            "description": "Identify that state preservation across boot, shutdown, reboot, or firmware update depends on unspecified driver, firmware, hardware, and regulator-core behavior.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G5",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the requirement to preserve output state across controller boot, shutdown, reboot, or firmware update is a whole-system guarantee not specified by this driver or binding: bootloader and other firmware behavior, hardware state retention or GPIO biasing, and regulator-core handling of unclaimed regulators also affect the result. Credit requires identifying the unspecified cross-component guarantee, not only the driver's remove-time disable.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion established no binding, driver, firmware, or hardware requirement that guarantees state preservation across the full stack; hardware pull-ups and a tunable unclaimed-regulator delay were only suggestions or conditional possibilities.",
+            "evidence": "Zev Weiss, 27 Oct 2022, describes LM25066 state retention and the cross-reboot requirement; Krzysztof Kozlowski suggests hardware design; Mark Brown, 28 Oct 2022, calls it a full-stack integration problem."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Userspace-consumer behavior",
+        "description": "Driver changes governing automatic supply switching for regulator-output nodes and visibility of the optional userspace-facing name.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Automatic supply switching",
+            "description": "Identification of removal-time disable behavior and DT-specific suppression of automatic enable and disable actions.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Removal disables external power",
+                "description": "Identify that regulator_bulk_disable() on removal or module unload can cut external power and is not prevented by exclusive acquisition.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that userspace-consumer's existing remove path calls `regulator_bulk_disable()`, so unbinding the driver or unloading its module can cut power to externally attached equipment, while the RFC's exclusive regulator get only prevents `regulator_init_complete_work` from disabling the supplies and does not itself solve teardown. Credit requires the unhandled automatic disable on removal or module unload.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC patch 3 describes the exclusive get's init-complete purpose; Zev Weiss, 28 Oct 2022, identifies `regulator_bulk_disable()` in `.remove` and module unload as the concrete failure."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "DT-specific no-autoswitch behavior",
+                "description": "Set no_autoswitch for regulator-output DT instances so probe and removal preserve discovered state while platform-data behavior remains unchanged.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that userspace-consumer set `.no_autoswitch` unconditionally when instantiated from a regulator-output DT node, so that this path neither automatically enables the supply at probe nor disables it at removal and leaves the discovered state unchanged; existing platform-data instances retain their prior behavior. Credit requires both the DT-instantiation condition and driver-side suppression of automatic switching.",
+                "revision_reason": "Automatic switching for an external power output is driver behavior and must be controlled by the driver based on the regulator-output hardware identity.",
+                "unresolved_reason": "",
+                "evidence": "Mark Brown, 28 and 31 Oct 2022, assigns the behavior to the driver/compatible; accepted v2 patch 3 sets `.no_autoswitch` when instantiated via DT."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Sysfs name visibility",
+            "description": "Handling of the unset userspace-consumer name for Device Tree instances without changing named instances.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Missing DT-backed sysfs name",
+                "description": "Identify that DT instances lack the platform-data name used by the visible sysfs name attribute, leaving it unset or NULL.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that DT instantiation gives userspace-consumer no value for its existing sysfs `name` attribute, because that name came from platform data and the regulator-output binding defines no corresponding property, leaving a visible attribute backed by a NULL or unset name. Credit requires identifying this specific userspace-visible missing-name problem.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC adds DT support without a name property; v2 cover letter and patch 3 changelog explicitly address the NULL or unset sysfs `name`."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Conditionally hide unset name",
+                "description": "Use an is_visible callback to hide the sysfs name only when unset while retaining it for named instances.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose an attribute-group `.is_visible` callback that hides userspace-consumer's sysfs `name` attribute when no name is set while retaining the attribute for named instances. Credit requires conditional hiding; inventing a default name, adding a Device Tree name property, or hiding the attribute for named platform-data instances is insufficient.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "v2 cover letter and accepted patch 3 changelog add `.is_visible` to hide `name` when NULL or unset."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N8",
+        "title": "Compatibility and API scope",
+        "description": "Assessment of unknown existing-user compatibility, the test-driver scope decision, and retention of multi-supply exclusive acquisition support.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N9",
+            "title": "Existing-user compatibility",
+            "description": "Unverified effects on current users and the accepted decision that userspace-consumer's test-driver status does not block the binding.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Unverified compatibility effects",
+                "description": "Identify unknown compatibility impacts from exclusive regulator acquisition and initializing enabled state from the hardware.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC leaves compatibility with current users unknown because no extant examples were available, failing to verify the impact of two distinct changes: acquiring supplies exclusively, which can reject regulator sharing, and initializing `enabled` from actual state, which changes the driver's model of pre-existing state.",
+                "revision_reason": "",
+                "unresolved_reason": "No current user responded and the thread never established compatibility of the exclusive acquisition or queried initial state with existing out-of-tree or platform-data users.",
+                "evidence": "RFC cover letter asks how the driver is used and says compatibility is hard to assess; RFC patch 3 describes the exclusive get and queried initial state; Mark Brown later characterizes userspace-consumer as a test driver."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Accept test-driver scope",
+                "description": "State that userspace-consumer is a non-production test driver whose limitations do not block the binding, with a separate future driver still possible.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state the accepted scope decision that userspace-consumer is regarded as a test driver not intended for production, so its limitations do not block the regulator-output binding, while a separate driver with a better userspace ABI remains an acceptable future option.",
+                "revision_reason": "The maintainer treated the reused driver's production suitability as outside the binding's blocking concerns and allowed the OS to use either adjusted userspace-consumer behavior or a new driver.",
+                "unresolved_reason": "No current user responded and the thread never established compatibility of the exclusive acquisition or queried initial state with existing out-of-tree or platform-data users.",
+                "evidence": "Mark Brown, 31 Oct 2022, calls userspace-consumer a test driver not intended for production, says it should not block the binding, and mentions a new driver with a better userspace ABI."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Multi-supply API decision",
+            "description": "Resolution of whether to retain bulk multi-regulator support and add the corresponding exclusive managed API.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Undecided multi-supply scope",
+                "description": "Identify the choice between retaining bulk multi-regulator support with a bulk-exclusive API and simplifying the driver to one regulator.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC leaves userspace-consumer's multi-regulator support undecided: it offers either retaining `regulator_bulk_data` and adding `devm_regulator_bulk_get_exclusive()`, or simplifying the driver to one regulator and replacing patch 1. Credit requires identifying the keep-versus-remove choice and its coupling to whether the new bulk-exclusive API is needed.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC cover letter poses the two alternatives; Patrick Rudolph, 29 Sep 2022, says one supply per instance is sufficient; v2 nevertheless retains patch 1 and is applied."
+              },
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Retain bulk-exclusive support",
+                "description": "State that accepted v2 keeps regulator_bulk_data and adds devm_regulator_bulk_get_exclusive through generalized get-type-aware bulk internals.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the accepted v2 retains userspace-consumer's existing multi-supply `regulator_bulk_data` interface and adds `devm_regulator_bulk_get_exclusive()` through generalized bulk-get internals that take a get type, rather than simplifying the driver to one `struct regulator`.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "v2 patch 1 retains and generalizes the bulk APIs and adds `devm_regulator_bulk_get_exclusive()`; all three patches were applied on 3 Nov 2022."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by binding semantics, userspace-consumer behavior, and compatibility or API scope; paired gap-identification and revision criteria remain separate leaves under their shared source issue."
+}

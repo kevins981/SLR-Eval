@@ -1,0 +1,496 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not establish the exact default or built-in partitioning pass sequence (e.g., MergeComposite, AnnotateTarget, MergeCompilerRegions, and PartitionGraph). Merely listing the passes is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread considers an optional arbitrary Sequential, a declarative pattern approach, and optional MergeCompilerRegions, but never selects a complete default-and-override policy.",
+      "evidence": "discussion_thread.md:19-50 and 434-448."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves open whether MergeCompilerRegions is optional in the partitioning pipeline.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread considers an optional arbitrary Sequential, a declarative pattern approach, and optional MergeCompilerRegions, but never selects a complete default-and-override policy.",
+      "evidence": "discussion_thread.md:19-50 and 434-448."
+    },
+    {
+      "rubric_id": "R1c",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves open whether backends may replace or reorder the entire partitioning pipeline versus being restricted to declarative pattern registration.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread considers an optional arbitrary Sequential, a declarative pattern approach, and optional MergeCompilerRegions, but never selects a complete default-and-override policy.",
+      "evidence": "discussion_thread.md:19-50 and 434-448."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC registers Relay and TIR passes with raw integer phases without defining the phase meanings or their placement relative to partitioning and core optimization, so backend authors cannot reliably place a pass. Merely noting that phases exist is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:142-153; discussion_thread.md:103-106, 535-576, and 614-617."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose named enum-based pass phases (a PassPhase-style API, including pre- and post-partitioning phases) instead of bare integer phase identifiers for Relay and TIR pass registration.",
+      "revision_reason": "Named phases give users semantic orientation while retaining the phase model already used by the compiler.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:210-227, 293-317, 348-352, 376-378, 467-470, and 695-697."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC provides no fine-grained before/after dependency controls for placing a custom pass relative to a named existing pass such as FuseOps; merely discussing phase ordering is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:232-243 and 293-317."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that UMA v1 uses the named phase enum without before=/after= dependency arguments; pass-dependency handling is outside UMA v1 and belongs in TVM core if added later.",
+      "revision_reason": "The reviewers concluded that dependency-graph support exceeds UMA's scope and should not be independently implemented in its API.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:314-317 and 348-352."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define a deterministic execution order for multiple passes registered within the same UMA phase.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:386-392 and 430-432."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that passes registered within one UMA pass phase execute in registration order.",
+      "revision_reason": "Registration order supplies deterministic composition within a phase.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:430-432."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC has no public mechanism for accelerator-specific target attributes or variant options shared across multiple lowering passes, leaving users with duplicated per-pass configuration or inappropriate additions to the common C target.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:103-118, 141-187, and 839-864."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the distinction between configuration channels: an option controlling one pass belongs in the active PassContext, while an accelerator constraint or variant shared across lowering belongs on the Target.",
+      "revision_reason": "This preserves the established roles of PassContext and Target.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:110-118 and 126-139."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose a _register_target_attr-style backend API that registers each custom attribute on the UMA TargetKind, with compilation-time values supplied on Target instances rather than captured in the backend constructor.",
+      "revision_reason": "Direct TargetKind registration keeps backend options discoverable, build-specific, and compatible with Collage's separation of registered kinds from configured instances.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:249-289, 330-378, 467-470, and 487-490."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that _register_target_attr accepts a default value, which also supplies the attribute's parser type.",
+      "revision_reason": "A default-bearing registration avoids treating every custom attribute as a hard-coded string.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:296-312 and 330-345."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must discuss default-derived typing and present the restriction of registered target-attribute value types to string, integer, and boolean as a proposed set for UMA v1 rather than an unequivocal final requirement.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:304-312 and 320-345."
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must identify that the RFC exposes both _register_tir_schedule and _register_tir_pass without explaining their distinct behavioral roles, even though a registered TIR pass can itself use tvm.tir.Schedule; merely listing both hooks is insufficient.",
+      "evidence": "initial_rfc.md:145-155; discussion_thread.md:519-527 and 637-652."
+    },
+    {
+      "rubric_id": "R13b",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "rubric_item": "The agent must identify that the RFC does not specify the callable contract for _register_tir_schedule, including that the schedule function receives and returns a tvm.tir.Schedule.",
+      "evidence": "initial_rfc.md:145-153; discussion_thread.md:519-527 and 560-566."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing _register_tir_schedule from UMA v1 and performing S-TIR schedule transformations inside registered TIR passes, deferring a separate scheduling interface until future MetaScheduler design-space-exploration work.",
+      "revision_reason": "Once MetaScheduler integration was moved out of this RFC, the two transformation hooks were unnecessary for v1.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:819-829."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC fragments one backend across separate UMAPartitioner, UMALower, and UMACodegen Python subclasses rather than defining one cohesive Python backend interface.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:64-89 and 116-155; discussion_thread.md:165-187."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose consolidating partitioning, lowering, code generation, and registration customization into a single Python UMABackend base class.",
+      "revision_reason": "One backend class provides accelerator developers a cohesive integration surface.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:165-187, 424-461, and 974-988."
+    },
+    {
+      "rubric_id": "R17a",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves unclear whether backend authors need manual C++ boilerplate (such as TVM_REGISTER_TARGET_KIND) or if the Python backend.register() API replaces it.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:100-115; discussion_thread.md:543-550, 592-605, 669-675, and 723-749."
+    },
+    {
+      "rubric_id": "R17b",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define the complete semantics and side effects of Python backend.register(), leaving unclear what hooks, global functions, target kind, or pattern table registration it performs.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:100-115; discussion_thread.md:543-550, 592-605, 669-675, and 723-749."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that backend.register() invokes a shared C++ RegisterTarget global helper to create/register the target kind and RelayToTIR/TIRToRuntime hooks, so accelerator authors need no accelerator-specific C++ target-registration code.",
+      "revision_reason": "The shared helper preserves core target-hook registration behind one Python operation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:723-749."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that backend.register() also registers the backend pattern table in TVM's global pattern-table registry under the same compiler/target_name used by the target hooks.",
+      "revision_reason": "A shared name keeps BYOC annotations, pattern discovery, and target-hook dispatch synchronized.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:586-605 and 408-424."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that _register_pattern(name, pattern) omits the predicate needed to condition support on dtype, shape, attributes, or backend version.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:131-140; discussion_thread.md:384-387."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose extending UMA pattern registration to accept the full (pattern name, pattern, predicate) triple, with the predicate deciding whether a structural match is supported.",
+      "revision_reason": "Predicates preserve conditional support and compatibility with existing TVM/Collage pattern consumers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:384-387 and 408-412."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say where an alternative partitioner such as Collage can retrieve registered UMA pattern triples when bypassing eager UMA partitioning.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:384-387 and 414-416."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that UMA pattern triples are available both through TVM's global pattern-table registry during registration and directly from the backend object.",
+      "revision_reason": "This supports conventional global discovery and direct backend-specific queries.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:414-416."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define the application order of multiple registered partitioning patterns, leaving overlap resolution unspecified.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:386-388 and 418-420."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that UMA partitioning patterns are applied in registration order.",
+      "revision_reason": "Registration order makes pattern overlap behavior deterministic.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:418-420."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not distinguish registering a UMA backend from activating it for a build or say whether registration automatically partitions the graph.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:398-402 and 454-461."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that backend.register() only makes the target kind, pattern table, and UMA lowering global functions available; the backend becomes active for a graph only when partitioning annotates a subgraph for it.",
+      "revision_reason": "This preserves the distinction between an available backend and one selected for compilation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:454-461."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that eager UMA partitioning is an explicit backend.partition(mod) call after registration, and that users may skip it and let Collage select partitions instead.",
+      "revision_reason": "Explicit partitioning lets the same registered backend work with call-order-driven eager partitioning or Collage search.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:434-448 and 472-490."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not require UMA partitioning to preserve Relay functions already carrying a Compiler attribute, risking repartitioning regions assigned by another partitioner.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389-390 and 426-428."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the UMA partitioner preserves existing Compiler-attributed functions so the regular build/external-codegen path can route them appropriately.",
+      "revision_reason": "Preserving existing annotations allows UMA to compose with Collage and other external-codegen partitioners.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389-390 and 426-428."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define how UMA pre- and post-partitioning phases compose when Collage, rather than UMA's eager partitioner, selects regions.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:391-392 and 430-448."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the Collage composition sequence: run UMA pre-partitioning phases first in deterministic registration order, let Collage partition, then run UMA post-partitioning phases.",
+      "revision_reason": "The sequence retains backend hook semantics while replacing only partition selection.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:391-392, 430-448, and 472-485."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define ownership of transformations common to all or most accelerators relative to accelerator-specific registered passes.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:552-558 and 699-711."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a pass relevant to one accelerator is registered on that UMABackend and applied through its Relay-to-TIR lowering path, while transformations applicable to all or nearly all accelerators belong in the shared UMA lowering infrastructure.",
+      "revision_reason": "This keeps backend-specific transformations opt-in and centralizes broadly applicable behavior.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:699-711 and 733-741."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the TIR-centric RFC does not state whether BYOC integrations that lower directly from Relay to runtime fall under UMA, creating a scope and interoperability ambiguity.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:76-91; discussion_thread.md:393 and 450-452."
+    },
+    {
+      "rubric_id": "R36",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that UMA v1 supports only the RelayToTIR and TIRToRuntime target-hook path; direct Relay-to-runtime integrations are outside v1 and may be considered later because they require larger architectural changes.",
+      "revision_reason": "UMA v1 intentionally wraps one existing BYOC path, while a second path would exceed the version's architectural scope.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:450-452."
+    },
+    {
+      "rubric_id": "R37",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not require an external-codegen Compiler name to match an already registered UMA TargetKind name, although Collage relies on that one-to-one invariant.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389 and 422-424."
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a UMA backend's external-codegen compiler name and registered TargetKind use the same target_name.",
+      "revision_reason": "The naming invariant associates Compiler-attributed regions with the correct target kind.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389, 422-424, and 974-988."
+    },
+    {
+      "rubric_id": "R39",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that for Collage's target-list-driven backend selection, the RFC does not require a configured Target instance for each activated UMA backend in the build target list, leaving no build-specific backend configuration for Collage to select.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389, 398-402, and 422-424."
+    },
+    {
+      "rubric_id": "R40",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that for Collage or another build flow selecting among registered backends via the target list, a Target instance is provided for each participating UMA backend, even if it has no extra attributes.",
+      "revision_reason": "Target instances represent the concrete backends and configurations participating in a build.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389 and 422-424."
+    },
+    {
+      "rubric_id": "R41",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define how downstream UMA external-codegen hooks obtain attributes from the matching configured Target instance.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389 and 422-424."
+    },
+    {
+      "rubric_id": "R42",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that UMA lowering and codegen passes retrieve options from the matching current Target via Target.current().get_attr(...), relying on target-hook or external-codegen transitions to establish it.",
+      "revision_reason": "A current target provides the dynamic compilation context for registered target attributes.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:389 and 422-424."
+    },
+    {
+      "rubric_id": "R43",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the accelerator-focused RFC does not establish whether non-accelerator backends such as kernel libraries can use the same public integration API, also leaving generic naming and configuration compatibility unsettled.",
+      "revision_reason": "",
+      "unresolved_reason": "The authors say library integration seems possible and worth considering, but make no v1 support, API, configuration, or renaming decision.",
+      "evidence": "discussion_thread.md:55-81."
+    },
+    {
+      "rubric_id": "R44",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's guide-level material does not show the complete end-user workflow through tvm.relay.build(), including UMABackend instantiation and registration and the optional partitioning step before compilation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:456-461, 960-966, and 999-1029."
+    },
+    {
+      "rubric_id": "R45",
+      "source_issue_id": "G21",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose a guide-level end-to-end Python example that instantiates and registers a UMABackend, optionally partitions the module through backend.partition(mod), and shows how to compile the resulting module with tvm.relay.build().",
+      "revision_reason": "The example makes the complete standard TVM compilation workflow clear to UMA users.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:456-461, 960-966, and 999-1029."
+    }
+  ],
+  "notes": "Applied the quality audit's three revisions and one split; also narrowed R44 to remove the same unsupported accelerator-plus-host target-list detail identified for R45 and repaired six revision-item opening verbs to satisfy the required grading-instruction form."
+}

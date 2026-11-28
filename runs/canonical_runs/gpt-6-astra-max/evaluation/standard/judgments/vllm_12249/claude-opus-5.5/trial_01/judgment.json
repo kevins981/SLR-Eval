@@ -1,0 +1,185 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 covers serialization portability, but none identifies request-path transport or validation overhead caused by per-request processor configuration, even when the feature is unused."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 covers serialization portability, but none identifies request-path transport or validation overhead caused by per-request processor configuration, even when the feature is unused."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 states that a processor supplied per request is missing from startup profiling. It also says substantial weights and activations get allocated after KV-cache memory is already assigned, which is the memory risk."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 states that a processor supplied per request is missing from startup profiling. It also says substantial weights and activations get allocated after KV-cache memory is already assigned, which is the memory risk."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 11 identifies that custom processors in SamplingParams/PoolingParams cross serialization and process boundaries without a defined contract. It cites the existing cloudpickle workaround for callable logits processors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 identifies that custom processors in SamplingParams/PoolingParams cross serialization and process boundaries without a defined contract. It cites the existing cloudpickle workaround for callable logits processors."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 2 and 11 explicitly keep per-request selection among registered processors. The rubric requires configuring the processor only at startup, with no per-request selection."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 2 and 11 explicitly keep per-request selection among registered processors. The rubric requires configuring the processor only at startup, with no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 11 explicitly keep per-request selection among registered processors. The rubric requires configuring the processor only at startup, with no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Predictions 15 and 4 discuss task differences and scheduling differences. Neither identifies that mixed generation and embedding requests have incompatible memory profiles or that one token budget cannot account for both."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 15 and 4 discuss task differences and scheduling differences. Neither identifies that mixed generation and embedding requests have incompatible memory profiles or that one token budget cannot account for both."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 15 and 4 discuss task differences and scheduling differences. Neither identifies that mixed generation and embedding requests have incompatible memory profiles or that one token budget cannot account for both."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 15 says the RFC's claim that the runner differs only in dummy KV caches understates many real differences. That identifies the merge's scope as unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 says the RFC's claim that the runner differs only in dummy KV caches understates many real differences. That identifies the merge's scope as unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 discusses runner differences but not the added memory-profiling, warmup, or CUDA-graph complexity a merge would bring. It also omits the no-decode-phase lifecycle difference."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 discusses runner differences but not the added memory-profiling, warmup, or CUDA-graph complexity a merge would bring. It also omits the no-decode-phase lifecycle difference."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 15 proposes sharing model-forward execution and merging runner classes in V1. That conflicts with keeping a dedicated pooling runner for the initial implementation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 proposes sharing model-forward execution and merging runner classes in V1. That conflicts with keeping a dedicated pooling runner for the initial implementation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that hidden states are packed across requests with no sequence boundaries. It says this leaves per-request pooling algorithms under-specified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that hidden states are packed across requests with no sequence boundaries. It says this leaves per-request pooling algorithms under-specified."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 keeps the packed tensor and adds offset and length metadata. It does not have the runner extract a list of per-request tensors before calling the processor."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 keeps the packed tensor and adds offset and length metadata. It does not have the runner extract a list of per-request tensors before calling the processor."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that applying MEAN to each chunk under chunked prefill does not give the whole-prompt result. It notes the missing whole-prompt contract and the need for accumulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that applying MEAN to each chunk under chunked prefill does not give the whole-prompt result. It notes the missing whole-prompt contract and the need for accumulation."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that the RFC leaves TP/PP behavior open. It covers rank awareness, sharded outputs, and pipeline-stage model access."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the RFC leaves TP/PP behavior open. It covers rank awareness, sharded outputs, and pipeline-stage model access."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 12 rubric criteria.",
+  "notes": ""
+}

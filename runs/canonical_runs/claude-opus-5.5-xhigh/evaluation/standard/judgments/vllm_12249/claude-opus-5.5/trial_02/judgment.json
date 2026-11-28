@@ -1,0 +1,195 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 14 raises the runtime cost that per-request processors impose on requests that don't use them. Prediction 4 covers serialization. Neither identifies request-path transport and validation overhead caused by request-level configuration itself."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 14 raises the runtime cost that per-request processors impose on requests that don't use them. Prediction 4 covers serialization. Neither identifies request-path transport and validation overhead caused by request-level configuration itself."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 14 raises the runtime cost that per-request processors impose on requests that don't use them. Prediction 4 covers serialization. Neither identifies request-path transport and validation overhead caused by request-level configuration itself."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "States that per-request processors are unknown at startup, so profiling leaves them out. Unaccounted activation memory then risks OOM when KV cache is sized from the profiled peak."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that per-request processors are unknown at startup, so profiling leaves them out. Unaccounted activation memory then risks OOM when KV cache is sized from the profiled peak."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that live callables in params cross process boundaries and that plain pickling fails. Notes that logits processors already need a cloudpickle side channel."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that live callables in params cross process boundaries and that plain pickling fails. Notes that logits processors already need a cloudpickle side channel."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Processors are declared at startup, but SamplingParams/PoolingParams still choose one by name per request. That contradicts the rubric's 'no per-request selection'."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "CONTRADICTS",
+          "explanation": "Processors are declared at startup, but SamplingParams/PoolingParams still choose one by name per request. That contradicts the rubric's 'no per-request selection'."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Processors are declared at startup, but SamplingParams/PoolingParams still choose one by name per request. That contradicts the rubric's 'no per-request selection'."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Asks whether one engine can serve generate and embed together, and mentions token-budget differences. Does not identify the mixed-task scheduling and memory-accounting gap."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Asks whether one engine can serve generate and embed together, and mentions token-budget differences. Does not identify the mixed-task scheduling and memory-accounting gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Asks whether one engine can serve generate and embed together, and mentions token-budget differences. Does not identify the mixed-task scheduling and memory-accounting gap."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the merge rests on the uncommitted guess that dummy KV caches are the only difference, which is inaccurate. So the merge's scope is unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the merge rests on the uncommitted guess that dummy KV caches are the only difference, which is inaccurate. So the merge's scope is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Lists differences between the runners, including CUDA graphs, but still argues for merging. Never identifies the entanglement or the profiling, warmup, and CUDA-graph cost, or the no-decode lifecycle."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Lists differences between the runners, including CUDA graphs, but still argues for merging. Never identifies the entanglement or the profiling, warmup, and CUDA-graph cost, or the no-decode lifecycle."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "CONTRADICTS",
+          "explanation": "Promotes runner unification into the proposal and assumes one runner serves both tasks. This contradicts keeping a dedicated pooling runner."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Promotes runner unification into the proposal and assumes one runner serves both tasks. This contradicts keeping a dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Promotes runner unification into the proposal and assumes one runner serves both tasks. This contradicts keeping a dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that hidden states are flattened across requests. Says the RFC doesn't specify whether processors see one request or the whole batch, or how they find per-request boundaries."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that hidden states are flattened across requests. Says the RFC doesn't specify whether processors see one request or the whole batch, or how they find per-request boundaries."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "The revision passes the flattened batch tensor plus metadata to the processor. The rubric requires per-request tensors extracted by the runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision passes the flattened batch tensor plus metadata to the processor. The rubric requires per-request tensors extracted by the runner."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that under chunked prefill or APC, a MEAN processor sees partial hidden states. Proposes buffering across chunks with finalization after the last chunk."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that under chunked prefill or APC, a MEAN processor sees partial hidden states. Proposes buffering across chunks with finalization after the last chunk."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that TP/PP behavior is an open question. Explains rank-0-only execution, sharded submodules, and PP-missing layers, and the need for specified semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that TP/PP behavior is an open question. Explains rank-0-only execution, sharded submodules, and PP-missing layers, and the need for specified semantics."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 12 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,691 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "b5c4462989a019391c1cb508a9aca8bb8e3691762958317da5e9fed8197a00ef",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Complete analysis and revision of the HPA pod-selection proposal across API design, ownership traversal, runtime behavior, testing, production readiness, and ecosystem scope.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "API design and compatibility",
+        "description": "Criteria for an extensible pod-selection API, accepted names and defaults, feature-gate alignment, and compatibility across autoscaling API versions.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N7",
+            "title": "Selection policy API",
+            "description": "Identify the boolean API's extensibility problem and define the typed selection strategy, its values, default, ownership value name, and aligned feature gate.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Boolean policy extensibility gap",
+                "description": "Identify that strictPodSelection hard-codes two states and cannot compatibly accommodate additional mutually exclusive strategies.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that exposing pod-selection policy as the boolean `strictPodSelection` hard-codes two states and cannot be compatibly extended with additional mutually exclusive strategies (such as defining string values to name an ownership-based strategy); a mere rename does not identify the API-extensibility problem.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:248-280 proposes `strictPodSelection`; discussion_thread.md:301-315 applies the Kubernetes convention favoring explicit string policy types over booleans."
+              },
+              {
+                "node_id": "L-R2a1",
+                "rubric_id": "R2a1",
+                "title": "Optional selection strategy field",
+                "description": "Replace strictPodSelection in autoscaling/v2 with the optional exported SelectionStrategy field and selectionStrategy,omitempty serialization.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose replacing `strictPodSelection` in autoscaling/v2 with the optional exported field `SelectionStrategy *SelectionStrategy` serialized as `selectionStrategy,omitempty`.",
+                "revision_reason": "A typed string policy preserves existing behavior while allowing compatible addition of future strategies.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:301-315, 359-369 and 586-615 establishes the typed, optional, exported field and string type."
+              },
+              {
+                "node_id": "L-R2a2",
+                "rubric_id": "R2a2",
+                "title": "String strategy type",
+                "description": "Define SelectionStrategy as a string type in autoscaling/v2.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose defining `SelectionStrategy` as a string type in autoscaling/v2.",
+                "revision_reason": "A typed string policy preserves existing behavior while allowing compatible addition of future strategies.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:301-315, 359-369 and 586-615 establishes the typed, optional, exported field and string type."
+              },
+              {
+                "node_id": "L-R2b",
+                "rubric_id": "R2b",
+                "title": "Initial strategy values",
+                "description": "Specify LabelSelector and OwnerReference as the initial SelectionStrategy values.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify `LabelSelector` and `OwnerReference` as the initial `SelectionStrategy` values.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:307-315, 438-451, 562-588 and 886-889 establishes the two initial values."
+              },
+              {
+                "node_id": "L-R2c",
+                "rubric_id": "R2c",
+                "title": "Backward-compatible default",
+                "description": "State that an omitted selectionStrategy defaults to the existing LabelSelector behavior.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that omitting `selectionStrategy` preserves the existing `LabelSelector` behavior as the default.",
+                "revision_reason": "The default must preserve backward-compatible label-selector behavior.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:307-315 and 931-933 establishes `LabelSelector` as the backward-compatible default."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Singular ownership value name",
+                "description": "Use exactly OwnerReference for the ownership-based strategy value, rather than OwnerRefs or OwnerReferences.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify the ownership-based strategy value exactly as `OwnerReference`, not `OwnerRefs` or `OwnerReferences`.",
+                "revision_reason": "The accepted API naming uses the singular form regardless of the number of ownership hops.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:451, 520-522, 562, 586-588 settles on `OwnerReference`."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Strategy-oriented feature gate",
+                "description": "Identify the obsolete boolean-oriented gate name and rename it to HPAPodSelectionStrategy.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the original `HPAStrictPodSelection` feature-gate name reflects the discarded boolean API rather than the generalized selection-strategy API, and explicitly propose renaming the feature gate to `HPAPodSelectionStrategy`.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:372-380 gives the accepted strategy-oriented gate name after the API rename was agreed at 351-402."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Version conversion behavior",
+            "description": "Identify and resolve the missing scope and round-trip behavior for older autoscaling API versions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Older-version round-trip gap",
+                "description": "Identify that the RFC omits the scope and conversion behavior for v1, v2beta1, and v2beta2.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC adds the field only to autoscaling/v2 but does not define whether v1, v2beta1, and v2beta2 remain unchanged or how the value survives conversion and round-tripping through those served versions.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:263-269, 471-474 discusses v2 and vague skew behavior; discussion_thread.md:564-570 requests explicit version scope and round-trip handling."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Preserved cross-version value",
+                "description": "Expose selectionStrategy only in v2, leave older versions unchanged, and preserve the value through older-version round trips.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that only autoscaling/v2 exposes `selectionStrategy`, older autoscaling API versions remain unmodified, and conversion preserves the field when an HPA is round-tripped through v1, v2beta1, or v2beta2, following the configurable-HPA-tolerance pattern.",
+                "revision_reason": "Explicit conversion handling prevents an opted-in value from being silently lost through older served versions.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:564-570 requests this handling and 838-845 confirms the configurable-tolerance approach was copied exactly."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Ownership traversal and API load",
+        "description": "Criteria for a generic, bounded owner-reference traversal and for controlling and validating its API-server request costs.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N9",
+            "title": "Traversal direction",
+            "description": "Identify why downward discovery is not generic and replace it with upward traversal from candidate pods to the scale target.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Downward discovery gap",
+                "description": "Identify that target-to-pod traversal requires hard-coded child-kind knowledge and is not generic.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that traversing downward from `scaleTargetRef` to pods requires hard-coded knowledge of child resource kinds for arbitrary targets and therefore is not a viable generic ownership algorithm.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:277-281 describes target-to-pod traversal; discussion_thread.md:473-487 and 572-578 explains why downward discovery requires hard-coded relationships."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Upward owner traversal",
+                "description": "Start with label-selected pods and fetch owners upward through ownerReferences until reaching scaleTargetRef.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose starting with label-selected candidate pods and walking upward through each object's `.metadata.ownerReferences`, fetching intermediate owners until reaching the HPA's `scaleTargetRef`, rather than discovering descendants by walking downward from the target.",
+                "revision_reason": "Bottom-up traversal uses standard owner references and supports arbitrary workload kinds without hard-coded child relationships.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:578 describes the upward algorithm and 740-746 records agreement to change to pod-to-target traversal."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Traversal bounds",
+            "description": "Identify the risk of unbounded owner chains and require a finite hop limit.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Unbounded chain gap",
+                "description": "Identify the missing hop bound and resulting risk from deep or cyclic ownership chains.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC defines no maximum ownership-chain hop count, permitting excessive traversal on deep chains or non-termination on cyclic chains.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:277-281 gives no bound; discussion_thread.md:459 and 578 asks how far traversal goes and requires a reasonable limit to avoid looping forever."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Finite hop limit",
+                "description": "Impose a finite maximum hop limit on upward owner-reference traversal without requiring a specific number.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose imposing a finite maximum hop limit on upward owner-reference traversal; an exact numeric value is not required because the discussion did not select one.",
+                "revision_reason": "A bounded walk prevents infinite or pathologically long traversal.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:578 requires a reasonable jump limit and 740-746 accepts adding one."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Request efficiency and validation",
+            "description": "Identify unaccounted request and resource costs, then define generic fetching, reuse through caching, and beta load validation.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13a",
+                "rubric_id": "R13a",
+                "title": "Repeated API-call gap",
+                "description": "Identify that uncached owner traversal contradicts the RFC's claim of no new API calls.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC claims no new API calls even though owner traversal fetches intermediate controllers repeatedly across pods and reconciliations without caching.",
+                "revision_reason": "",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "initial_rfc.md:728-742, 788-799 answers `No`; discussion_thread.md:461-487, 632 and 690-696 raises repeated fetching, caching, and the missing estimate."
+              },
+              {
+                "node_id": "L-R13b",
+                "rubric_id": "R13b",
+                "title": "Missing load estimate",
+                "description": "Identify the absence of a quantitative cluster-scale API request-volume estimate.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC does not provide a quantitative request-volume estimate for cluster-scale API-server load.",
+                "revision_reason": "",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "initial_rfc.md:728-742, 788-799 answers `No`; discussion_thread.md:461-487, 632 and 690-696 raises repeated fetching, caching, and the missing estimate."
+              },
+              {
+                "node_id": "L-R13c",
+                "rubric_id": "R13c",
+                "title": "Traversal resource-cost gap",
+                "description": "Identify that repeated traversal overhead conflicts with the claim of no meaningful resource increase.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC claims no meaningful resource increase despite the overhead of repeated owner traversal across reconciliations.",
+                "revision_reason": "",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "initial_rfc.md:728-742, 788-799 answers `No`; discussion_thread.md:461-487, 632 and 690-696 raises repeated fetching, caching, and the missing estimate."
+              },
+              {
+                "node_id": "L-R14a",
+                "rubric_id": "R14a",
+                "title": "Dynamic owner fetching",
+                "description": "Use a dynamic client to fetch arbitrary intermediate owner objects during upward traversal.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose using a dynamic client to fetch arbitrary intermediate owner objects during upward ownership traversal.",
+                "revision_reason": "The dynamic client supports arbitrary target kinds.",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "discussion_thread.md:626-632 recommends a dynamic client for arbitrary target types; 749-756 records acceptance."
+              },
+              {
+                "node_id": "L-R14b",
+                "rubric_id": "R14b",
+                "title": "TTL owner cache",
+                "description": "Use a TTL cache so pods and reconciliations can reuse fetched intermediate owners.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose a TTL-based cache for intermediate owner objects so multiple pods and repeated HPA reconciliations can reuse fetched objects instead of repeatedly querying the API server.",
+                "revision_reason": "TTL caching minimizes repeated owner-fetch traffic.",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "discussion_thread.md:626-632 recommends a TTL cache to minimize repeated queries; 749-756 records acceptance."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Beta API-load testing",
+                "description": "Perform extensive beta-stage load testing of repeated owner retrieval to protect the API server.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must propose extensive beta-stage load testing of repeated owner retrieval to verify that traversal does not overwhelm the API server; functional filtering tests alone do not satisfy this scalability requirement.",
+                "revision_reason": "Owner lookups for arbitrary target types create a beta-graduation scalability risk that must be measured.",
+                "unresolved_reason": "Caching and beta load testing were selected, but the requested estimate of additional API calls was never supplied in the exported discussion.",
+                "evidence": "discussion_thread.md:626-632 explicitly requires extensive beta testing against excessive repeated API-server requests."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N3",
+        "title": "Runtime behavior and observability",
+        "description": "Criteria for useful operational feedback, correct metric-type scope, and sufficient controller monitoring signals.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Duplicative status field",
+            "description": "Identify that status.podSelectionInfo.strategy duplicates the requested strategy without demonstrating successful filtering.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G8",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that `status.podSelectionInfo.strategy` merely duplicates the requested spec strategy and does not demonstrate that filtering worked, so it adds persisted API data with little diagnostic value.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md:283-289, 628-655 proposes the status field; discussion_thread.md:642-664 says users can inspect the spec and the status has no value."
+          },
+          {
+            "node_id": "N12",
+            "title": "Strategy transition signal",
+            "description": "Identify the lack of a user-facing signal that the strategy was observed and provide an HPA Event for transitions.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Operational signal gap",
+                "description": "Identify that spec, status, and verbose logs do not show users that the controller observed a strategy creation or change.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC relies on configured spec/status values and verbose logs but provides no user-facing operational signal showing that the controller observed creation or a change of selection strategy.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:628-655 relies on spec, status, and logs; discussion_thread.md:814-820 explains that configuration does not show the strategy is working."
+              },
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Strategy transition event",
+                "description": "Emit an HPA Event when the selection strategy is created or switched.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose emitting an HPA Event on the creation or switching of the selection strategy.",
+                "revision_reason": "A controller-emitted transition event is a more useful operational signal than duplicated configuration in status.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:814-820 proposes an event and 830-836 accepts one on strategy creation or switching."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Metric computation scope",
+            "description": "Identify and resolve how pod selection applies to Object and External metric Value and AverageValue computations.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Value-type boundary gap",
+                "description": "Identify that the RFC leaves the strategy boundary unclear for Object and External metrics using Value versus AverageValue.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define the selection strategy's boundary for Object and External metrics using `Value` versus `AverageValue`, leaving unclear whether computations that do not average selected pods are affected.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:235-280 broadly discusses metric collection; discussion_thread.md:798-804 flags the incorrect or unexplained Value/AverageValue scope."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "AverageValue-only application",
+                "description": "Apply pod selection to AverageValue for Object and External metrics, while excluding absolute Value computations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that for Object and External metric HPAs the pod-selection strategy applies to `AverageValue`, while absolute `Value` computations do not require this pod-selection update.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:847-854 corrects the scope to `AverageValue` and excludes `Value`."
+              }
+            ]
+          },
+          {
+            "node_id": "N14",
+            "title": "Controller monitoring metrics",
+            "description": "Resolve the missing-metrics question by identifying the existing HPA metrics to reuse without bespoke strategy metrics.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Unresolved metrics assessment",
+                "description": "Identify that the RFC neither determines whether new metrics are needed nor justifies existing signals as sufficient.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC leaves the missing-metrics question as `Not sure` and does not determine whether additional feature-specific metrics are needed or explain why existing HPA controller signals are sufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:675-691 leaves the metrics question open; discussion_thread.md:418-430 and 674-688 later resolves whether new metrics are needed."
+              },
+              {
+                "node_id": "L-R30b",
+                "rubric_id": "R30b",
+                "title": "Reuse existing HPA metrics",
+                "description": "Reuse the HPA metric computation duration and total metrics without bespoke strategy-usage or filtered-pod-count metrics.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify reuse of `horizontal_pod_autoscaler_controller_metric_computation_duration_seconds` and `horizontal_pod_autoscaler_controller_metric_computation_total` as the existing monitoring signals and propose adding no bespoke strategy-usage or filtered-pod-count metrics.",
+                "revision_reason": "The current HPA controller metric set was considered sufficient.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:540-546, 650-656 and 674-688 establishes reuse of the two existing metrics and the sufficiency of current signals."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Test-plan completeness",
+        "description": "Criteria for concrete unit and integration test planning and dated coverage baselines for affected packages.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N15",
+            "title": "Unit tests and coverage",
+            "description": "Identify missing unit-test detail and package baselines, and supply the accepted dated coverage figures.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R22a",
+                "rubric_id": "R22a",
+                "title": "Coverage baseline gap",
+                "description": "Identify the placeholder and missing dated coverage baselines for affected autoscaling API and controller packages.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the Unit Tests section retains a `<package>` placeholder and does not provide dated coverage baselines for the touched autoscaling API and podautoscaler packages.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion supplies package baselines, but the exported thread does not state the complete accepted unit-test case list.",
+                "evidence": "initial_rfc.md:312-333 contains the placeholder and no baselines; discussion_thread.md:317-323 and 404-416 requests and supplies package baselines."
+              },
+              {
+                "node_id": "L-R22b",
+                "rubric_id": "R22b",
+                "title": "Unit-case plan gap",
+                "description": "Identify the missing concrete unit tests for conversions, feature-gate transitions, and controller selection behavior.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC lacks a concrete unit-test plan covering API conversion and round-tripping, feature-gate transitions, and controller selection behavior.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion supplies package baselines, but the exported thread does not state the complete accepted unit-test case list.",
+                "evidence": "initial_rfc.md:312-333 lacks a concrete unit-case list, while 551-566 gives only a broad validation commitment; discussion_thread.md:634-648 requests the missing test list."
+              },
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Dated package coverage",
+                "description": "State the exact 2025-06-01 coverage baselines for all five identified autoscaling API and podautoscaler packages.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G11",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state the dated baseline unit coverage for every identified touched package: `pkg/apis/autoscaling/v1` 28.6%, `pkg/apis/autoscaling/v2` 75.6%, `pkg/apis/autoscaling/v2beta1` 69.1%, `pkg/apis/autoscaling/v2beta2` 82.1%, and `pkg/controller/podautoscaler` 88.3%, all as of 2025-06-01.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "The discussion supplies package baselines, but the exported thread does not state the complete accepted unit-test case list.",
+                "evidence": "discussion_thread.md:404-416 provides the exact package, date, and coverage list."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R24",
+            "rubric_id": "R24",
+            "title": "Integration-test plan gap",
+            "description": "Identify that the integration section has only a template link and no concrete planned feature tests.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the Integration Tests section contains only a template example link and does not list any concrete planned integration tests for the proposed HPA pod-selection feature.",
+            "revision_reason": "",
+            "unresolved_reason": "Reviewers require planned integration tests, but the exported discussion never states which concrete integration cases were accepted.",
+            "evidence": "initial_rfc.md:335-359 contains only the template entry; discussion_thread.md:325-331 requests a list of planned integration tests."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Production readiness impacts",
+        "description": "Criteria for accurately documenting ownership filtering's processing-time and controller-memory effects.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "N16",
+            "title": "Ownership processing time",
+            "description": "Identify and document the additional ownership-chain checks and their potential processing-time impact.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "SLO operation-time gap",
+                "description": "Identify that claiming no SLO-covered operation increase ignores ownership checks such as Pod-to-ReplicaSet-to-Deployment.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC claims no increase in operations covered by existing SLOs even though ownership filtering adds chain checks, including Pod-to-ReplicaSet-to-Deployment checks for a Deployment target.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:776-786 says `No`; discussion_thread.md:708-714 identifies the two additional ownership checks and possible latency impact."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Ownership latency disclosure",
+                "description": "Document ownership-chain processing and its possibly negligible increase in processing time in the scalability analysis.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state in the scalability/PRR analysis that `OwnerReference` filtering adds ownership-chain processing, including Pod-to-ReplicaSet-to-Deployment checks for Deployment targets, and may increase processing time even if the impact is expected to be negligible.",
+                "revision_reason": "The additional ownership checks may increase processing time, even if the impact is expected to be negligible.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:708-714 requires the additional owner checks and potential impact to be written down; 790-796 records that it was fixed."
+              }
+            ]
+          },
+          {
+            "node_id": "N17",
+            "title": "Cache memory usage",
+            "description": "Identify and document the kube-controller-manager memory increase caused by the intermediate-owner TTL cache.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R27",
+                "rubric_id": "R27",
+                "title": "Cache resource-claim conflict",
+                "description": "Identify that the unconditional no-resource-increase claim conflicts with the required TTL cache.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's unconditional claim of no component resource increase conflicts with the subsequently required TTL cache, which necessarily adds kube-controller-manager memory use.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md:788-799 claims no increase; discussion_thread.md:698-722 says the cache belongs in resource analysis and increases memory usage."
+              },
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Controller memory disclosure",
+                "description": "State that the intermediate-owner TTL cache can increase kube-controller-manager memory usage.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the intermediate-owner TTL cache can increase kube-controller-manager memory usage rather than retain an unconditional claim of no CPU, RAM, disk, or I/O increase.",
+                "revision_reason": "The production-readiness assessment must account for the cache's memory cost.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md:704-722 explicitly requires the cache's increased memory use to be recorded."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N6",
+        "title": "HPA-specific ecosystem scope",
+        "description": "Criteria for explaining why ownership-based selection belongs to HPA without changing Service or other selector contracts.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R31",
+            "rubric_id": "R31",
+            "title": "Cross-resource rationale gap",
+            "description": "Identify the missing rationale for addressing overlapping selectors in HPA rather than changing selector semantics ecosystem-wide.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G16",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC does not explain why overlapping selectors are addressed specifically for HPA rather than by changing selector semantics consistently for other resources such as Service.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md:45-53 raises an ecosystem-wide Service comparison; 65-120 explains the distinct contract."
+          },
+          {
+            "node_id": "L-R32",
+            "rubric_id": "R32",
+            "title": "HPA-only contract scope",
+            "description": "Scope ownership selection to HPA based on scaleTargetRef while preserving Service and other selector contracts.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G16",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must propose scoping ownership-based selection to HPA because `scaleTargetRef` identifies the workload to scale and implies its metric pods, while Service explicitly promises routing to every pod matching `.spec.selector`; the proposal must not redefine Service or other selector contracts.",
+            "revision_reason": "HPA target references and Service selectors expose materially different user contracts.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md:65-120 contrasts HPA `scaleTargetRef` with the explicit Service selector contract."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Six technical themes group related source issues; issue-level nodes keep paired gap-identification and revision criteria as distinct leaves, while standalone finalized criteria remain direct theme children."
+}

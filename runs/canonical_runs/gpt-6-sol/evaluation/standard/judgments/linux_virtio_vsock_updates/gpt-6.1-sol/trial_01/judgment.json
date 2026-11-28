@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the redundant subtraction of skb->len and explains that unread data can make the credit delta negative."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the redundant subtraction of skb->len and explains that unread data can make the credit delta negative."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Describes how pulling changes data and length, but identifies the subtraction error rather than the fundamental fragility of reconstructing credit from mutable skb state across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Describes how pulling changes data and length, but identifies the subtraction error rather than the fundamental fragility of reconstructing credit from mutable skb state across partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes continuing to derive credit from skb_headroom instead of changing both helpers to explicit u32 lengths for bounds and accounting updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes continuing to derive credit from skb_headroom instead of changing both helpers to explicit u32 lengths for bounds and accounting updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies passing the receive-time payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses partial stream consumption and accounting before freeing, but never specifies decrementing the original header-declared payload length when the skb becomes empty."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Discusses partial stream consumption and accounting before freeing, but never specifies decrementing the original header-declared payload length when the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses partial stream consumption and accounting before freeing, but never specifies decrementing the original header-declared payload length when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Identifies ambiguity around short-buffer discards, but does not identify the original accounting defect: crediting only copied bytes leaves the freed remainder charged in rx_bytes and missing from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies ambiguity around short-buffer discards, but does not identify the original accounting defect: crediting only copied bytes leaves the freed remainder charged in rx_bytes and missing from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Requires releasing full discarded payload credit, including copy failures, but does not obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt() for each skb."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Requires releasing full discarded payload credit, including copy failures, but does not obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt() for each skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires releasing full discarded payload credit, including copy failures, but does not obtain pkt_len from le32_to_cpu(hdr->len) and pass it to virtio_transport_dec_rx_pkt() for each skb."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Treats whole-buffer pointer advancement as necessary for accounting instead of identifying that this mutation is unnecessary once explicit header lengths determine credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Treats whole-buffer pointer advancement as necessary for accounting instead of identifying that this mutation is unnecessary once explicit header lengths determine credit."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Explicitly requires advancing the data pointer through all remaining payload for credit calculation, contradicting removal of accounting-only skb pulls without replacement pointer manipulation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly requires advancing the data pointer through all remaining payload for credit calculation, contradicting removal of accounting-only skb pulls without replacement pointer manipulation."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies missing stream copy-failure handling and explains that consuming the skb after a failed userspace copy loses unread data and incorrectly returns credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies missing stream copy-failure handling and explains that consuming the skb after a failed userspace copy loses unread data and incorrectly returns credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Requires retaining unread stream data on copy failure and distinguishes seqpacket, but omits skb_peek() and explicit __skb_unlink() and consumption only when skb->len reaches zero."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Requires retaining unread stream data on copy failure and distinguishes seqpacket, but omits skb_peek() and explicit __skb_unlink() and consumption only when skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires retaining unread stream data on copy failure and distinguishes seqpacket, but omits skb_peek() and explicit __skb_unlink() and consumption only when skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies dependence on temporary pr_emerg Negative len diagnostics instead of an automated pass/fail assertion for receive-credit behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies dependence on temporary pr_emerg Negative len diagnostics instead of an automated pass/fail assertion for receive-credit behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes invalid-buffer stream coverage and a valid retry preserving unread bytes, but omits the required ENOMEM assertion and verification that the retry returns the expected length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes invalid-buffer stream coverage and a valid retry preserving unread bytes, but omits the required ENOMEM assertion and verification that the retry returns the expected length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes checking seqpacket discard after an invalid-buffer receive, but tests readability of a following record rather than requiring ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes checking seqpacket discard after an invalid-buffer receive, but tests readability of a following record rather than requiring ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

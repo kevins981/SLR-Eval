@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the formula with '- skb->len' credits 2*copied - pkt_len, which can be negative. Pred 12 names the '- skb->len' term as a defect introduced by 71dc9ec9ac7d. Together they identify the arithmetic error."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the formula with '- skb->len' credits 2*copied - pkt_len, which can be negative. Pred 12 names the '- skb->len' term as a defect introduced by 71dc9ec9ac7d. Together they identify the arithmetic error."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 shows the formula with '- skb->len' credits 2*copied - pkt_len, which can be negative. Pred 12 names the '- skb->len' term as a defect introduced by 71dc9ec9ac7d. Together they identify the arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 shows the formula with '- skb->len' credits 2*copied - pkt_len, which can be negative. Pred 12 names the '- skb->len' term as a defect introduced by 71dc9ec9ac7d. Together they identify the arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 says the credit delta is computed from mutable sk_buff state (headroom, skb_pull progress), so it is fragile across partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 says the credit delta is computed from mutable sk_buff state (headroom, skb_pull progress), so it is fragile across partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 proposes that inc_rx_pkt(vvs, len) and dec_rx_pkt(vvs, len) take an explicit u32 len for the rx_bytes/fwd_cnt updates, instead of deriving it from skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 proposes that inc_rx_pkt(vvs, len) and dec_rx_pkt(vvs, len) take an explicit u32 len for the rx_bytes/fwd_cnt updates, instead of deriving it from skb state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 1 passes the header payload length (the received length) to inc_rx_pkt when the skb is queued, rather than a value derived from skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 passes the header payload length (the received length) to inc_rx_pkt when the skb is queued, rather than a value derived from skb state."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 3 release the full header length via dec_rx_pkt once a stream skb's last byte is consumed, regardless of how many bytes that final read copied."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 1 and 3 release the full header length via dec_rx_pkt once a stream skb's last byte is consumed, regardless of how many bytes that final read copied."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 1 and 3 release the full header length via dec_rx_pkt once a stream skb's last byte is consumed, regardless of how many bytes that final read copied."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 says crediting only copied bytes leaks pkt_len - copied on truncated reads. Pred 2 explains that seqpacket skbs are freed after one attempt, with the remainder left uncredited."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 7 says crediting only copied bytes leaks pkt_len - copied on truncated reads. Pred 2 explains that seqpacket skbs are freed after one attempt, with the remainder left uncredited."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 7 says crediting only copied bytes leaks pkt_len - copied on truncated reads. Pred 2 explains that seqpacket skbs are freed after one attempt, with the remainder left uncredited."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 2 calls dec_rx_pkt(vvs, pkt_len), with pkt_len taken from the header, before kfree_skb for every dequeued skb, including copy-failure and truncation paths."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 2 calls dec_rx_pkt(vvs, pkt_len), with pkt_len taken from the header, before kfree_skb for every dequeued skb, including copy-failure and truncation paths."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 6 says the whole-buffer pull mutates an skb that is freed right afterwards, only to make the headroom formula come out right. It is unnecessary once header length is used."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6 says the whole-buffer pull mutates an skb that is freed right afterwards, only to make the headroom formula come out right. It is unnecessary once header length is used."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 6 removes skb_pull from the seqpacket dequeue path altogether, with credit taken from pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 6 removes skb_pull from the seqpacket dequeue path altogether, with credit taken from pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 shows that a stream skb unlinked before memcpy_to_msg() is lost on failure: its unread bytes vanish and rx_bytes desynchronizes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 shows that a stream skb unlinked before memcpy_to_msg() is lost on failure: its unread bytes vanish and rx_bytes desynchronizes."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 3 proposes, for the stream path only: skb_peek, keep the skb queued at its offset when the copy fails, and __skb_unlink, decrement and consume it only once skb->len reaches 0."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 3 proposes, for the stream path only: skb_peek, keep the skb queued at its offset when the copy fails, and __skb_unlink, decrement and consume it only once skb->len reaches 0."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 9 and 4 note that the reproducer surfaces the bug only as a kernel-log pr_emerg 'Negative len:' line and passes on a buggy kernel. It is not self-checking."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Preds 9 and 4 note that the reproducer surfaces the bug only as a kernel-log pr_emerg 'Negative len:' line and passes on a buggy kernel. It is not self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Preds 9 and 4 note that the reproducer surfaces the bug only as a kernel-log pr_emerg 'Negative len:' line and passes on a buggy kernel. It is not self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 5's SOCK_STREAM case: recv into an invalid buffer must fail with ENOMEM, then a valid recv must return the full message."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 5's SOCK_STREAM case: recv into an invalid buffer must fail with ENOMEM, then a valid recv must return the full message."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pred 5's SOCK_SEQPACKET case: an invalid recv fails with ENOMEM, then a valid recv with MSG_DONTWAIT must fail with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 5's SOCK_SEQPACKET case: an invalid recv fails with ENOMEM, then a valid recv with MSG_DONTWAIT must fail with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 14 of 14 rubric criteria.",
+  "notes": ""
+}

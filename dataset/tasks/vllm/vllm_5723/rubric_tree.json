@@ -1,0 +1,334 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "0cc9cf7f2900232fa11f201adb85ff58cfd77a18920cd3aa78ae1419dcd3385e",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis of runtime vLLM weight synchronization covering transfer architecture, weight representation and loading, transport operations, and API scope.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Transfer architecture and ownership",
+        "description": "Topology, tensor flow, distributed-group interoperability, orchestration ownership, and multi-engine synchronization concerns.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Runtime tensor flow",
+            "description": "The missing runtime topology and the specified direct GPU-to-GPU tensor transfer and installation flow.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Missing runtime-sync topology",
+                "description": "Identify the unspecified worker placement, tensor locations, temporary receive tensors, and post-broadcast model installation flow.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that, although the RFC names a main training process and vLLM worker processes, it does not fully define the runtime-sync topology and data flow: the participating workers' device placement, where source and receive tensors reside, and that each broadcast destination is a matching temporary worker tensor installed into the resident model only afterward. Merely saying that NCCL broadcasts weights does not earn credit.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Proposed Change; discussion_thread.md, opening exchange between youkaichao and lyuqin-scale."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Direct NCCL weight transfer",
+                "description": "Specify direct NCCL broadcast of training-GPU Hugging Face weights into matching worker tensors followed by resident-model loading.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that Hugging Face-format weights on the training process GPU are broadcast directly with NCCL to matching-shape and matching-dtype temporary tensors on the separate vLLM worker GPU(s), after which each worker passes the received weight to `model_runner.model.load_weights` to update the resident model.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, lyuqin-scale's 2024-06-20 topology and tensor-flow response."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R3",
+            "rubric_id": "R3",
+            "title": "DeepSpeed group interoperability",
+            "description": "Identify the missing contract for establishing and configuring an NCCL group spanning distributed training ranks and vLLM engines.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G2",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC's generic main-process group does not explain how a distributed training backend such as DeepSpeed, including its training ranks, establishes or interoperates with an NCCL group containing the vLLM engines. A generic request to support distributed training is insufficient.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread states that a DeepSpeed-to-vLLM NCCL group is needed and later mentions an external fix, but it never establishes the group's setup, negotiation, or configuration contract.",
+            "evidence": "discussion_thread.md, hijkzzz's 2024-06-21 requirement and zhuzilin's 2024-12-19 external-fix reference."
+          },
+          {
+            "node_id": "L-R17",
+            "rubric_id": "R17",
+            "title": "Synchronization ownership boundary",
+            "description": "Identify the undefined division of responsibility between vLLM receiving/loading primitives and orchestration glue such as Ray.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G11",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not define the ownership boundary between vLLM and orchestration glue such as Ray or Ray Compiled Graph: whether vLLM owns cross-framework synchronization or only exposes the receiving/loading primitive.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer asks whether synchronization belongs in vLLM or the glue framework, and no ownership policy is established.",
+            "evidence": "initial_rfc.md, Ray-orchestrated example; discussion_thread.md, jovany-wang's 2024-12-19 ownership question."
+          },
+          {
+            "node_id": "L-R19",
+            "rubric_id": "R19",
+            "title": "Multi-engine synchronization",
+            "description": "Identify missing group membership, fan-out semantics, and efficient synchronization across independent vLLM engines or servers.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G13",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that group membership, fan-out semantics, and efficient synchronization across multiple independent vLLM engine or server instances are not defined.",
+            "revision_reason": "",
+            "unresolved_reason": "Efficient multi-server synchronization is raised as a longer-term need, but no mechanism or accepted design is established.",
+            "evidence": "discussion_thread.md, joschu-anthropic's 2024-12-16 multi-server observation."
+          }
+        ]
+      },
+      {
+        "node_id": "N3",
+        "title": "Weight representation and loading",
+        "description": "Contracts for gathered training weights, vLLM-owned transformations, adapter updates, and scalable transfer granularity.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N4",
+            "title": "Dense-weight representation contract",
+            "description": "The missing representation boundary and the resolved approach for gathering training weights and applying vLLM-native loading transformations.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Missing representation boundary",
+                "description": "Identify the unspecified responsibility for weight transformations, tensor-parallel sharding, and stacked or fused weights.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not explicitly specify the weight representation contract and responsibility boundary for handling weight transformations, tensor-parallel sharding, or stacked/fused weights.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, `update_weight` sketch; discussion_thread.md, joschu-anthropic's 2024-12-16 mismatch list."
+              },
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Gathered training weights",
+                "description": "Specify that one training rank supplies unsharded weights, optionally gathered parameter by parameter to control memory use.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that one training rank supplies gathered, unsharded training weights to vLLM, with gathering allowed one parameter or matrix at a time when gathering the entire model would exceed memory; training shards must not each be required to map themselves directly to vLLM's inference shards.",
+                "revision_reason": "A gathered training-side representation lets vLLM perform a fresh-load-equivalent operation, while parameter-wise gathering remains feasible for models that cannot be gathered all at once.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, youkaichao's 2024-12-16 OpenRLHF explanation and vwxyzjn's 2024-12-18 8B/70B gathering report."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "vLLM-native weight transformations",
+                "description": "Specify reuse of load_weights so vLLM performs tensor-parallel sharding and model-specific transpose and stacking conversions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that received gathered weights go through vLLM's existing `model_runner.model.load_weights` path so vLLM applies its own tensor-parallel sharding and model-specific transposition and stacking transformations, rather than duplicating those conversions in the synchronization caller.",
+                "revision_reason": "vLLM already owns the model-specific loading transformations, making the update equivalent to a fresh weight load and less error-prone.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, youkaichao and zijian-hu on reusing `load_weights`, confirmed by joschu-anthropic on 2024-12-17."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R7",
+            "rubric_id": "R7",
+            "title": "Missing LoRA update contract",
+            "description": "Identify the absence of defined runtime update or hot-swap operations and semantics for LoRA adapter weights.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G4",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC specifies dense named-weight updates but not whether or how LoRA adapter weights can be updated or hot-swapped at runtime. Merely recommending LoRA support without identifying the missing update contract does not earn credit.",
+            "revision_reason": "",
+            "unresolved_reason": "LoRA support is requested only 'as much as possible'; no supported operations, semantics, or accepted scope boundary is established.",
+            "evidence": "initial_rfc.md, named-parameter API sketch; discussion_thread.md, hijkzzz's 2024-06-27 LoRA request."
+          },
+          {
+            "node_id": "L-R18",
+            "rubric_id": "R18",
+            "title": "Gathering scalability policy",
+            "description": "Identify the missing memory and performance policy for whole-model versus matrix-at-a-time gathering and broadcast.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC supplies no scalability or memory policy for whole-model versus one-matrix-at-a-time gathering/broadcast: whole-model gathering can be faster but can OOM for a 70B model, whereas matrix-at-a-time synchronization was observed to be much slower.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread reports the memory/performance tradeoff but selects no batching threshold, adaptive policy, memory bound, or performance requirement.",
+            "evidence": "initial_rfc.md, per-parameter loop; discussion_thread.md, vwxyzjn's 2024-12-18 8B/70B measurements."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Transport operations and API scope",
+        "description": "Transfer-mechanism tradeoffs, NCCL reliability guidance, and the supported surface for runtime weight updates.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Direct transfer versus checkpoints",
+            "description": "The missing comparison with checkpoint loading and the accepted role of direct in-memory transfer for frequent updates.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Missing checkpoint tradeoff",
+                "description": "Identify the absent evaluation of checkpoint loading against in-memory NCCL for synchronization on every training step.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC chooses in-memory NCCL broadcast without evaluating the simpler `load_checkpoint(path)` alternative or explaining the direct-transfer versus disk/checkpoint tradeoff for synchronization on every training step.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, NCCL proposal; discussion_thread.md, joschu-anthropic's checkpoint alternative and subsequent replies from youkaichao and zijian-hu."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "In-memory primary handoff",
+                "description": "State that frequent runtime updates use direct NCCL transfer, with file loading retained only as a separate secondary concern.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that disk/checkpoint loading is not the primary per-training-step synchronization mechanism: runtime RL updates use direct in-memory NCCL transfer, while file loading remains a separate secondary concern rather than the accepted handoff path.",
+                "revision_reason": "Repeatedly dumping and loading large checkpoints is slow and requires complicated shared-storage or file-transfer arrangements when training and vLLM workers are on different machines.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, youkaichao's 2024-12-16 disk-speed concern and zijian-hu's inefficiency and storage analysis."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "NCCL reliability and workaround",
+            "description": "Observed NCCL interoperability failures, missing operational safeguards, and the known environment-dependent workaround.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R11a",
+                "rubric_id": "R11a",
+                "title": "Observed NCCL failures",
+                "description": "Identify the undocumented vLLM and DeepSpeed NCCL hang or CUDA invalid-argument failure.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC mandates NCCL without documenting an observed vLLM/DeepSpeed interoperability failure in which the NCCL backend hangs or raises `Cuda failure 'invalid argument'`.",
+                "revision_reason": "",
+                "unresolved_reason": "A working environment-variable workaround is reported, but its mechanism, automatic detection, integrated remediation, and fallback policy remain unspecified.",
+                "evidence": "discussion_thread.md, vwxyzjn's 2024-12-18 and 2024-12-19 NCCL hang/error reports."
+              },
+              {
+                "node_id": "L-R11b",
+                "rubric_id": "R11b",
+                "title": "Missing NCCL safeguards",
+                "description": "Identify the lack of NCCL prerequisites, diagnostics, and fallback behavior.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the RFC mandates NCCL without providing prerequisites, diagnostics, or fallback behavior.",
+                "revision_reason": "",
+                "unresolved_reason": "A working environment-variable workaround is reported, but its mechanism, automatic detection, integrated remediation, and fallback policy remain unspecified.",
+                "evidence": "discussion_thread.md, vwxyzjn's 2024-12-18 and 2024-12-19 NCCL hang/error reports."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "NCCL cuMem workaround",
+                "description": "Document NCCL_CUMEM_ENABLE=0 before initialization as an environment-dependent workaround for the reported failures.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must document setting `NCCL_CUMEM_ENABLE=0` before NCCL initialization as a known, environment-dependent workaround for the reported NCCL hang or `Cuda failure 'invalid argument'`.",
+                "revision_reason": "Disabling NCCL cuMem eliminated the reported failure and enabled substantially faster NCCL transfers in the tested 8B and 70B workloads.",
+                "unresolved_reason": "A working environment-variable workaround is reported, but its mechanism, automatic detection, integrated remediation, and fallback policy remain unspecified.",
+                "evidence": "discussion_thread.md, vwxyzjn's 2024-12-19 report of the exact workaround and resulting timings."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Runtime API exposure",
+            "description": "The initially ambiguous API surface and the resolved decision to expose updates through the in-process LLM interface only.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Ambiguous API surface",
+                "description": "Identify that the RFC does not say whether weight synchronization is exposed through LLM, the server, or both.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC says only to expose a weight-sync API and leaves ambiguous whether it is available through the in-process Python `LLM` interface, the OpenAI-compatible server, or both.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, API proposal; discussion_thread.md, youkaichao's 2025-01-17 closure comment."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "LLM-only initial exposure",
+                "description": "Scope the initial runtime update API to the LLM interface and explicitly defer server endpoint exposure.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must scope initial exposure of the runtime weight-update API to the `LLM` interface and explicitly defer server or API endpoint exposure.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, youkaichao's 2025-01-17 closure comment."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped by transfer architecture, weight representation and loading, and transport/API operations; paired gap and revision criteria remain distinct leaves under their shared concern."
+}

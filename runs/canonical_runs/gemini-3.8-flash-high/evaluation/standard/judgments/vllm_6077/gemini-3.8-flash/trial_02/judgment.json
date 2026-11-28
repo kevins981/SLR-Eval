@@ -1,0 +1,265 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes the missing default value and Prediction 6 discusses API signatures, but neither identifies the gap regarding backward-compatible preservation of FCFS behavior when request priority is omitted."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes the missing default value and Prediction 6 discusses API signatures, but neither identifies the gap regarding backward-compatible preservation of FCFS behavior when request priority is omitted."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes the missing default value and Prediction 6 discusses API signatures, but neither identifies the gap regarding backward-compatible preservation of FCFS behavior when request priority is omitted."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 adds optional priority parameters across engine APIs and Prediction 1 suggests a default of 0 with FCFS tie-breaking, but they fail to specify that omission or None explicitly preserves FCFS behavior."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 adds optional priority parameters across engine APIs and Prediction 1 suggests a default of 0 with FCFS tie-breaking, but they fail to specify that omission or None explicitly preserves FCFS behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 adds optional priority parameters across engine APIs and Prediction 1 suggests a default of 0 with FCFS tie-breaking, but they fail to specify that omission or None explicitly preserves FCFS behavior."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 correctly identifies that the proposal lacks a concrete user-facing configuration contract, CLI arguments, or engine options to select and configure the scheduling policy."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 correctly identifies that the proposal lacks a concrete user-facing configuration contract, CLI arguments, or engine options to select and configure the scheduling policy."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 specifies introducing `--scheduling-policy` in `EngineArgs` and `scheduling_policy` in `SchedulerConfig` to choose between FCFS and priority policies separately from request-level priority inputs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies introducing `--scheduling-policy` in `EngineArgs` and `scheduling_policy` in `SchedulerConfig` to choose between FCFS and priority policies separately from request-level priority inputs."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the boundary between global prioritization responsibilities outside vLLM and engine-local prioritization within vLLM queues."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that global prioritization concerns like load balancing and autoscaling belong in an external orchestration layer."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that vLLM requires a minimal engine-local priority signal to prevent head-of-line blocking that cannot be resolved by external orchestrators."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 identifies per-step O(N log N) sorting overhead in the waiting queue, but omits the unjustified overhead of jointly sorting waiting and running queues for static priorities."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 identifies per-step O(N log N) sorting overhead in the waiting queue, but omits the unjustified overhead of jointly sorting waiting and running queues for static priorities."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 proposes eliminating full waiting queue sorting on every scheduler iteration and instead inserting requests in priority order upon arrival in `add_seq_group`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 proposes eliminating full waiting queue sorting on every scheduler iteration and instead inserting requests in priority order upon arrival in `add_seq_group`."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 discusses dynamic priority adjustment under Proposed Change 5, but focuses on anti-starvation and preemption thrashing rather than identifying the ambiguous lifecycle of static versus dynamic priorities."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 discusses dynamic priority adjustment under Proposed Change 5, but focuses on anti-starvation and preemption thrashing rather than identifying the ambiguous lifecycle of static versus dynamic priorities."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 advocates dynamic priority adjustments within the scheduler with hysteresis, directly contradicting the requirement that request priority remain fixed for its entire lifespan and never mutated per iteration."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 advocates dynamic priority adjustments within the scheduler with hysteresis, directly contradicting the requirement that request priority remain fixed for its entire lifespan and never mutated per iteration."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 specifies mutating request priority dynamically inside vLLM, directly contradicting the requirement that live request priority is not mutated inside vLLM and omitting the external abort-and-resubmit mechanism."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 specifies mutating request priority dynamically inside vLLM, directly contradicting the requirement that live request priority is not mutated inside vLLM and omitting the external abort-and-resubmit mechanism."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that the RFC omits the ordering direction of priority values, but fails to identify the ambiguity regarding when priority precedence is applied in waiting queue selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the RFC omits the ordering direction of priority values, but fails to identify the ambiguity regarding when priority precedence is applied in waiting queue selection."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 hedges between lower or higher integer values denoting higher priority without specifying that vLLM selects the waiting request with the largest priority value upon available capacity."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 hedges between lower or higher integer values denoting higher priority without specifying that vLLM selects the waiting request with the largest priority value upon available capacity."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that Proposed Change 3 requires joint queue sorting and forced preemption without defining the trigger conditions or victim selection for preempting running requests."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that Proposed Change 3 requires joint queue sorting and forced preemption without defining the trigger conditions or victim selection for preempting running requests."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 identifies that the RFC lacks a tie-breaking rule for requests with equal priority, but does not identify the unresolved choice between FCFS-within-priority and cheaper non-FCFS cut-in insertion."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that the RFC lacks a tie-breaking rule for requests with equal priority, but does not identify the unresolved choice between FCFS-within-priority and cheaper non-FCFS cut-in insertion."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 mentions future scheduling metadata, but addresses the boundary between `SequenceGroup` and `SequenceGroupMetadata` for IPC serialization rather than the lack of a concrete extensible scheduling metadata model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 mentions future scheduling metadata, but addresses the boundary between `SequenceGroup` and `SequenceGroupMetadata` for IPC serialization rather than the lack of a concrete extensible scheduling metadata model."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 discusses PR #5958 implementation scope and proposed phasing, but does not identify the imminent scheduler refactor or the risk of implementing against internals about to be replaced."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 discusses PR #5958 implementation scope and proposed phasing, but does not identify the imminent scheduler refactor or the risk of implementing against internals about to be replaced."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Prediction 10 proposes phasing PR #5958 into non-preemptive and preemptive PRs, but does not propose waiting for or targeting the refactored scheduler."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 proposes phasing PR #5958 into non-preemptive and preemptive PRs, but does not propose waiting for or targeting the refactored scheduler."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 19 rubric criteria.",
+  "notes": ""
+}

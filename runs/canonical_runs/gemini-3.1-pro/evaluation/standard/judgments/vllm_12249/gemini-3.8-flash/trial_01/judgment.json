@@ -1,0 +1,143 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 targets RPC serialization issues when passing processors in SamplingParams/PoolingParams, rather than identifying request-path transport and validation overhead caused by request-level configuration even when optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 targets RPC serialization issues when passing processors in SamplingParams/PoolingParams, rather than identifying request-path transport and validation overhead caused by request-level configuration even when optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that runtime-provided processors are excluded from vLLM's startup memory profiling, creating OOM risks because peak memory cannot be calculated to safely size KV cache blocks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that runtime-provided processors are excluded from vLLM's startup memory profiling, creating OOM risks because peak memory cannot be calculated to safely size KV cache blocks."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that passing custom HiddenStatesProcessor instances in SamplingParams/PoolingParams fails process isolation (gRPC/multiprocessing) because arbitrary Python callables cannot be safely serialized over RPC."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that passing custom HiddenStatesProcessor instances in SamplingParams/PoolingParams fails process isolation (gRPC/multiprocessing) because arbitrary Python callables cannot be safely serialized over RPC."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 recommend configuring processors at engine startup, but Prediction 1 permits per-request selection via string identifiers and Prediction 3 restricts startup instantiation to heavy-memory processors, failing the no-per-request selection requirement."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 recommend configuring processors at engine startup, but Prediction 1 permits per-request selection via string identifiers and Prediction 3 restricts startup instantiation to heavy-memory processors, failing the no-per-request selection requirement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 recommend configuring processors at engine startup, but Prediction 1 permits per-request selection via string identifiers and Prediction 3 restricts startup instantiation to heavy-memory processors, failing the no-per-request selection requirement."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the lack of mixed-task scheduling or incompatible memory accounting between generation and embedding requests on a single engine."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the RFC's unverified proposal to merge PoolingModelRunner and ModelRunner or its stated uncertainty regarding dummy KV caches."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that merging the pooling runner into the generative runner increases profiling and CUDA-graph complexity due to pooling models lacking a decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that a dedicated pooling runner should be retained for the initial implementation rather than merging runners."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the ambiguity between passing a single packed tensor versus separate per-request tensors to hidden states processors."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that the model runner must extract hidden states per request before invoking the processor."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the absence of cross-chunk accumulation semantics or state lifecycle for non-LAST pooling under chunked prefill or prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 4 address specific TP issues (vocab sharding in lm_head and non-driver worker return types), but do not identify the open gap that the RFC left TP/PP support unspecified."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 4 address specific TP issues (vocab sharding in lm_head and non-driver worker return types), but do not identify the open gap that the RFC left TP/PP support unspecified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 4 address specific TP issues (vocab sharding in lm_head and non-driver worker return types), but do not identify the open gap that the RFC left TP/PP support unspecified."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 12 rubric criteria.",
+  "notes": ""
+}

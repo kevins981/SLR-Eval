@@ -1,0 +1,262 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that Patch 3 adds a writable configfs tcg_map attribute allowing userspace to arbitrarily remap platform-defined PCR-to-RTMR mappings, enabling invalid or malicious configurations that bypass attestation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that Patch 3 adds a writable configfs tcg_map attribute allowing userspace to arbitrarily remap platform-defined PCR-to-RTMR mappings, enabling invalid or malicious configurations that bypass attestation."
+    },
+    {
+      "rubric_id": "R2a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes removing userspace configuration of the mapping by dropping tcg_map, but fails to propose exposing tcg_map as a read-only attribute in configfs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes removing userspace configuration of the mapping by dropping tcg_map, but fails to propose exposing tcg_map as a read-only attribute in configfs."
+    },
+    {
+      "rubric_id": "R2b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 suggests defining the PCR-to-RTMR mapping in-kernel from platform firmware/TCG specifications, but does not specify provider capabilities supplying a static tcg_pcr_mask bitmap at registration."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 suggests defining the PCR-to-RTMR mapping in-kernel from platform firmware/TCG specifications, but does not specify provider capabilities supplying a static tcg_pcr_mask bitmap at registration."
+    },
+    {
+      "rubric_id": "R2c",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 mentions hardcoding or platform firmware definitions for the mapping, but does not specify that backends derive it flexibly (e.g. EFI MapPcrToMrIndex) without imposing a cross-vendor enumeration mechanism in the ABI."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 mentions hardcoding or platform firmware definitions for the mapping, but does not specify that backends derive it flexibly (e.g. EFI MapPcrToMrIndex) without imposing a cross-vendor enumeration mechanism in the ABI."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 notes the lack of in-tree integration with IMA/TPM, but does not identify the missing compatibility call path translating TPM PCR operations to RTMR operations or the leaking of platform details."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes the lack of in-tree integration with IMA/TPM, but does not identify the missing compatibility call path translating TPM PCR operations to RTMR operations or the leaking of platform details."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 parenthetically mentions a virtual TPM driver when deferring the mapping, but does not propose a soft-TPM proxy layer (e.g. vtpm_proxy) that encapsulates internal PCR-to-RTMR translation for existing TPM clients."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 parenthetically mentions a virtual TPM driver when deferring the mapping, but does not propose a soft-TPM proxy layer (e.g. vtpm_proxy) that encapsulates internal PCR-to-RTMR translation for existing TPM clients."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC exposes RTMR extensions without an event log ABI or serialization contract, preventing remote verifiers from replaying events and risking log desynchronization from concurrent extensions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC exposes RTMR extensions without an event log ABI or serialization contract, preventing remote verifiers from replaying events and risking log desynchronization from concurrent extensions."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 3 proposes delegating log maintenance to userspace with sequence tracking, contradicting the requirement for a log-first ABI that couples event recording and register extension into a single serialized transaction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes delegating log maintenance to userspace with sequence tracking, contradicting the requirement for a log-first ABI that couples event recording and register extension into a single serialized transaction."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 3 places event log maintenance and ordering responsibility on userspace callers, contradicting the requirement that the kernel provide the serialization point for coupled log-and-extend operations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 places event log maintenance and ordering responsibility on userspace callers, contradicting the requirement that the kernel provide the serialization point for coupled log-and-extend operations."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 mentions firmware logs (ACPI CCEL) but does not discuss the Canonical Event Log (CEL) candidate, unsettled formatting models, or alternatives like TCG2/IMA."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 mentions firmware logs (ACPI CCEL) but does not discuss the Canonical Event Log (CEL) candidate, unsettled formatting models, or alternatives like TCG2/IMA."
+    },
+    {
+      "rubric_id": "R9a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 explicitly identifies that Patch 4 provides no attributes exposing the platform hash algorithm or expected digest size, preventing userspace from writing portable, architecture-agnostic measurements."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly identifies that Patch 4 provides no attributes exposing the platform hash algorithm or expected digest size, preventing userspace from writing portable, architecture-agnostic measurements."
+    },
+    {
+      "rubric_id": "R9b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 notes the lack of kernel validation for incorrect write lengths, but does not identify the specific ambiguity over whether short or long writes should be rejected, zero-filled, or truncated."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 notes the lack of kernel validation for incorrect write lengths, but does not identify the specific ambiguity over whether short or long writes should be rejected, zero-filled, or truncated."
+    },
+    {
+      "rubric_id": "R10a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the limitation of a single globally registered TSM provider handling simultaneous SVSM service attestation and underlying AMD SEV-SNP hardware attestation."
+    },
+    {
+      "rubric_id": "R10b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses how the integrity of an SVSM RTMR or vTPM service is chained to the underlying hardware attestation."
+    },
+    {
+      "rubric_id": "R10c",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses whether SVSM attestation covers a single selected service or all SVSM services."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 collectively identify that requiring userspace configfs mkdir and index assignment prevents using RTMRs/PCR mappings for early-boot measurements that occur before configfs is mounted, causing measurement loss."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 collectively identify that requiring userspace configfs mkdir and index assignment prevents using RTMRs/PCR mappings for early-boot measurements that occur before configfs is mounted, causing measurement loss."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 collectively identify that requiring userspace configfs mkdir and index assignment prevents using RTMRs/PCR mappings for early-boot measurements that occur before configfs is mounted, causing measurement loss."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that deleting an RTMR item frees tsm_rtmr_state without clearing the tsm_rtmrs->rtmrs[index] table entry, leading to stale index references or use-after-free."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 notes the absence of in-tree consumers like IMA for the userspace ABI, but does not identify that the RFC fails to name a concrete userspace extension workload."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes the absence of in-tree consumers like IMA for the userspace ABI, but does not identify that the RFC fails to name a concrete userspace extension workload."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies Attested Containers or Confidential Containers guest agents measuring container images as the concrete direct-userspace extension use case."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 discusses locking granularity and latency around tsm_rwsem, but does not identify the circular lock-order inversion between tsm_configfs.su_mutex and tsm_rwsem."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 discusses locking granularity and latency around tsm_rwsem, but does not identify the circular lock-order inversion between tsm_configfs.su_mutex and tsm_rwsem."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 20 rubric criteria.",
+  "notes": ""
+}

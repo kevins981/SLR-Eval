@@ -1,0 +1,179 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses passing processors via SamplingParams/PoolingParams across process boundaries, but focuses on serialization and msgspec incompatibility rather than request-path transport and validation overhead."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses passing processors via SamplingParams/PoolingParams across process boundaries, but focuses on serialization and msgspec incompatibility rather than request-path transport and validation overhead."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly identifies that the processor is unknown at startup and excluded from model profiling, creating OOM risk when executing unprofiled components like lm_head."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly identifies that the processor is unknown at startup and excluded from model profiling, creating OOM risk when executing unprofiled components like lm_head."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that arbitrary processor callables passed per request in SamplingParams/PoolingParams cannot be serialized across frontend/engine process boundaries, referencing the msgspec LogitsProcessor precedent."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that arbitrary processor callables passed per request in SamplingParams/PoolingParams cannot be serialized across frontend/engine process boundaries, referencing the msgspec LogitsProcessor precedent."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 2 explicitly retain per-request processor selection via request parameters, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 1 and 2 explicitly retain per-request processor selection via request parameters, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 explicitly retain per-request processor selection via request parameters, directly contradicting the requirement to configure the processor at startup with no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the gap that serving mixed generation and embedding requests leaves scheduling and memory accounting undefined or that a single token budget cannot bound both under load."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 12 notes that merging runners was treated as an afterthought, but its deficiency focuses on V0/V1 scope rather than unverified feasibility, placing dummy KV cache observations in revision while advocating unification."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 notes that merging runners was treated as an afterthought, but its deficiency focuses on V0/V1 scope rather than unverified feasibility, placing dummy KV cache observations in revision while advocating unification."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 notes differences between runners, but fails to identify that merging them entangles generative logic and exacerbates profiling, warmup, and CUDA-graph complexity due to pooling having no decode phase."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 notes differences between runners, but fails to identify that merging them entangles generative logic and exacerbates profiling, warmup, and CUDA-graph complexity due to pooling having no decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 12 advocates implementing the feature on top of a unified runner and prioritizing the runner merge, directly contradicting the requirement to retain a dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 advocates implementing the feature on top of a unified runner and prioritizing the runner merge, directly contradicting the requirement to retain a dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 discusses the flattened batch tensor and the need for metadata to slice per-request hidden states, but fails to identify the gap that the RFC leaves packed versus per-request tensor representation undefined."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 discusses the flattened batch tensor and the need for metadata to slice per-request hidden states, but fails to identify the gap that the RFC leaves packed versus per-request tensor representation undefined."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 5 proposes passing the flattened batch tensor alongside metadata for the processor to slice, contradicting the requirement that the runner extract per-request tensors so the processor receives a list of separate tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes passing the flattened batch tensor alongside metadata for the processor to slice, contradicting the requirement that the runner extract per-request tensors so the processor receives a list of separate tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 7 identifies that processors requiring hidden states for all prompt tokens (like mean pooling) cannot obtain them across chunked prefill or prefix caching, which the RFC fails to address."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 identifies that processors requiring hidden states for all prompt tokens (like mean pooling) cannot obtain them across chunked prefill or prefix caching, which the RFC fails to address."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 identify that the RFC leaves TP/PP handling unanswered, specifically analyzing sharded versus gathered states under tensor parallelism and rank placement under pipeline parallelism."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 4 identify that the RFC leaves TP/PP handling unanswered, specifically analyzing sharded versus gathered states under tensor parallelism and rank placement under pipeline parallelism."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 4 identify that the RFC leaves TP/PP handling unanswered, specifically analyzing sharded versus gathered states under tensor parallelism and rank placement under pipeline parallelism."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 12 rubric criteria.",
+  "notes": ""
+}

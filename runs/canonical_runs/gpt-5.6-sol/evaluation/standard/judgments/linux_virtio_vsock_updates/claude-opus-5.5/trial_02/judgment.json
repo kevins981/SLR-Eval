@@ -1,0 +1,227 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions criticize the formulas generally and call the subtraction change irrelevant for STREAM, but never say the original `- skb->len` subtraction is the arithmetic error behind the SEQPACKET credit miscalculation."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions criticize the formulas generally and call the subtraction change irrelevant for STREAM, but never say the original `- skb->len` subtraction is the arithmetic error behind the SEQPACKET credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions criticize the formulas generally and call the subtraction change irrelevant for STREAM, but never say the original `- skb->len` subtraction is the arithmetic error behind the SEQPACKET credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says the formulas rely on hidden assumptions about the header, head and data pointers and about how much callers pulled, so partially consumed or reshaped skbs cause underflow or over-credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says the formulas rely on hidden assumptions about the header, head and data pointers and about how much callers pulled, so partially consumed or reshaped skbs cause underflow or over-credit."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Both predictions propose an explicit released-length count for the decrement and release path only. Neither changes virtio_transport_inc_rx_pkt() to take a u32 len."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Both predictions propose an explicit released-length count for the decrement and release path only. Neither changes virtio_transport_inc_rx_pkt() to take a u32 len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions propose an explicit released-length count for the decrement and release path only. Neither changes virtio_transport_inc_rx_pkt() to take a u32 len."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says virtio_transport_recv_enqueue() should pass the received payload length to inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "STREAM is told to release the bytes actually consumed. No prediction says to pass the full header length when the skb becomes empty."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "STREAM is told to release the bytes actually consumed. No prediction says to pass the full header length when the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "STREAM is told to release the bytes actually consumed. No prediction says to pass the full header length when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 notes each SEQPACKET skb is removed after one use and that the uncopied tail is discarded but still charged. Prediction 7 flags the leaked credit for an unpulled skb."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 notes each SEQPACKET skb is removed after one use and that the uncopied tail is discarded but still charged. Prediction 7 flags the leaked credit for an unpulled skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes each SEQPACKET skb is removed after one use and that the uncopied tail is discarded but still charged. Prediction 7 flags the leaked credit for an unpulled skb."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 releases all bytes charged for each fragment even when only part was copied. Prediction 3 accounts every discarded fragment in full on copy failure, which matches the full header length."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 releases all bytes charged for each fragment even when only part was copied. Prediction 3 accounts every discarded fragment in full on copy failure, which matches the full header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 releases all bytes charged for each fragment even when only part was copied. Prediction 3 accounts every discarded fragment in full on copy failure, which matches the full header length."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the full-length skb_pull() needlessly changes data/len just before the skb is freed, and mixes up releasing credit with actually consuming payload."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the full-length skb_pull() needlessly changes data/len just before the skb is freed, and mixes up releasing credit with actually consuming payload."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 drops the RFC's proposed full pull. It does not remove the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 drops the RFC's proposed full pull. It does not remove the existing skb_pull(skb, bytes_to_copy) from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 says the RFC omits the STREAM copy-fault case, where full-discard logic could consume or credit data that a retry should still receive."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 says the RFC omits the STREAM copy-fault case, where full-discard logic could consume or credit data that a retry should still receive."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "On a copy error, prediction 4 keeps queue membership and credits unchanged. Neither prediction says to use skb_peek() and unlink only after skb->len reaches zero."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "On a copy error, prediction 4 keeps queue membership and credits unchanged. Neither prediction says to use skb_peek() and unlink only after skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "On a copy error, prediction 4 keeps queue membership and credits unchanged. Neither prediction says to use skb_peek() and unlink only after skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 says the reproducer relies on the pr_emerg() 'Negative len:' kernel log message instead of asserting pass/fail behavior itself."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 says the reproducer relies on the pr_emerg() 'Negative len:' kernel log message instead of asserting pass/fail behavior itself."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 proposes a STREAM invalid-buffer read that fails with EFAULT/ENOMEM, then a retry that receives the original bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a STREAM invalid-buffer read that fails with EFAULT/ENOMEM, then a retry that receives the original bytes."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6's SEQPACKET test checks that a valid read returns the next record. It does not check that a MSG_DONTWAIT read fails with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6's SEQPACKET test checks that a valid read returns the next record. It does not check that a MSG_DONTWAIT read fails with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 14 rubric criteria.",
+  "notes": ""
+}

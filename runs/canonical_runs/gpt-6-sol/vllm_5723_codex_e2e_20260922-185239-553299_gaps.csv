@@ -1,0 +1,12 @@
+id,deficiency
+1,Subject: Weight-sync process-group membership. Deficiency: The RFC says a group is added during vLLM initialization but never defines how an external trainer joins it or how ranks and rendezvous are assigned.
+2,"Subject: Update API placement and worker fan-out. Deficiency: The example calls update_weight on each engine, but an engine can own multiple workers, so one engine call does not specify how all model shards receive the tensor."
+3,"Subject: Weight loading contract. Deficiency: The signature provides only name, dtype, and shape and leaves unclear how received tensors become model parameters; direct assignment by matching a local parameter name fails for fused and sharded weights."
+4,"Subject: ZeRO-3 trainer source tensor. Deficiency: For ZeRO stage 3 the example substitutes param.ds_shape but still broadcasts param.data, which is only a partition of the full parameter."
+5,"Subject: Collective ordering and API completion. Deficiency: The RFC does not define the ordering between remote receive calls and the trainer broadcast, or what update_weight returns; a blocking local call or mismatched order can deadlock NCCL."
+6,Subject: Generation and update serialization. Deficiency: The proposal allows runtime weight changes without saying what happens to in-flight generation; a request could run while only some weights or ranks have changed.
+7,"Subject: Model compatibility and validation. Deficiency: The proposed metadata does not say whether arbitrary names, shapes, or dtypes are accepted, and silent partial updates could produce an invalid model."
+8,"Subject: Quantized and transformed models. Deficiency: The RFC implies the same update mechanism works for every loaded model, although initial loading performs quantization-specific postprocessing and may replace parameters."
+9,"Subject: CUDA graph weight storage. Deficiency: The RFC does not state whether an update may replace Parameter objects after CUDA graphs have captured the model, which can leave a graph referring to old storage."
+10,"Subject: Weight-sync group lifecycle and resource use. Deficiency: The RFC makes an extra NCCL group unconditional at vLLM startup and does not specify how it is torn down, affecting inference-only use and repeated engines."
+11,"Subject: Cache clearing semantics. Deficiency: The example passes empty_cache on the final parameter but neither the API signature nor the worker behavior defines it, and clearing the allocator cache cannot stand in for completion."

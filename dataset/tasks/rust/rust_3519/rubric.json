@@ -1,0 +1,266 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's claim that method lookup simply replaces `Deref` with `Receiver` conflates two distinct operations: deciding which arbitrary `self` declarations and method candidates are legal, and determining which receiver types a call-site value can actually reach through autoderef/autoref. In particular, implementing `Receiver` without `Deref` must not make an ordinary `&self` method callable.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Compiler changes; discussion_thread.md mikeyhew comments of 2023-11-16 and 2023-11-17, madsmtm review 1741987945, and adetaylor review 1742677266."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `Receiver` governs which arbitrary `self` types may be declared and searched as method candidates, while the existing `Deref`/autoderef machinery still determines the receiver types reachable from the call-site expression. Thus `CppRef<Foo>: Receiver<Target = Foo>` can call a method declared with `self: CppRef<Self>`, but cannot call `Foo::method(&self)` unless `CppRef<Foo>` supports the required dereference.",
+      "revision_reason": "This separation preserves existing deref-coercion behavior while allowing non-dereferenceable wrappers to serve as explicit receivers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 226-283 and reviews 1741987945, 1742677266, and 1743314473."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that directly implementing `Receiver` for `*const T` and `*mut T` is inconsistent with rejecting `NonNull<T>` and `Weak<T>` because they have inherent methods: raw pointers also have many inherent methods and may gain more, creating the same method-shadowing and cross-crate compatibility hazard when a pointee defines a raw-pointer receiver method.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, core libs changes and alternatives concerning pointers, `Weak`, and `NonNull`; discussion_thread.md scottmcm and joshtriplett comments of 2023-11-22 and final-design discussion of 2024-04-09."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that direct `Receiver` implementation for primitive raw pointers, `NonNull`, or `Weak` is deferred in the accepted initial design, while code requiring raw-pointer-style receiver dispatch can opt in through user-defined newtypes or wrapper types that implement `Receiver`.",
+      "revision_reason": "The language team chose the smaller forward-compatible design because direct support would require substantially more complex and potentially confusing deshadowing rules.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md Darksonn review 1884983988, Nadrieril review 1885414780, the 2024-04-09 final-design discussion, and adetaylor review 2009968532."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's generic statement that `Deref` and `Receiver` have the same shadowing risk does not adequately explain the cross-crate semver constraint: through `Receiver`, including its blanket `Deref` implementation, a downstream receiver method on an inner target can conflict with a later inherent method on the outer type, so adding an inherent method can make a call ambiguous or change resolution.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Method shadowing; discussion_thread.md Veykril reviews 1709822200 and 1726016352, adetaylor review 1710107180, and madsmtm review 1733257247."
+    },
+    {
+      "rubric_id": "R7a",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the Method Shadowing section is revised to explain the compatibility hazard and direct implementers to the `Deref` documentation and Rust API Guidelines guidance that smart pointers should avoid inherent methods.",
+      "revision_reason": "The external references give implementers concrete guidance about the existing compatibility hazard.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md madsmtm review 1733257247."
+    },
+    {
+      "rubric_id": "R7b",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the revised Method Shadowing discussion also points implementers of `Deref`/`Receiver` types to proposed linting support for detecting inherent-method shadowing hazards.",
+      "revision_reason": "The proposed lint is intended to help implementers of smart pointers and future `Receiver` types avoid the shadowing pitfall.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md madsmtm review 1733258643."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the accepted simple design retains a hard `multiple method candidates` error for ambiguous receiver lookup, rather than silently selecting the deepest/inner method with a warning; that behavior may be relaxed in future work on method-bearing receiver types.",
+      "revision_reason": "Keeping ambiguous cases as errors avoids committing to a confusing priority rule while preserving a path to future support for `Weak`, `NonNull`, and raw pointers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md Nadrieril review 1885414780, the 2024-04-09 final-design discussion, and tmandry review 2010293740."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that saying lifetime elision for arbitrary receiver ADTs works 'in the expected fashion' is not a normative rule and does not explain zero-, one-, multiple-, or nested-lifetime receiver shapes; examples exposed ambiguous, surprising, or buggy pre-existing behavior, including uncertainty about which input lifetime supplies an elided output lifetime.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion scoped lifetime-elision changes out of this RFC and moved anomalies to separate bug work, but did not establish complete corrected normative rules for arbitrary receiver ADTs.",
+      "evidence": "Initial RFC, Lifetime elision; discussion_thread.md RalfJung lifetime reviews beginning at 1709559797, the investigation around lines 1797-2259, and adetaylor review 1744342669."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that this RFC does not introduce or redesign lifetime-elision semantics for arbitrary receiver types; it preserves existing behavior and defers the documentation gaps and compiler anomalies to separate investigation.",
+      "revision_reason": "The participants found that relevant surprising behavior already existed on stable Rust and chose not to combine its redesign with this feature RFC.",
+      "unresolved_reason": "The discussion scoped lifetime-elision changes out of this RFC and moved anomalies to separate bug work, but did not establish complete corrected normative rules for arbitrary receiver ADTs.",
+      "evidence": "discussion_thread.md lifetime-elision investigation and adetaylor review 1744342669: the section was rewritten to say the RFC does not intend to change the behavior."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's diagnostic example uses a bare generic receiver `R: Receiver<Target = Self>` without clearly defining whether such a fully generic top-level receiver is legal or distinguishing it from a known concrete receiver constructor that contains generic type or const arguments.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, generic-Receiver diagnostics example; discussion_thread.md RalfJung review 1710608540, LegionMammal978 review 1726106627, joshtriplett review 1745090852, and Rust-for-Linux reviews 1856149549 and 1856199733."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a method's top-level receiver constructor must be a known concrete type, so a bare `self: R` receiver type parameter is forbidden, while concrete receiver types may still contain generic type or const arguments such as `Box<Self, A>` or `ListArc<Self, ID>`.",
+      "revision_reason": "This boundary reduces unknown method-resolution and inference interactions without excluding practical multi-parameter smart-pointer designs.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md confirmation of the generic-receiver ban in November 2023, joshtriplett review 1745090852, Nadrieril review 1794836991, and reviews 1856149549 and 1856199733."
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC overemphasizes cases where creating `&T` is impossible and omits safe-Rust use cases where dereferencing is possible but a method needs to borrow or own the smart pointer itself, such as cloning an `Arc` whose target is not `Clone` or creating a related handle.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Motivation for the v2 changes; discussion_thread.md clarfonthey review 1709006354 and related motivation/use-case discussion."
+    },
+    {
+      "rubric_id": "R13b",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC understates why converting methods to associated functions is a less ergonomic substitute for receiver methods on smart pointer types.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Motivation for the v2 changes; discussion_thread.md clarfonthey review 1709006354 and related motivation/use-case discussion."
+    },
+    {
+      "rubric_id": "R14a",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the motivation is expanded to cover smart-pointer 'stacking' even when `Deref` is available (e.g., `self: &Arc<Self>` letting a method access the pointee and clone or otherwise operate on the `Arc`).",
+      "revision_reason": "This accepted example documents a major use case beyond non-dereferenceable FFI wrappers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md clarfonthey review 1709006354 and follow-up of 2023-11-02 confirming the paragraph was incorporated."
+    },
+    {
+      "rubric_id": "R14b",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the motivation is expanded to include preserving method-call syntax and allowing a lower-friction evolution from `&self` than conversion to an associated function.",
+      "revision_reason": "This accepted example documents a major use case beyond non-dereferenceable FFI wrappers.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md clarfonthey review 1709006354 and follow-up of 2023-11-02 confirming the paragraph was incorporated."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the C++/FFI motivation overstates safety: an opaque wrapper constructible from arbitrary foreign or raw pointers does not by itself prove the pointee invariants or every foreign function precondition, so arbitrary receiver syntax alone cannot justify exposing generated foreign method calls as safe Rust operations.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, cross-language motivation; discussion_thread.md RalfJung reviews 1710611770, 1713011073, and 1713035232 and subsequent author responses."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the motivating FFI case is primarily automatic binding generation and that a `CppRef<T>`-like wrapper can model foreign pointer/reference semantics more appropriately than Rust `&T` without claiming the feature makes arbitrary FFI calls safe; the safety of a particular exposed function and its preconditions is orthogonal to `Receiver` and remains the wrapper or binding author's responsibility.",
+      "revision_reason": "This wording accurately limits the feature's contribution to representation and method syntax without making unsupported safety guarantees for foreign code.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md adetaylor FFI-safety responses in November 2023 and joshtriplett review 1744968540 stating that FFI safety is orthogonal to the RFC."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although receiver eligibility is described as recursive, the RFC does not initially clarify that an ordinary user-written `Receiver<Target = X>` bound observes only one associated-type hop and cannot generically iterate or express the compiler's transitive receiver search.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Recursive arbitrary receivers; discussion_thread.md clarfonthey review 1709018852 and madsmtm review 1732009201."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that recursion is a compiler search property that accepts nested receivers such as `Rc<Box<Self>>`, while a user-written trait bound names only its immediate `Receiver::Target` and Rust provides no general mechanism for iterating that transitive chain in generic code.",
+      "revision_reason": "This clarification separates compiler receiver eligibility from the capability exposed by one ordinary trait bound.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md reviews 1732009201, 1733900883, and 1741780398."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that repeatedly calling eligible receivers 'smart pointers' leaves unclear whether `Receiver` imposes any pointer-like representation, indirection, or storage requirement, including whether a wrapper that embeds its target value inline may implement the trait.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, guide and core-libs explanations; discussion_thread.md Darksonn review 1856149549 at the receiver-trait description."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `Receiver` imposes no representation or indirection requirement: an otherwise permitted user-defined type may implement it even if it embeds its `Target` value directly rather than storing a pointer.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md Darksonn review 1856149549 and Nadrieril response 1856204196."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that object-safe dynamic dispatch for arbitrary receivers remains an unresolved limitation because it relies on the unstable and fragile `DispatchFromDyn` mechanism, which is deferred and left out of scope by the RFC.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion confirmed that `DispatchFromDyn`, not dyn upcasting, is required, but explicitly left its design and stabilization outside this RFC.",
+      "evidence": "Initial RFC, Object safety; discussion_thread.md reviews 1856149549, 1856221170, 1856255281, and 1856316468."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that a blanket `impl<T: Deref> Receiver for T` removes the ability to distinguish compiler-vetted stable receivers (`Box`, `Rc`, `Arc`, and `Pin`) from arbitrary `Deref` implementations, creating a feature-gating or stabilization challenge regarding how to prevent arbitrary-Deref receivers from being exposed before `arbitrary_self_types` is stabilized.",
+      "revision_reason": "",
+      "unresolved_reason": "The author proposed gating the blanket impl separately from explicit vetted impls, but a reviewer questioned whether an impl can be feature-gated that way and the thread established no confirmed mechanism or replacement marker.",
+      "evidence": "Initial RFC, blanket implementation and Feature gates; discussion_thread.md mikeyhew comment of 2023-11-16, adetaylor reply of 2023-11-16, and mikeyhew follow-up of 2023-11-17."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC initially leaves unclear whether user-written `Receiver` bounds should be warned against or rejected, even though such a bound observes only one hop and cannot generically express the compiler's recursive receiver search.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md clarfonthey review 1709018852 and adetaylor reviews 1710067580 and 1710172645."
+    },
+    {
+      "rubric_id": "R24a",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that user-written `Receiver` bounds remain permitted, while clarifying that Rust cannot generically iterate the recursive receiver chain and the trait is therefore unlikely to be useful outside the compiler.",
+      "revision_reason": "User-written bounds are not prohibited because `Deref` has the same one-hop limitation and `Deref` bounds have nevertheless sometimes been useful.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md madsmtm review 1732009201 and the accepted recursive-bound clarification at lines 2683-2694."
+    }
+  ],
+  "notes": "Applied the source-verified quality dispositions: split R7, corrected R20's unsupported reason, and regenerated R24 with the resolved user-bound policy and required revision item."
+}

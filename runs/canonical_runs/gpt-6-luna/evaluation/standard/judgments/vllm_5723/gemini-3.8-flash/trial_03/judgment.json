@@ -1,0 +1,233 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 identify missing rank topology, transport, and tensor destination, but fail to identify worker device placement, source/receive tensor residence, or the temporary worker tensor mechanism installed into the resident model afterward."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 identify missing rank topology, transport, and tensor destination, but fail to identify worker device placement, source/receive tensor residence, or the temporary worker tensor mechanism installed into the resident model afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 identify missing rank topology, transport, and tensor destination, but fail to identify worker device placement, source/receive tensor residence, or the temporary worker tensor mechanism installed into the resident model afterward."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 specifies resolving received tensors via `load_weights` on destination buffers, but does not specify broadcasting HF-format weights from training GPU to matching temporary tensors on separate vLLM worker GPUs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 specifies resolving received tensors via `load_weights` on destination buffers, but does not specify broadcasting HF-format weights from training GPU to matching temporary tensors on separate vLLM worker GPUs."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions mapping to training process groups generically, and Prediction 8 discusses ZeRO-3 partitioned tensors, but neither identifies how a distributed backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions mapping to training process groups generically, and Prediction 8 discusses ZeRO-3 partitioned tensors, but neither identifies how a distributed backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions mapping to training process groups generically, and Prediction 8 discusses ZeRO-3 partitioned tensors, but neither identifies how a distributed backend like DeepSpeed establishes or interoperates with the vLLM NCCL group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that the RFC broadcasts raw parameters without specifying how partitioned (TP), fused, renamed, or model-specifically transformed weights are mapped from training to vLLM parameters."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that the RFC broadcasts raw parameters without specifying how partitioned (TP), fused, renamed, or model-specifically transformed weights are mapped from training to vLLM parameters."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 suggests materializing full parameters per parameter for ZeRO-3, but permits broadcasting mapped shards instead and omits the requirement that a single rank supplies gathered weights without shard-to-shard mapping."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 suggests materializing full parameters per parameter for ZeRO-3, but permits broadcasting mapped shards instead and omits the requirement that a single rank supplies gathered weights without shard-to-shard mapping."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 mentions routing received tensors through the model's `load_weights`-compatible path, but does not specify that this path applies vLLM's own tensor-parallel sharding, transposition, and stacking transformations instead of caller-side duplication."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 mentions routing received tensors through the model's `load_weights`-compatible path, but does not specify that this path applies vLLM's own tensor-parallel sharding, transposition, and stacking transformations instead of caller-side duplication."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the lack of a specification for updating or hot-swapping LoRA adapter weights at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the RFC's failure to evaluate the `load_checkpoint(path)` alternative or explain the tradeoff between in-memory transfer and disk/checkpoint synchronization."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses rejecting checkpoint/disk loading as the primary per-training-step synchronization mechanism in favor of in-memory NCCL transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 notes NCCL hangs from mismatched participation, and Prediction 7 notes hardcoding NCCL, but neither identifies the observed DeepSpeed/vLLM `Cuda failure 'invalid argument'` or hang bug."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 notes NCCL hangs from mismatched participation, and Prediction 7 notes hardcoding NCCL, but neither identifies the observed DeepSpeed/vLLM `Cuda failure 'invalid argument'` or hang bug."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 notes NCCL hangs from mismatched participation, and Prediction 7 notes hardcoding NCCL, but neither identifies the observed DeepSpeed/vLLM `Cuda failure 'invalid argument'` or hang bug."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 identifies hardcoding NCCL without unsupported-platform behavior, and Prediction 5 notes lack of error handling and diagnostics, but they do not identify missing NCCL communication prerequisites or fallback behavior."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 7 identifies hardcoding NCCL without unsupported-platform behavior, and Prediction 5 notes lack of error handling and diagnostics, but they do not identify missing NCCL communication prerequisites or fallback behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 identifies hardcoding NCCL without unsupported-platform behavior, and Prediction 5 notes lack of error handling and diagnostics, but they do not identify missing NCCL communication prerequisites or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents setting `NCCL_CUMEM_ENABLE=0` as a workaround for NCCL hangs or CUDA invalid argument failures."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies ambiguity regarding API exposure through the Python `LLM` interface versus the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies scoping the weight-update API to the `LLM` interface while explicitly deferring server endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing ownership boundary between vLLM and orchestration glue such as Ray regarding cross-framework synchronization versus receiving primitives."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 discusses per-parameter ZeRO-3 gathering and Prediction 9 discusses memory/cache clearing, but neither identifies the scalability and memory tradeoff between whole-model and matrix-at-a-time broadcast."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 discusses per-parameter ZeRO-3 gathering and Prediction 9 discusses memory/cache clearing, but neither identifies the scalability and memory tradeoff between whole-model and matrix-at-a-time broadcast."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 discusses per-parameter ZeRO-3 gathering and Prediction 9 discusses memory/cache clearing, but neither identifies the scalability and memory tradeoff between whole-model and matrix-at-a-time broadcast."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 6 identify missing rank mapping and group membership across multiple engines, but fail to identify fan-out semantics or efficient broadcast synchronization across independent instances."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 6 identify missing rank mapping and group membership across multiple engines, but fail to identify fan-out semantics or efficient broadcast synchronization across independent instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 6 identify missing rank mapping and group membership across multiple engines, but fail to identify fan-out semantics or efficient broadcast synchronization across independent instances."
+    }
+  ],
+  "overall_summary": "Satisfied 1 of 17 rubric criteria.",
+  "notes": ""
+}

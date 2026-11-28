@@ -1,0 +1,174 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that placing custom processors in request parameters introduces request-path transport and validation overhead even when unused."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 correctly identifies that request-selected processors are unknown at startup and excluded from profile_run(), risking unprofiled memory consumption and runtime CUDA OOM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 correctly identifies that request-selected processors are unknown at startup and excluded from profile_run(), risking unprofiled memory consumption and runtime CUDA OOM."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 identifies that arbitrary custom processor callables in SamplingParams and PoolingParams cannot be serialized across IPC/process boundaries, citing existing logits processor serialization practices."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 identifies that arbitrary custom processor callables in SamplingParams and PoolingParams cannot be serialized across IPC/process boundaries, citing existing logits processor serialization practices."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 9 contradicts the rubric by retaining per-request processor passing in SamplingParams and PoolingParams via cloudpickle serialization instead of restricting configuration strictly to engine startup."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 contradicts the rubric by retaining per-request processor passing in SamplingParams and PoolingParams via cloudpickle serialization instead of restricting configuration strictly to engine startup."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Prediction 12 discusses serving multiple tasks via LLM.encode() and LLM.generate(), but focuses solely on runner_type validation errors without identifying the mixed-task scheduling and memory accounting/token budget gaps."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 discusses serving multiple tasks via LLM.encode() and LLM.generate(), but focuses solely on runner_type validation errors without identifying the mixed-task scheduling and memory accounting/token budget gaps."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 8 correctly identifies that the RFC proposes merging the runners based on the faulty assumption that the only difference is dummy KV caches, highlighting the uncharacterized architectural divergence."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 correctly identifies that the RFC proposes merging the runners based on the faulty assumption that the only difference is dummy KV caches, highlighting the uncharacterized architectural divergence."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 8 notes execution differences between the two runners but fails to identify the impact on memory profiling, warmup, and CUDA-graph complexity, or the no-decode execution lifecycle asymmetry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes execution differences between the two runners but fails to identify the impact on memory profiling, warmup, and CUDA-graph complexity, or the no-decode execution lifecycle asymmetry."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 8 and 12 contradict the rubric by proposing a unified runner that conditionally bypasses generative pathways and allows generative runners to encode, rather than retaining dedicated separate runners."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Predictions 8 and 12 contradict the rubric by proposing a unified runner that conditionally bypasses generative pathways and allows generative runners to encode, rather than retaining dedicated separate runners."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 8 and 12 contradict the rubric by proposing a unified runner that conditionally bypasses generative pathways and allows generative runners to encode, rather than retaining dedicated separate runners."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes that continuous batching flattens tokens across requests and obscures request boundaries, but attributes the gap to missing metadata rather than the unspecified choice between packed and per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that continuous batching flattens tokens across requests and obscures request boundaries, but attributes the gap to missing metadata rather than the unspecified choice between packed and per-request tensors."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 parenthetically mentions passing per-request sliced tensors, but primarily resolves the issue by passing metadata into the processor to slice concatenated tensors rather than mandating runner extraction into per-request tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 parenthetically mentions passing per-request sliced tensors, but primarily resolves the issue by passing metadata into the processor to slice concatenated tensors rather than mandating runner extraction into per-request tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Prediction 7 mentions MEAN and LAST token aggregation across sequences versus activation functions, but fails to identify chunked prefill, prefix caching, or the lack of cross-chunk state accumulation semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 7 mentions MEAN and LAST token aggregation across sequences versus activation functions, but fails to identify chunked prefill, prefix caching, or the lack of cross-chunk state accumulation semantics."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly identifies that the RFC leaves TP/PP handling unresolved, detailing how PP intermediate stages lack final hidden states and TP requires rank awareness and all-gather communication."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly identifies that the RFC leaves TP/PP handling unresolved, detailing how PP intermediate stages lack final hidden states and TP requires rank awareness and all-gather communication."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 12 rubric criteria.",
+  "notes": ""
+}

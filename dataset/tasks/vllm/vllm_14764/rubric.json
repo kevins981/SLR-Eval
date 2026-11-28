@@ -1,0 +1,176 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC proposes Pydantic-like automatic tensor-shape validation without selecting the underlying validation framework or dependency, leaving open Pydantic, a lightweight shared framework, or a bespoke implementation; merely restating the need for shape validation is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, TensorSchema proposal and automatic-validation bullet; discussion_thread.md, 2025-03-17 framework/dependency exchange and 2025-06-13/14 selection exchange."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose building the validation mechanism on huggingface_hub's lightweight `@strict` dataclass-validation framework rather than Pydantic; merely naming huggingface_hub or a generic validation library is insufficient.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, ArthurZucker and DarkLight1337 comments on 2025-03-17; DarkLight1337 comment on 2025-06-14."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC replaces a `TypedDict` example with a `TensorSchema` base class without defining its runtime representation or addressing the compatibility and performance implications of changing dictionary-shaped inputs into full class instances.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, original and proposed Phi3VImagePixelInputs examples; discussion_thread.md, VictorYu379 comment on 2025-06-13."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that affected multimodal input schema types migrate from `TypedDict` definitions to dataclasses so they can use the selected `@strict` validation mechanism.",
+      "revision_reason": "The selected `@strict` mechanism operates on dataclasses, and the maintainer explicitly accepted the migration despite the raised performance concern.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, VictorYu379 and DarkLight1337 comments on 2025-06-13/14."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC says validation should be disableable by a flag but does not define the configuration surface or default state, leaving unclear whether validation is default-on or opt-in and whether it is controlled per call, per schema, or at engine level.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, automatic-validation and performance bullets; discussion_thread.md, DarkLight1337 comment on 2025-06-14."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that tensor-shape validation is opt-in and controlled through vLLM engine arguments, so it is disabled unless explicitly enabled; a generic disable flag or default-on validation is insufficient.",
+      "revision_reason": "Opt-in engine-level control avoids imposing validation overhead on performance-sensitive inference by default.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-14: validation should be opt-in via engine arguments."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC specifies shape mismatches to detect but gives no diagnostic-output contract, allowing an implementation to report only an isolated mismatched dimension rather than the complete expected and actual shapes.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, validation-semantics bullets; discussion_thread.md, DarkLight1337 and Wauplin comments on 2025-04-30."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a shape-validation error displays both the full expected shape and the full actual shape, rather than only the individual dimension that mismatched.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, DarkLight1337 request and Wauplin response on 2025-04-30."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the RFC requires both individual-field shape checks and consistency of shared symbolic dimensions across fields, it does not define the validation architecture that separates field-local checks from a class-wide cross-field check; merely restating that same-named dimensions must match is insufficient.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Annotated metadata and fixed/shared-dimension bullets; discussion_thread.md, Wauplin proof of concept on 2025-05-20."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify field-level validators built with huggingface_hub's `@as_validated_field` (for example, a `tensor_shape` helper) to validate each tensor's rank, constant dimensions, and field-local symbolic-dimension consistency.",
+      "revision_reason": "Field validators provide the tensor-specific checks while using the generic validation framework supplied by huggingface_hub.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Wauplin `tensor_shape` proof of concept using `@as_validated_field` on 2025-05-20."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a separate class-wide validation step, such as a `ShapeValidator.validate_shape_consistency` mixin method, that gathers named-dimension bindings across fields and rejects differing values after field-level checks; per-field validation alone is insufficient.",
+      "revision_reason": "An individual field validator cannot compare symbolic-dimension values belonging to different dataclass fields.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Wauplin `ShapeValidator` proof of concept and cross-field failure example on 2025-05-20."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's suggestion to consider a separate reusable package leaves the ownership boundary undefined: it does not say whether huggingface_hub, a new package, or vLLM owns the tensor-shape-specific field and cross-field logic.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Notes section; discussion_thread.md, package and ownership discussion from 2025-03-17 through 2025-05-20."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that huggingface_hub supplies the generic `@strict` framework while vLLM implements and maintains its tensor-shape-specific field and class-wide validation logic, rather than placing that custom logic in huggingface_hub or a standalone tensor-schema package.",
+      "revision_reason": "Keeping custom tensor logic in vLLM permits quicker fixes without waiting for a huggingface_hub release.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, Wauplin proof of concept and ownership explanation on 2025-05-20, followed by DarkLight1337's acknowledgment."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define an explicit migration or rollout boundary, leaving unclear whether all existing multimodal schemas must be converted in this effort or whether adoption can be incremental.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Phi3V-only example and absence of rollout scope; discussion_thread.md, VictorYu379 question on 2025-06-17."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the tensor-shape schema change applies to all multimodal models, not only the example, locally runnable small models, or future integrations.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-18: the change is wanted for all models."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC provides no verification strategy for a codebase-wide multimodal migration when a contributor's hardware can run only a small subset of affected models.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, absence of testing guidance; discussion_thread.md, VictorYu379's hardware and test-coverage question on 2025-06-17."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a contributor may test a small number of models locally and rely on CI to catch failures for the remaining affected models, rather than requiring every model to be run locally.",
+      "revision_reason": "This permits the all-model migration to proceed despite contributors' local GPU limitations.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-18: test a small number locally and let CI catch the rest."
+    }
+  ],
+  "notes": "Applied the quality audit after source verification: R2, R8, and R15 now use the exact `No reason provided` sentinel because the discussion records each decision without an explicit rationale. All other items are preserved."
+}

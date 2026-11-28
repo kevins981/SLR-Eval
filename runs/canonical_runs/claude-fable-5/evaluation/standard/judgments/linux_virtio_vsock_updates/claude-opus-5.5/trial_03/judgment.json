@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions assume the skb->len term is being dropped and criticise the remaining expression. None clearly states that the redundant subtraction itself is the arithmetic error that miscounts credit for SEQPACKET."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions assume the skb->len term is being dropped and criticise the remaining expression. None clearly states that the redundant subtraction itself is the arithmetic error that miscounts credit for SEQPACKET."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions assume the skb->len term is being dropped and criticise the remaining expression. None clearly states that the redundant subtraction itself is the arithmetic error that miscounts credit for SEQPACKET."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "States that accounting based on skb head/data/len is fragile because skb_pull on partial reads mutates that state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that accounting based on skb head/data/len is fragile because skb_pull on partial reads mutates that state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 length instead of the sk_buff, separating credit accounting from skb geometry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes changing both inc_rx_pkt and dec_rx_pkt to take an explicit u32 length instead of the sk_buff, separating credit accounting from skb geometry."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Says callers should pass the payload length from the virtio header to the explicit-length helpers. This covers the enqueue increment."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says callers should pass the payload length from the virtio header to the explicit-length helpers. This covers the enqueue increment."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Allows either hdr->len or 'exact bytes being accounted'. Never says the stream-empty path must pass the header length, or that the final read's byte count is insufficient."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Allows either hdr->len or 'exact bytes being accounted'. Never says the stream-empty path must pass the header length, or that the final read's byte count is insufficient."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Allows either hdr->len or 'exact bytes being accounted'. Never says the stream-empty path must pass the header length, or that the final read's byte count is insufficient."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that SEQPACKET skbs are freed right after one dequeue with an arbitrary leftover length. Credit must cover the full length, or receive space leaks and credit is never returned."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that SEQPACKET skbs are freed right after one dequeue with an arbitrary leftover length. Credit must cover the full length, or receive space leaks and credit is never returned."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that SEQPACKET skbs are freed right after one dequeue with an arbitrary leftover length. Credit must cover the full length, or receive space leaks and credit is never returned."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that SEQPACKET skbs are freed right after one dequeue with an arbitrary leftover length. Credit must cover the full length, or receive space leaks and credit is never returned."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies pkt_len = le32_to_cpu(hdr->len), passed to dec_rx_pkt on the common path before kfree_skb, regardless of whether the copy succeeds."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies pkt_len = le32_to_cpu(hdr->len), passed to dec_rx_pkt on the common path before kfree_skb, regardless of whether the copy succeeds."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies pkt_len = le32_to_cpu(hdr->len), passed to dec_rx_pkt on the common path before kfree_skb, regardless of whether the copy succeeds."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Calls the whole-buffer skb_pull an accounting workaround that mutates state needlessly, since the SEQPACKET skb is freed immediately."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Calls the whole-buffer skb_pull an accounting workaround that mutates state needlessly, since the SEQPACKET skb is freed immediately."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Says skb_pull calls that exist only for accounting should be removed, with credit handled by an explicit pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says skb_pull calls that exist only for accounting should be removed, with credit handled by an explicit pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that SOCK_STREAM drops the skb when memcpy_to_msg fails, losing stream data and desynchronising credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that SOCK_STREAM drops the skb when memcpy_to_msg fails, losing stream data and desynchronising credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes peek and unlink after a successful copy, or re-queueing, rather than unlinking only once skb->len reaches zero. It does not make the retention stream-specific."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes peek and unlink after a successful copy, or re-queueing, rather than unlinking only once skb->len reaches zero. It does not make the retention stream-specific."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Criticises the reproducer's reliance on pr_emerg kernel logging and requires detection through user-visible behaviour instead."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Criticises the reproducer's reliance on pr_emerg kernel logging and requires detection through user-visible behaviour instead."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes a stream invalid-buffer test with a successful later read, but expects EFAULT rather than ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a stream invalid-buffer test with a successful later read, but expects EFAULT rather than ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Includes a SEQPACKET invalid-buffer test, but omits the ENOMEM check and the MSG_DONTWAIT read returning EAGAIN that confirms the message was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Includes a SEQPACKET invalid-buffer test, but omits the ENOMEM check and the MSG_DONTWAIT read returning EAGAIN that confirms the message was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,206 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the redundant skb->len subtraction and explains that mixing consumed and remaining payload can produce a negative credit decrement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the redundant skb->len subtraction and explains that mixing consumed and remaining payload can produce a negative credit decrement."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Explains how skb_pull() changes the accounting inputs and creates ordering sensitivity, but identifies a missing invariant rather than the fundamental fragility of reconstructing credit from mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explains how skb_pull() changes the accounting inputs and creates ordering sensitivity, but identifies a missing invariant rather than the fundamental fragility of reconstructing credit from mutable skb state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Explicitly retains credit reconstruction from skb_headroom() after pulls instead of changing both helpers to accept and use an explicit u32 payload length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly retains credit reconstruction from skb_headroom() after pulls instead of changing both helpers to accept and use an explicit u32 payload length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Requires stream credit release when the skb becomes empty, but does not specify passing the original full payload length from the virtio header."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires stream credit release when the skb becomes empty, but does not specify passing the original full payload length from the virtio header."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that seqpacket dequeue discards fragments even after incomplete copying and that accounting only pulled bytes leaves discarded payload charged against receive credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that seqpacket dequeue discards fragments even after incomplete copying and that accounting only pulled bytes leaves discarded payload charged against receive credit."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes pulling remaining payload and deriving credit from the resulting skb state, rather than passing header-derived pkt_len for every freed skb regardless of copy outcome."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Proposes pulling remaining payload and deriving credit from the resulting skb state, rather than passing header-derived pkt_len for every freed skb regardless of copy outcome."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes pulling remaining payload and deriving credit from the resulting skb state, rather than passing header-derived pkt_len for every freed skb regardless of copy outcome."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Treats whole-payload pulling as necessary to establish accounting state rather than identifying it as unnecessary mutation once explicit header-length accounting is used."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Treats whole-payload pulling as necessary to establish accounting state rather than identifying it as unnecessary mutation once explicit header-length accounting is used."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Treats whole-payload pulling as necessary to establish accounting state rather than identifying it as unnecessary mutation once explicit header-length accounting is used."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prescribes pulling remaining seqpacket payload before disposal, directly conflicting with removing the existing pull without replacement pointer manipulation for accounting."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prescribes pulling remaining seqpacket payload before disposal, directly conflicting with removing the existing pull without replacement pointer manipulation for accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prescribes pulling remaining seqpacket payload before disposal, directly conflicting with removing the existing pull without replacement pointer manipulation for accounting."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Discusses hypothetical stream data loss if the seqpacket pull-all proposal were generalized, but does not identify the original stream dequeue/free behavior on memcpy_to_msg() failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses hypothetical stream data loss if the seqpacket pull-all proposal were generalized, but does not identify the original stream dequeue/free behavior on memcpy_to_msg() failure."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "States stream retention and credit release only upon exhaustion, but does not prescribe skb_peek(), preservation on copy failure, and __skb_unlink() only when empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States stream retention and credit release only upon exhaustion, but does not prescribe skb_peek(), preservation on copy failure, and __skb_unlink() only when empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly identifies that the reproducer lacks a self-checking regression oracle and depends on manually observed pr_emerg() output."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly identifies that the reproducer lacks a self-checking regression oracle and depends on manually observed pr_emerg() output."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision proposes an automated stream invalid-buffer test requiring ENOMEM followed by successful retrieval of the previously queued data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an automated seqpacket invalid-buffer failure test, but omits ENOMEM and checks a subsequent record instead of requiring MSG_DONTWAIT to return -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an automated seqpacket invalid-buffer failure test, but omits ENOMEM and checks a subsequent record instead of requiring MSG_DONTWAIT to return -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,556 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's axis/factor split, reorder, and merge notation cannot express general index mappings, including CUDA shared-memory permutations whose coordinates use XOR or precedence between pieces of one logical index.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:59-115; discussion_thread.md:25-50"
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a function from logical indices to transformed indices, represented with TIR expressions and ultimately an IndexMap, as the primary layout representation; the split/reorder notation may remain only as an alternate input form.",
+      "revision_reason": "A functional index map can express required nontrivial arithmetic layouts that the tuple notation cannot.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:31-52,62-70,262-264"
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC provides only positional split/reorder arguments and therefore does not define the argument convention for the later-required general mapping callable, including whether logical indices should be passed as one list or as separate arguments.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:59-82; discussion_thread.md:68-72,303-329"
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the user-facing layout callable accepts logical indices as separate named positional arguments, such as lambda n, h, w, c, rather than one list-valued logical_axes argument.",
+      "revision_reason": "This matches te.compute and avoids an unnecessarily different callable convention.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:68-72,303-329"
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that a general mapping function lacks a settled legality and validation contract, including whether mappings must be affine or injective and how collisions such as (i,j) to (i+j) are checked.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion adopts functional mappings but selects no concrete affine, injectivity, bounds, invertibility, or collision-validation policy.",
+      "evidence": "discussion_thread.md:31,40-50"
+    },
+    {
+      "rubric_id": "R6a",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define contiguity requirements for vectorization when logical and transformed layouts differ.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:306-315; discussion_thread.md:74-88"
+    },
+    {
+      "rubric_id": "R6b",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define multidimensional vector-index semantics for vectorization when logical and transformed layouts differ.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:306-315; discussion_thread.md:74-88"
+    },
+    {
+      "rubric_id": "R6c",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define the representation of vector loads and stores (vector accesses) when logical and transformed layouts differ.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:306-315; discussion_thread.md:74-88"
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that initially supported vectorized lanes are contiguous in both logical and transformed physical layouts, rather than silently scalarizing a noncontiguous vectorize directive.",
+      "revision_reason": "Silent fallback would unexpectedly ignore an explicit vectorization request.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:84-88"
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that each supported logical-layout and transformed-layout vector load or store is represented by a Ramp with stride equal to 1.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:84-87"
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that RampNode remains compiler-internal: users express a buffer access inside a vectorized loop, and tir.transform.VectorizeLoop inserts the Ramp rather than users constructing Ramp indices in BufferLoad or BufferStore.",
+      "revision_reason": "Pass-inserted ramps preserve straightforward analysis of ordinary buffer indices and match prior lowering behavior.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:211-213"
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that set_physical_layout does not expose transformed axis handles, leaving no defined way to apply later TE schedule operations such as reorder or vectorize to the transformed layout.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:59-115,360-391; discussion_thread.md:94-99,305-337"
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that TE transform_layout returns an object representing the transformed tensor, whose .op.axis values are accepted by later schedule operations such as reorder and vectorize.",
+      "revision_reason": "Exposing transformed axes lets subsequent scheduling control loop order and memory access after the layout change.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:96-99,221-227,311-337,487-493"
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that scheduling a given transformed TE tensor uses either its transformed axes or its original logical axes as the axis domain, never a mixture of both.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:94-99"
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC names TensorIR FlattenBuffer but provides no TensorIR schedule primitive or API for selecting a target read or write buffer.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:121-127,214-223; discussion_thread.md:229-264"
+    },
+    {
+      "rubric_id": "R13b",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC provides no precise eager transformation semantics for TensorIR FlattenBuffer to transform a buffer and continue scheduling the result.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:121-127,214-223; discussion_thread.md:229-264"
+    },
+    {
+      "rubric_id": "R14a",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a TensorIR transform_layout schedule primitive that identifies the target by block, buffer index, and read/write role and accepts an IndexMap.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:229-264"
+    },
+    {
+      "rubric_id": "R14b",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that TensorIR transform_layout eagerly applies the IndexMap to every access of the target buffer, infers the transformed shape, and substitutes the transformed buffer so later schedule operations see it.",
+      "revision_reason": "Eager substitution makes the transformed buffer immediately available to later TensorIR schedule operations.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:153-157,204-207,229-264"
+    },
+    {
+      "rubric_id": "R15a",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves loop nest eligibility for automatic rewriting unsettled, including handling incomplete nests and cache or intermediate computations.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:360-391; discussion_thread.md:200-207"
+    },
+    {
+      "rubric_id": "R15b",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC leaves automatic loop rewriting unsettled when multiple buffers have conflicting layouts.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:360-391; discussion_thread.md:200-207"
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that TensorIR rewrites surrounding loops onto transformed axes only when the nested loops cover every buffer value and contain no extra computation such as cache read/write; otherwise accesses and shape are transformed but loops are not rewritten.",
+      "revision_reason": "Outside a complete computation-free loop nest, a general loop-axis rewrite is not well-defined.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:204-207"
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose applying TensorIR layout transformations before schedule primitives that alter loop structure when transformed loop axes are to be recovered.",
+      "revision_reason": "Applying the transform early preserves the recognizable complete loop nest required for loop rewriting.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:204-207"
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC couples general layout transformation with final physical-axis fusion even though eager index remapping and target-dependent flattening require different timing and structural information.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:138-154,200-223; discussion_thread.md:153-174,188-209"
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that general eager layout transformations are performed before other scheduling, separately from StorageFlatten or FlattenBuffer physical-axis fusion, which is performed after scheduling.",
+      "revision_reason": "Later schedules need the unflattened buffer structure, while eager index remapping exposes transformed structure for scheduling.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:188-209"
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not settle whether final physical-axis grouping may be inferred from properties such as storage scope or must be explicit, even though output rank alone does not determine the grouping.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:172-174,200-202"
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that exact physical-axis fusion groups are explicitly recorded with axis-separator locations rather than inferred from storage scope or desired output rank.",
+      "revision_reason": "A rank-4 to rank-2 conversion admits several equally plausible axis groupings.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:194,200-202"
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that PHYSICAL_AXIS_SEPARATOR conflates or leaves unclear physical grouping and schedule-loop axes, particularly whether transformed axes remain individually schedulable or are exposed only as fused handles.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:91-115; discussion_thread.md:125-150"
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that each non-separator result of the TE transform callable remains a separately exposed scheduling axis, while te.AXIS_SEPARATOR divides those axes into groups fused later into physical indices.",
+      "revision_reason": "This supports independent loop scheduling without requiring error-prone manual affine fusion.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:125-150"
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC introduces PHYSICAL_AXIS_SEPARATOR in the TE schedule API and axis_separators on BufferNode without explicitly defining whether the API marker is emitted into generated TIR or translated solely into buffer metadata.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:91-115,138-154; discussion_thread.md:125-140"
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that te.AXIS_SEPARATOR is only a TE schedule API marker: it is not retained as a BufferTransform element in generated TIR, and the grouping is instead recorded as buffer axis-separator metadata.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:125-140,188-194"
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that storing a general BufferTransform locally or as a single BufferNode state leaves where transformation state lives and how multiple transformations are ordered ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:50-52,111-119,159-194"
+    },
+    {
+      "rubric_id": "R27a",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that each buffer's ordered list of layout transformations is stored in global PrimFunc attributes so sequential composition has deterministic function-wide scope.",
+      "revision_reason": "A function-global definition makes the scope unambiguous and fixes the order of sequential transformations that might otherwise depend on traversal order.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:159-194"
+    },
+    {
+      "rubric_id": "R27b",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that each buffer's axis-separator locations are stored in global PrimFunc attributes for later consumption by StorageFlatten or FlattenBuffer.",
+      "revision_reason": "Flattening depends on information outside the buffer that is unavailable when layout transforms are defined, so its grouping metadata must remain available for the later flattening pass.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:188-194"
+    },
+    {
+      "rubric_id": "R28a",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that extending legacy Load/Store to N-dimensional indices while lowering BufferLoad/BufferStore into them creates overlapping access representations.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:121-127,163-195; discussion_thread.md:101-105,200-213"
+    },
+    {
+      "rubric_id": "R28b",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that extending legacy Load/Store to N-dimensional indices while lowering BufferLoad/BufferStore into them risks compatibility or feature parity, including vload/vstore behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:121-127,163-195; discussion_thread.md:101-105,200-213"
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose deprecating or removing legacy LoadNode and StoreNode in favor of retaining BufferLoad and BufferStore throughout all lowering stages as the uniform buffer-access representation.",
+      "revision_reason": "One representation accesses buffers uniformly regardless of lowering stage.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:101-105,200-211"
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Buffer convenience APIs are preserved during the migration: vload and vstore remain available and return flattened BufferLoad and BufferStore forms.",
+      "revision_reason": "The representation change must port existing access functionality rather than remove it.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:211"
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that passes which change buffer rank, such as InjectDoubleBuffer, conflict with an already-flattened physical rank or make static axis-separator positions stale.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:138-154,181-189; discussion_thread.md:211-215"
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G14",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that rank-changing passes run before flattening and update axis-separator offsets, or preserve rank and express their effect by resizing existing buffer extents.",
+      "revision_reason": "Either approach keeps later physical flattening and its grouping metadata consistent.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:211-215"
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the lifecycle of layout-transform annotations is unspecified, so retained annotations make it ambiguous whether a transformation has already been applied and can make validity or computation depend on pipeline position.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:200-213; discussion_thread.md:421-451"
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that consuming or lowering layout information removes an obvious backward provenance marker, while the RFC does not explain how a developer can determine which pass changed the layout or recover the logical view from lowered accesses.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:347-353,421-451"
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that an applied layout-transform annotation is consumed and removed rather than retained in transformed TIR as an ambiguous provenance marker.",
+      "revision_reason": "A retained applied annotation cannot distinguish an invalid pending transform from a valid already-transformed program and can make the represented computation ambiguous.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:421-451"
+    },
+    {
+      "rubric_id": "R36",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose debugging consumed layout transformations by forward inspection of IR before and after lowering passes, for example with tvm.ir.instrument, rather than retaining applied annotations in final TIR.",
+      "revision_reason": "Forward pass tracing also handles provenance for other lowering transformations without making final IR ambiguous.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:421-451"
+    },
+    {
+      "rubric_id": "R37",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that transformed and flattened address expressions can obscure the access pattern, creating readability or debuggability concerns regarding how the address was derived.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer suggests a dedicated type with extra codegen debug information, but the discussion neither accepts it nor establishes an alternative contract.",
+      "evidence": "discussion_thread.md:371-377"
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that buffer terminology is unsettled or ambiguous between dimension count, shape expressions, size, and extent ranges.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:344-358; discussion_thread.md:355-361,387-393,453-459"
+    },
+    {
+      "rubric_id": "R39",
+      "source_issue_id": "G17",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify rank for the number of buffer dimensions and shape for the N-dimensional array of dimension extents.",
+      "revision_reason": "These terms distinguish dimension count from the extent array and avoid overloaded size or Range extent terminology.",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:344-358; discussion_thread.md:355-361,453-459"
+    },
+    {
+      "rubric_id": "R40",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify whether transform_layout is required to support N-dimensional inputs for TOPI operators such as dense and batch_matmul when the underlying physical layout does not change.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:503-515"
+    },
+    {
+      "rubric_id": "R41a",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that transform_layout is not intrinsically required merely to express N-dimensional dense or batch_matmul when the underlying physical layout is unchanged, while noting that this conclusion does not resolve the separate TE bounds-inference limitation.",
+      "revision_reason": "Because the underlying physical layout is unchanged, these operators do not intrinsically require a layout transformation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:517-560"
+    },
+    {
+      "rubric_id": "R41b",
+      "source_issue_id": "G18",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose generalizing the compute definitions across batch dimensions and using Stage.fuse on batch axes as the direct schedule approach, while explicitly noting that this does not resolve the separate TE bounds-inference limitation reported in the discussion.",
+      "revision_reason": "The unchanged physical layout allows the schedule to generalize the computation and change loop iteration order with Stage.fuse.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:523-560"
+    },
+    {
+      "rubric_id": "R42",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explicitly state that buffer layout is independent of storage scope, leaving open whether an implementation might encode layouts in scope strings and thereby conflate element arrangement with memory location.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:138-154; discussion_thread.md:58-70"
+    },
+    {
+      "rubric_id": "R43",
+      "source_issue_id": "G19",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that storage scope and buffer layout remain orthogonal rather than using scope strings to define layout.",
+      "revision_reason": "Buffers in different locations but with the same arrangement should be transferable without an unnecessary relayout.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:58-70"
+    },
+    {
+      "rubric_id": "R44",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that, although the RFC provides local backward-compatible defaults that reproduce prior behavior, it does not elevate these statements into a clear end-to-end opt-in or backward-compatibility invariant guaranteeing that existing TE and TIR schedules retain their memory-access patterns unless transform_layout or a TIR layout annotation is explicitly used.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md:59-67,141-154; discussion_thread.md:379-385,495-501"
+    },
+    {
+      "rubric_id": "R45",
+      "source_issue_id": "G20",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that default TE and TIR behavior remains unchanged and memory access patterns differ only through explicit Schedule.transform_layout use or TIR layout-transform annotations.",
+      "revision_reason": "The new mechanism is opt-in and must not silently alter existing schedules.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md:495-501"
+    },
+    {
+      "rubric_id": "R46",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the discussion leaves unanswered whether TensorIR should also provide step-by-step buffer-axis primitives such as split_for_buffer and reorder_for_buffer alongside integrated transform_layout.",
+      "revision_reason": "",
+      "unresolved_reason": "The integrated TensorIR primitive is described, but the request for complementary step-by-step primitives receives no decision.",
+      "evidence": "discussion_thread.md:229-264"
+    },
+    {
+      "rubric_id": "R47",
+      "source_issue_id": "G22",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC and discussion contain scattered migration constraints for some lowering passes but do not provide the requested consolidated action or future-work plan for existing passes and target-specific code generators.",
+      "revision_reason": "",
+      "unresolved_reason": "Some pass-migration constraints are stated, but the requested consolidated plan for all affected existing passes and target-specific code generators remains absent.",
+      "evidence": "initial_rfc.md:181-189; discussion_thread.md:211-215,562-568"
+    }
+  ],
+  "notes": "Applied the quality audit's source-verified wording repairs and split the independently judgeable TensorIR primitive, PrimFunc metadata, and N-dimensional operator decisions; unsupported revision rationales were replaced with exactly 'No reason provided'."
+}

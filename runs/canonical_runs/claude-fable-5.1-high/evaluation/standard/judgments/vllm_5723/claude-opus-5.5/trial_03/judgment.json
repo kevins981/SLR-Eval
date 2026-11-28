@@ -1,0 +1,236 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 12 notes the full unsharded tensor that each worker slices, and prediction 2 covers group formation. Neither names the missing device placement or the temporary-receive-tensor data flow as the gap."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 12 notes the full unsharded tensor that each worker slices, and prediction 2 covers group formation. Neither names the missing device placement or the temporary-receive-tensor data flow as the gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 12 notes the full unsharded tensor that each worker slices, and prediction 2 covers group formation. Neither names the missing device placement or the temporary-receive-tensor data flow as the gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies HF-named full tensors received via broadcast into torch.empty(shape, dtype) buffers on each worker's device, then passed to model.load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies HF-named full tensors received via broadcast into torch.empty(shape, dtype) buffers on each worker's device, then passed to model.load_weights."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the trainer has its own DeepSpeed default group and that the RFC does not explain how a group spanning the trainer and vLLM workers is formed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the trainer has its own DeepSpeed default group and that the RFC does not explain how a group spanning the trainer and vLLM workers is formed."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the undefined name namespace (HF vs fused qkv_proj) and the undefined sharding semantics: who slices the full tensor for TP."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the undefined name namespace (HF vs fused qkv_proj) and the undefined sharding semantics: who slices the full tensor for TP."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "States that full unsharded tensors come from the trainer's rank 0. It does not explicitly allow parameter-at-a-time gathering to stay within memory, nor reject shard-to-shard mapping."
+        },
+        {
+          "prediction_id": 16,
+          "relationship": "PARTIAL",
+          "explanation": "States that full unsharded tensors come from the trainer's rank 0. It does not explicitly allow parameter-at-a-time gathering to stay within memory, nor reject shard-to-shard mapping."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that full unsharded tensors come from the trainer's rank 0. It does not explicitly allow parameter-at-a-time gathering to stay within memory, nor reject shard-to-shard mapping."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Routes received tensors through model.load_weights, whose weight_loader performs TP slicing and fused-weight mapping, reusing the existing loader contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Routes received tensors through model.load_weights, whose weight_loader performs TP slicing and fused-weight mapping, reusing the existing loader contract."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Covers the base-weight sync failing when LoRA is enabled, not a missing contract for updating or hot-swapping LoRA adapter weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers the base-weight sync failing when LoRA is enabled, not a missing contract for updating or hot-swapping LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint/disk alternative or the direct-transfer versus checkpoint tradeoff."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that disk/checkpoint loading is secondary to in-memory NCCL transfer."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL hang or the Cuda failure 'invalid argument' in vLLM/DeepSpeed interop."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Raises NCCL hard-coding as a hardware-scope issue with a gloo backend option. It does not identify missing NCCL prerequisites, diagnostics, or fallback behavior for failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Raises NCCL hard-coding as a hardware-scope issue with a gloo backend option. It does not identify missing NCCL prerequisites, diagnostics, or fallback behavior for failures."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC never says whether the API is exposed via offline LLM, AsyncLLMEngine, or the OpenAI server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC never says whether the API is exposed via offline LLM, AsyncLLMEngine, or the OpenAI server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "SUPPORTS",
+          "explanation": "Scopes the API to the offline LLM/LLMEngine and explicitly defers HTTP/async exposure to future work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Scopes the API to the offline LLM/LLMEngine and explicitly defers HTTP/async exposure to future work."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Questions whether RL-specific sync belongs in vLLM core or whether vLLM should expose only generic primitives that external frameworks build on."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Questions whether RL-specific sync belongs in vLLM core or whether vLLM should expose only generic primitives that external frameworks build on."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Notes that per-parameter sync is slow and that receive buffers use memory. It omits the whole-model gathering OOM risk versus matrix-at-a-time slowness tradeoff and the need for a policy."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "PARTIAL",
+          "explanation": "Notes that per-parameter sync is slow and that receive buffers use memory. It omits the whole-model gathering OOM risk versus matrix-at-a-time slowness tradeoff and the need for a policy."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that per-parameter sync is slow and that receive buffers use memory. It omits the whole-model gathering OOM risk versus matrix-at-a-time slowness tradeoff and the need for a policy."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies undefined rank assignment, world_size, and fan-out across multiple engines, each with its own TP workers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies undefined rank assignment, world_size, and fan-out across multiple engines, each with its own TP workers."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 17 rubric criteria.",
+  "notes": ""
+}

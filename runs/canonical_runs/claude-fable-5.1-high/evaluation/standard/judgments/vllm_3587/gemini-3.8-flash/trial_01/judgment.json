@@ -1,0 +1,331 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "RELATED",
+          "explanation": "Prediction 15 identifies missing tensor-parallel and pipeline-parallel sub-groups, but does not identify the lack of ownership assignment for multiple communicators in advanced patterns such as prefill disaggregation or inter-group communication."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 identifies missing tensor-parallel and pipeline-parallel sub-groups, but does not identify the lack of ownership assignment for multiple communicators in advanced patterns such as prefill disaggregation or inter-group communication."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 15 proposes modifying the Coordinator interface to add new_group rather than keeping interfaces unchanged, and fails to specify that DistributedWorker creates communicators for multiple communication groups."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 proposes modifying the Coordinator interface to add new_group rather than keeping interfaces unchanged, and fails to specify that DistributedWorker creates communicators for multiple communication groups."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the omission of worker-wide initialization and execution APIs such as init_model, init_communicator, and run_model, or the resulting ambiguity in Launcher versus Coordinator ownership."
+    },
+    {
+      "rubric_id": "R4a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a DistributedWorker abstraction with worker lifecycle APIs such as init_model and run_model."
+    },
+    {
+      "rubric_id": "R4b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that DistributedWorker default construction creates a Coordinator first and then creates a Communicator from that Coordinator."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that each engine has one Launcher that launches a set of DistributedWorker instances and invokes init_model on each worker."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 addresses control-plane metadata versus tensor traffic, but does not identify the ambiguity between Coordinator.broadcast and Communicator.broadcast regarding roles, payload sizes, or required versus optional status."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 addresses control-plane metadata versus tensor traffic, but does not identify the ambiguity between Coordinator.broadcast and Communicator.broadcast regarding roles, payload sizes, or required versus optional status."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 8 discuss Communicator collectives and metadata broadcast, but do not specify tiny control-plane broadcast payloads (~128B) versus large tensor payloads (~100MB) or optional Communicator.broadcast."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Predictions 2 and 8 discuss Communicator collectives and metadata broadcast, but do not specify tiny control-plane broadcast payloads (~128B) versus large tensor payloads (~100MB) or optional Communicator.broadcast."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 8 discuss Communicator collectives and metadata broadcast, but do not specify tiny control-plane broadcast payloads (~128B) versus large tensor payloads (~100MB) or optional Communicator.broadcast."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 18,
+          "relationship": "RELATED",
+          "explanation": "Prediction 18 questions whether broadcast works before device initialization, but does not identify whether Coordinator.broadcast delegates to the device Communicator or creates a reversed initialization dependency."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 18 questions whether broadcast works before device initialization, but does not identify whether Coordinator.broadcast delegates to the device Communicator or creates a reversed initialization dependency."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 18 specify that Coordinator uses a dedicated CPU/Gloo group independently before device/Communicator initialization, and that Communicator depends on Coordinator.broadcast for bootstrap token distribution."
+        },
+        {
+          "prediction_id": 18,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 18 specify that Coordinator uses a dedicated CPU/Gloo group independently before device/Communicator initialization, and that Communicator depends on Coordinator.broadcast for bootstrap token distribution."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 18 specify that Coordinator uses a dedicated CPU/Gloo group independently before device/Communicator initialization, and that Communicator depends on Coordinator.broadcast for bootstrap token distribution."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes that the RFC is unclear on coexistence of gloo and nccl, but does not identify the lack of justification against group reuse or concerns about complexity and exposed ports."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that the RFC is unclear on coexistence of gloo and nccl, but does not identify the lack of justification against group reuse or concerns about complexity and exposed ports."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly states that vLLM initializes a default device world group with NCCL for tensor collectives and an additional CPU world group with Gloo for Coordinator primitives."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly states that vLLM initializes a default device world group with NCCL for tensor collectives and an additional CPU world group with Gloo for Coordinator primitives."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 proposes creating both process groups, but does not state that creating the second process group is cheap because it organizes existing processes rather than launching new ones."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes creating both process groups, but does not state that creating the second process group is cheap because it organizes existing processes rather than launching new ones."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that launch_id is narrower than its instance-wide role in distinguishing concurrent engines or non-launch artifacts such as logging."
+    },
+    {
+      "rubric_id": "R13a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes renaming launch_id to instance_id."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 5 identifies that hashing launch_id to a port and incrementing is racy, but focuses on intra-run master/worker rendezvous rather than resolving unique endpoint allocation across concurrent instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 identifies that hashing launch_id to a port and incrementing is racy, but focuses on intra-run master/worker rendezvous rather than resolving unique endpoint allocation across concurrent instances."
+    },
+    {
+      "rubric_id": "R15a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing single/multiple-engine by single/multiple-node support matrix."
+    },
+    {
+      "rubric_id": "R15b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies that multi-node launch fails to distinguish Ray-managed multi-node behavior from torchrun or MPI launchers."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that the design must cover the Cartesian product of single/multiple engines and single/multiple nodes."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that the currently supported single-engine multi-node mode is a Ray-managed cluster running the API server on one node."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 discusses local_rank under Ray, but does not address GPU resource ownership, sharing, isolation across topologies, or cross-engine GPU/node overlap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 discusses local_rank under Ray, but does not address GPU resource ownership, sharing, isolation across topologies, or cross-engine GPU/node overlap."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 focuses on Ray rewriting per-actor CUDA_VISIBLE_DEVICES, not on defining how user-set CUDA_VISIBLE_DEVICES constrains device allocation and visibility across engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 focuses on Ray rewriting per-actor CUDA_VISIBLE_DEVICES, not on defining how user-set CUDA_VISIBLE_DEVICES constrains device allocation and visibility across engines."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that every vLLM engine requires at least one GPU."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that a GPU cannot be shared by two vLLM engines."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Prediction 11 proposes guaranteeing identical device visibility per node for Ray, rather than specifying that vLLM respects user-set CUDA_VISIBLE_DEVICES for disjoint sets across multiple engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 11 proposes guaranteeing identical device visibility per node for Ray, rather than specifying that vLLM respects user-set CUDA_VISIBLE_DEVICES for disjoint sets across multiple engines."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that multiple engines spanning multiple nodes must receive non-overlapping whole nodes without node overlap."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 10 identifies that the RFC does not specify where custom all-reduce fits or its fallback, but omits adapter ownership and compatibility with the raw-pointer allreduce interface."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 identifies that the RFC does not specify where custom all-reduce fits or its fallback, but omits adapter ownership and compatibility with the raw-pointer allreduce interface."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 identifies that passing metadata via env vars versus serialization leaves thread-level inference unresolved, but omits that environment variables cannot represent distinct thread ranks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 identifies that passing metadata via env vars versus serialization leaves thread-level inference unresolved, but omits that environment variables cannot represent distinct thread ranks."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 28 rubric criteria.",
+  "notes": ""
+}

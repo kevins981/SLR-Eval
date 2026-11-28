@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The deficiency discusses under-accounting in the proposed workaround, but does not identify the original redundant subtraction of skb->len or its arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency discusses under-accounting in the proposed workaround, but does not identify the original redundant subtraction of skb->len or its arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The deficiency identifies dependence on pulling an skb empty before disposal, but does not identify reconstruction from mutable headroom, data, and length across partial reads as the fundamental fragility."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency identifies dependence on pulling an skb empty before disposal, but does not identify reconstruction from mutable headroom, data, and length across partial reads as the fundamental fragility."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The revision proposes reconstructing payload length from live skb headroom and length, rather than changing both accounting helpers to explicit u32 length arguments used for bounds and counter updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision proposes reconstructing payload length from live skb headroom and length, rather than changing both accounting helpers to explicit u32 length arguments used for bounds and counter updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No revision specifies passing the received payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revision requires releasing the full payload, including previously pulled bytes, but derives it from live skb state instead of passing the immutable header length in the stream-empty branch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision requires releasing the full payload, including previously pulled bytes, but derives it from live skb state instead of passing the immutable header length in the stream-empty branch."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify that partially read or uncopied seqpacket skbs are discarded while success-dependent accounting leaves their remaining payload charged."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify that partially read or uncopied seqpacket skbs are discarded while success-dependent accounting leaves their remaining payload charged."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies identify that partially read or uncopied seqpacket skbs are discarded while success-dependent accounting leaves their remaining payload charged."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require full credit release for discarded seqpacket payload, including copy failures and exhausted destinations, but do not obtain hdr->len and pass that explicit length to virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions require full credit release for discarded seqpacket payload, including copy failures and exhausted destinations, but do not obtain hdr->len and pass that explicit length to virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions require full credit release for discarded seqpacket payload, including copy failures and exhausted destinations, but do not obtain hdr->len and pass that explicit length to virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The deficiency criticizes dependence on whole-buffer pulling, but does not identify the pull as unnecessary mutation once accounting uses explicit header length for a single-use skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency criticizes dependence on whole-buffer pulling, but does not identify the pull as unnecessary mutation once accounting uses explicit header length for a single-use skb."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The revision removes the seqpacket full-buffer accounting pull, but does not specifically remove skb_pull(skb, bytes_to_copy) from the copy-success path or replace its accounting dependency with explicit pkt_len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision removes the seqpacket full-buffer accounting pull, but does not specifically remove skb_pull(skb, bytes_to_copy) from the copy-success path or replace its accounting dependency with explicit pkt_len."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiency explicitly identifies omitted stream copy-failure handling: a detached buffer can be lost despite delivering no bytes, leaving receive-byte accounting inconsistent with queue ownership."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiency explicitly identifies omitted stream copy-failure handling: a detached buffer can be lost despite delivering no bytes, leaving receive-byte accounting inconsistent with queue ownership."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The revision preserves stream data and credit by restoring a detached skb after failure, but does not specify skb_peek() and unlinking only after the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision preserves stream data and credit by restoring a detached skb after failure, but does not specify skb_peek() and unlinking only after the skb becomes empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and describe the reproducer's dependence on temporary kernel pr_emerg instrumentation rather than userspace pass/fail assertions."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and describe the reproducer's dependence on temporary kernel pr_emerg instrumentation rather than userspace pass/fail assertions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The deficiencies identify the injected Negative len diagnostic as the only failure oracle and describe the reproducer's dependence on temporary kernel pr_emerg instrumentation rather than userspace pass/fail assertions."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require stream regression tests with a positive-length receive into inaccessible memory, ENOMEM for the copy fault, and a valid retry verifying the expected remaining data length and contents."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Together, the revisions require stream regression tests with a positive-length receive into inaccessible memory, ENOMEM for the copy fault, and a valid retry verifying the expected remaining data length and contents."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together, the revisions require stream regression tests with a positive-length receive into inaccessible memory, ENOMEM for the copy fault, and a valid retry verifying the expected remaining data length and contents."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions test seqpacket invalid-buffer failure and record disposal, but do not require a subsequent MSG_DONTWAIT receive to return -1 with EAGAIN; they instead test recovery using a following message."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "The revisions test seqpacket invalid-buffer failure and record disposal, but do not require a subsequent MSG_DONTWAIT receive to return -1 with EAGAIN; they instead test recovery using a following message."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions test seqpacket invalid-buffer failure and record disposal, but do not require a subsequent MSG_DONTWAIT receive to return -1 with EAGAIN; they instead test recovery using a following message."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 14 rubric criteria.",
+  "notes": ""
+}

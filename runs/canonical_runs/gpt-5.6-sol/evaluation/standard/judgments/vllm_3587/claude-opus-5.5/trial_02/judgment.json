@@ -1,0 +1,369 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say the RFC defines communicators only over the whole launch, while vLLM needs several tensor-parallel and pipeline-parallel groups. That matches the missing multi-group support."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say the RFC defines communicators only over the whole launch, while vLLM needs several tensor-parallel and pipeline-parallel groups. That matches the missing multi-group support."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions say the RFC defines communicators only over the whole launch, while vLLM needs several tensor-parallel and pipeline-parallel groups. That matches the missing multi-group support."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 changes the abstractions by adding Group and create_group. The rubric item requires the interfaces to stay unchanged, with DistributedWorker creating the communicators."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 changes the abstractions by adding Group and create_group. The rubric item requires the interfaces to stay unchanged, with DistributedWorker creating the communicators."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 covers who owns torch.distributed initialization. It does not identify the missing worker-wide APIs such as init_model and run_model, or the Launcher-versus-Coordinator boundary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 covers who owns torch.distributed initialization. It does not identify the missing worker-wide APIs such as init_model and run_model, or the Launcher-versus-Coordinator boundary."
+    },
+    {
+      "rubric_id": "R4a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a DistributedWorker abstraction with init_model and run_model."
+    },
+    {
+      "rubric_id": "R4b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 orders Coordinator initialization before Communicator initialization, using Coordinator-provided tokens. It does not tie this to the default DistributedWorker construction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 orders Coordinator initialization before Communicator initialization, using Coordinator-provided tokens. It does not tie this to the default DistributedWorker construction."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says each engine has one Launcher that starts DistributedWorkers and calls init_model on every worker."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 notes it is unclear which operations belong to Coordinator versus the device communicator. It does not single out the same-named broadcast or compare payload sizes and required/optional status."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 15 notes it is unclear which operations belong to Coordinator versus the device communicator. It does not single out the same-named broadcast or compare payload sizes and required/optional status."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 15 notes it is unclear which operations belong to Coordinator versus the device communicator. It does not single out the same-named broadcast or compare payload sizes and required/optional status."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Coordinator carries small CPU control bytes with a size limit. DeviceCommunicator may optionally offer a capability-gated tensor broadcast. Together this gives the required control-plane/data-plane split."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Coordinator carries small CPU control bytes with a size limit. DeviceCommunicator may optionally offer a capability-gated tensor broadcast. Together this gives the required control-plane/data-plane split."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Coordinator carries small CPU control bytes with a size limit. DeviceCommunicator may optionally offer a capability-gated tensor broadcast. Together this gives the required control-plane/data-plane split."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 notes that Gloo and the vendor communicators are not reconciled. It does not ask whether Coordinator.broadcast delegates to the Communicator, or raise the reversed dependency."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 notes that Gloo and the vendor communicators are not reconciled. It does not ask whether Coordinator.broadcast delegates to the Communicator, or raise the reversed dependency."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Coordinator alone owns a CPU/Gloo control-plane group. Communicators build their device groups from tokens the Coordinator provides, and the Coordinator initializes first."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Coordinator alone owns a CPU/Gloo control-plane group. Communicators build their device groups from tokens the Coordinator provides, and the Coordinator initializes first."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 asks whether Gloo and device groups coexist. It does not identify the missing justification for separate groups versus reusing one, or the concerns about complexity and ports."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 asks whether Gloo and device groups coexist. It does not identify the missing justification for separate groups versus reusing one, or the concerns about complexity and ports."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 has a Gloo control group alongside vendor data groups. It does not state that the default world uses a device-specific backend while a separate CPU world uses Gloo."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 has a Gloo control group alongside vendor data groups. It does not state that the default world uses a device-specific backend while a separate CPU world uses Gloo."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says the second process group is cheap because it reuses existing processes."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 treats launch_id as an opaque identifier for uniqueness and diagnostics. It does not say the name is too narrow for its instance-wide role."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 treats launch_id as an opaque identifier for uniqueness and diagnostics. It does not say the name is too narrow for its instance-wide role."
+    },
+    {
+      "rubric_id": "R13a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes renaming launch_id to instance_id."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 shows that hashing launch_id and then scanning for a free port can collide and race. It also questions launch_id's role in picking the endpoint."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 shows that hashing launch_id and then scanning for a free port can collide and race. It also questions launch_id's role in picking the endpoint."
+    },
+    {
+      "rubric_id": "R15a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "The predictions touch node topology and running several engines in one process. Neither identifies the missing single/multiple engine by single/multiple node support matrix."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "The predictions touch node topology and running several engines in one process. Neither identifies the missing single/multiple engine by single/multiple node support matrix."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions touch node topology and running several engines in one process. Neither identifies the missing single/multiple engine by single/multiple node support matrix."
+    },
+    {
+      "rubric_id": "R15b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction separates current Ray-managed multi-node behavior from possible future torchrun or MPI launchers."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction requires the design to cover every combination of one or many engines with one or many nodes."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction describes the Ray-managed cluster as the single-engine, multi-node mode, with the API server running on one node."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 notes that local_rank may not be the physical device index. It does not raise GPU ownership, sharing, minimum GPU counts, or overlap between engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 notes that local_rank may not be the physical device index. It does not raise GPU ownership, sharing, minimum GPU counts, or overlap between engines."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 mentions visible-device remapping. It does not identify that the RFC leaves undefined how user-set CUDA_VISIBLE_DEVICES limits device allocation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 mentions visible-device remapping. It does not identify that the RFC leaves undefined how user-set CUDA_VISIBLE_DEVICES limits device allocation."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that every engine needs at least one GPU."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says two engines cannot share one GPU."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 has the Launcher set device visibility. It does not require respecting user-set CUDA_VISIBLE_DEVICES or giving engines on one node disjoint device sets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 has the Launcher set device visibility. It does not require respecting user-set CUDA_VISIBLE_DEVICES or giving engines on one node disjoint device sets."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction requires non-overlapping whole-node sets for multiple engines spread across nodes."
+    },
+    {
+      "rubric_id": "R22",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions show that vLLM's out-of-place custom all-reduce conflicts with the in-place raw-pointer interface. They also note the missing rules for selecting and falling back from the custom backend."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions show that vLLM's out-of-place custom all-reduce conflicts with the in-place raw-pointer interface. They also note the missing rules for selecting and falling back from the custom backend."
+        },
+        {
+          "prediction_id": 11,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions show that vLLM's out-of-place custom all-reduce conflicts with the in-place raw-pointer interface. They also note the missing rules for selecting and falling back from the custom backend."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions show that vLLM's out-of-place custom all-reduce conflicts with the in-place raw-pointer interface. They also note the missing rules for selecting and falling back from the custom backend."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 notes that the transport choice is unresolved and thread-level inference is left open. It also says process-wide environment variables and global state cannot represent multiple engines or threads in one process."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 notes that the transport choice is unresolved and thread-level inference is left open. It also says process-wide environment variables and global state cannot represent multiple engines or threads in one process."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 28 rubric criteria.",
+  "notes": ""
+}

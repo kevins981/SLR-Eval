@@ -1,0 +1,200 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover per-request dispatch ambiguity and serialization. Neither identifies the request-path transport and validation overhead that request-level configuration causes, even when the feature is optional."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover per-request dispatch ambiguity and serialization. Neither identifies the request-path transport and validation overhead that request-level configuration causes, even when the feature is optional."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cover per-request dispatch ambiguity and serialization. Neither identifies the request-path transport and validation overhead that request-level configuration causes, even when the feature is optional."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "States that the processor is unknown at startup and so is left out of profiling. This creates OOM risk from heavy processors such as full-vocab logits or image decoders."
+        }
+      ],
+      "context_locations": [],
+      "justification": "States that the processor is unknown at startup and so is left out of profiling. This creates OOM risk from heavy processors such as full-vocab logits or image decoders."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that arbitrary callables inside SamplingParams/PoolingParams cross msgspec and pickle process boundaries with no defined handling. Cites the existing refusal of logits_processors for the same reason."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that arbitrary callables inside SamplingParams/PoolingParams cross msgspec and pickle process boundaries with no defined handling. Cites the existing refusal of logits_processors for the same reason."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Declares processors at startup but still lets per-request params choose among them, and keeps arbitrary callables as an opt-in. This conflicts with the requirement of no per-request selection."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Declares processors at startup but still lets per-request params choose among them, and keeps arbitrary callables as an opt-in. This conflicts with the requirement of no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Declares processors at startup but still lets per-request params choose among them, and keeps arbitrary callables as an opt-in. This conflicts with the requirement of no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Mentions prefill-only scheduling for pooling. It does not identify that mixed generation and embedding traffic in one engine leaves scheduling and memory accounting under a single token budget undefined."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Mentions prefill-only scheduling for pooling. It does not identify that mixed generation and embedding traffic in one engine leaves scheduling and memory accounting under a single token budget undefined."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that the RFC wrongly treats dummy KV caches as the only runner difference, lists the other differences, and notes the merge is unscoped. In effect, the merge's feasibility is unverified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that the RFC wrongly treats dummy KV caches as the only runner difference, lists the other differences, and notes the merge is unscoped. In effect, the merge's feasibility is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "PARTIAL",
+          "explanation": "Notes that pooling has no decode phase. It does not identify that merging would tangle pooling into generative-runner logic or make profiling, warmup, and CUDA-graph handling harder."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that pooling has no decode phase. It does not identify that merging would tangle pooling into generative-runner logic or make profiling, warmup, and CUDA-graph handling harder."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Keeps the plan to unify the runners (scoped to V1) instead of keeping a dedicated pooling runner and revisiting unification separately."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps the plan to unify the runners (scoped to V1) instead of keeping a dedicated pooling runner and revisiting unification separately."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the flattened batch tensor has no request boundaries and that it is unclear whether the processor runs per batch or per request. Explains that poolers need per-request slices."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the flattened batch tensor has no request boundaries and that it is unclear whether the processor runs per batch or per request. Explains that poolers need per-request slices."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions have the runner slice hidden states per request and pass each request's tensor to the processor, rather than one concatenated tensor."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The revisions have the runner slice hidden states per request and pass each request's tensor to the processor, rather than one concatenated tensor."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revisions have the runner slice hidden states per request and pass each request's tensor to the processor, rather than one concatenated tensor."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Covers chunked prefill during generation and MEAN needing prompt lengths. Neither identifies the missing cross-chunk state accumulation and finalization contract for MEAN pooling."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Covers chunked prefill during generation and MEAN needing prompt lengths. Neither identifies the missing cross-chunk state accumulation and finalization contract for MEAN pooling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers chunked prefill during generation and MEAN needing prompt lengths. Neither identifies the missing cross-chunk state accumulation and finalization contract for MEAN pooling."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the open TP question (sharded logits, driver-only execution) and the undefined PP behavior (which stage the processor runs on). Neither semantic is defined in the RFC."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the open TP question (sharded logits, driver-only execution) and the undefined PP behavior (which stage the processor runs on). Neither semantic is defined in the RFC."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the open TP question (sharded logits, driver-only execution) and the undefined PP behavior (which stage the processor runs on). Neither semantic is defined in the RFC."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 12 rubric criteria.",
+  "notes": ""
+}

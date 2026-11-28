@@ -1,0 +1,233 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 1 calls the headroom formula fragile and notes it can go negative, but never says the `- skb->len` subtraction is the redundant arithmetic error. Pred 10 instead argues that removing the term is wrong."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "PARTIAL",
+          "explanation": "Pred 1 calls the headroom formula fragile and notes it can go negative, but never says the `- skb->len` subtraction is the redundant arithmetic error. Pred 10 instead argues that removing the term is wrong."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pred 1 calls the headroom formula fragile and notes it can go negative, but never says the `- skb->len` subtraction is the redundant arithmetic error. Pred 10 instead argues that removing the term is wrong."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly says credit is derived from mutable skb pointer state (headroom, data, len) that changes with skb_pull and partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly says credit is derived from mutable skb pointer state (headroom, data, len) that changes with skb_pull and partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an explicit u32 len only for dec_rx_pkt. It does not propose changing inc_rx_pkt's signature to take a length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an explicit u32 len only for dec_rx_pkt. It does not propose changing inc_rx_pkt's signature to take a length."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Mentions inc_rx_pkt adding the full length and recv_enqueue merging, but never says recv_enqueue should pass the received length directly to inc_rx_pkt."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Mentions inc_rx_pkt adding the full length and recv_enqueue merging, but never says recv_enqueue should pass the received length directly to inc_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Mentions inc_rx_pkt adding the full length and recv_enqueue merging, but never says recv_enqueue should pass the received length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers subtract the whole header length (le32_to_cpu(hdr->len)) once the skb is fully consumed; credit is updated only when the whole packet is consumed."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Callers subtract the whole header length (le32_to_cpu(hdr->len)) once the skb is fully consumed; credit is updated only when the whole packet is consumed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Callers subtract the whole header length (le32_to_cpu(hdr->len)) once the skb is fully consumed; credit is updated only when the whole packet is consumed."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Says truncated SEQPACKET records are always freed, and the untransferred bytes must be returned as credit or they stay as phantom bytes in the receive buffer."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says truncated SEQPACKET records are always freed, and the untransferred bytes must be returned as credit or they stay as phantom bytes in the receive buffer."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Each fragment is accounted with its full header length when freed, covering both the truncation path and the copy-failure path."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Each fragment is accounted with its full header length when freed, covering both the truncation path and the copy-failure path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Each fragment is accounted with its full header length when freed, covering both the truncation path and the copy-failure path."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the whole-buffer skb_pull exists only for accounting on an skb that is freed immediately afterward."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the whole-buffer skb_pull exists only for accounting on an skb that is freed immediately afterward."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes removing the SEQPACKET skb_pull that exists only for accounting, with credit taken from the header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes removing the SEQPACKET skb_pull that exists only for accounting, with credit taken from the header length."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the stream path dequeues the skb before memcpy_to_msg, so on failure data is lost and credit state becomes inconsistent."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the stream path dequeues the skb before memcpy_to_msg, so on failure data is lost and credit state becomes inconsistent."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek with unlink only after full consumption and a credit update only when consumed. Pred 4 keeps SEQPACKET's discard behaviour separate."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes skb_peek with unlink only after full consumption and a credit update only when consumed. Pred 4 keeps SEQPACKET's discard behaviour separate."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes skb_peek with unlink only after full consumption and a credit update only when consumed. Pred 4 keeps SEQPACKET's discard behaviour separate."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the reproducer's reliance on kernel pr_emerg instrumentation and dmesg inspection instead of producing its own pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the reproducer's reliance on kernel pr_emerg instrumentation and dmesg inspection instead of producing its own pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "The stream invalid-buffer test follows the right pattern, but it expects EFAULT rather than the required ENOMEM."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "CONTRADICTS",
+          "explanation": "The stream invalid-buffer test follows the right pattern, but it expects EFAULT rather than the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The stream invalid-buffer test follows the right pattern, but it expects EFAULT rather than the required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes a SEQPACKET invalid-buffer case but expects the next message or EOF. It omits the MSG_DONTWAIT EAGAIN check and the ENOMEM requirement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a SEQPACKET invalid-buffer case but expects the next message or EOF. It omits the MSG_DONTWAIT EAGAIN check and the ENOMEM requirement."
+    }
+  ],
+  "overall_summary": "Satisfied 9 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,176 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1a",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that Option 1 does not explain the synchronous blocking mechanism behind its claim that pipeline efficiency cannot be recovered after the microbatch queue stops being full. Merely repeating that empty microbatches are difficult to manage does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 40-53; discussion_thread.md lines 13-16 and 26-52."
+    },
+    {
+      "rubric_id": "R1b",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that Option 1's claim that recovering pipeline efficiency requires an engine restart is too absolute.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 40-53; discussion_thread.md lines 13-16 and 26-52."
+    },
+    {
+      "rubric_id": "R2a",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Option 1 synchronously submits a microbatch and then waits for an output: when a full queue contains placeholders, the oldest result or None returns immediately, whereas an empty queue makes the call block until the newly submitted batch traverses the pipeline, eliminating pipelining.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 28-50."
+    },
+    {
+      "rubric_id": "R2b",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC lacks clear scope delimitation regarding pipeline-parallel load balancing despite its performance claims, framing this as a scope-clarification gap rather than a missing load-balancing implementation.",
+      "revision_reason": "Maintaining or recovering the placeholder-filled queue was judged to require engineering effort that is not worthwhile, and the synchronous design is unfriendly to a future asynchronous scheduler.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md line 52."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC promises good pipeline performance and minimized bubbles but does not specify a policy for balancing work across concurrent pipeline-parallel microbatches. Merely noting that batches may have different sizes does not identify the missing balancing policy or its intended scope.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 11-22 and 55-79; discussion_thread.md lines 67-76."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that pipeline-parallel load-balancing algorithms are outside this RFC's implementation scope as an orthogonal optimization—with approaches like chunked prefill and improved layer partitioning serving as possible future work rather than RFC requirements—and that Option 2 preserves the scheduler's freedom to choose which requests to batch so future pipeline-efficiency and load-balancing optimizations remain compatible with the architecture.",
+      "revision_reason": "Review classified load balancing as a general pipeline-parallelism problem orthogonal to the implementation architecture selected by this RFC.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 67-76."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define how pipeline-parallel microbatching composes with the separate request splitting required by data-parallel plus expert-parallel MoE, leaving hybrid DP+EP+PP microbatch semantics and compatibility unspecified. Generic PP load balancing alone does not satisfy this distinct composition gap.",
+      "revision_reason": "",
+      "unresolved_reason": "The response declares general PP load balancing out of scope and preserves future scheduler freedom, but establishes no interface, nesting rule, ownership policy, or other concrete rule for composing PP microbatches with DP+EP request splitting.",
+      "evidence": "discussion_thread.md lines 67-76."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC should explicitly state that support for scheduling the same prefill-stage request across multiple inflight microbatches is not part of the initial pipeline-parallel implementation milestone.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 96-103; discussion_thread.md lines 83-116."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must explicitly state that scheduling multiple inflight prefill microbatches from the same request is excluded from the initial pipeline-parallel implementation milestone and deferred to later work.",
+      "revision_reason": "The optimization is important for pipeline parallelism but requires additional scheduler changes beyond the first milestone.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 103-116."
+    },
+    {
+      "rubric_id": "R9a",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's same-request multi-microbatch prefill optimization does not fully specify the per-layer KV-cache write dependency constraint (i.e., that a later microbatch can traverse a given layer only once the earlier microbatch has written that layer's KV cache).",
+      "revision_reason": "",
+      "unresolved_reason": "Review establishes the required high-level ordering condition, but does not define the scheduler state, tracking, or synchronization mechanism that enforces it.",
+      "evidence": "initial_rfc.md lines 102-103; discussion_thread.md lines 83-90 and 103-116."
+    },
+    {
+      "rubric_id": "R9b",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's same-request multi-microbatch prefill optimization does not specify the scheduler state, tracking, or synchronization mechanisms needed to enforce the per-layer dependency ordering across microbatches.",
+      "revision_reason": "",
+      "unresolved_reason": "Review establishes the required high-level ordering condition, but does not define the scheduler state, tracking, or synchronization mechanism that enforces it.",
+      "evidence": "initial_rfc.md lines 102-103; discussion_thread.md lines 83-90 and 103-116."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that a later prefill microbatch for the same request may proceed through a pipeline layer only after the preceding microbatch has written that layer's corresponding KV cache.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "Review establishes the required high-level ordering condition, but does not define the scheduler state, tracking, or synchronization mechanism that enforces it.",
+      "evidence": "discussion_thread.md lines 83-90 and 103-116."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that allowing a decode-stage request to occupy multiple inflight microbatches is explicitly deferred by the RFC as an unresolved limitation until its interactions with speculative decoding and jump decoding are determined.",
+      "revision_reason": "",
+      "unresolved_reason": "The RFC explicitly postpones multi-inflight decode scheduling until speculative- and jump-decoding interactions are understood, and the discussion establishes no policy for them.",
+      "evidence": "initial_rfc.md lines 102-103."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that Option 2 permits multiple executions to be inflight but lacks a defined scheduler ownership and state model as well as independent completion-update semantics for concurrent microbatches, with multiple running queues being only one possible implementation.",
+      "revision_reason": "",
+      "unresolved_reason": "Review proposes multiple running queues in one scheduler, but the RFC authors do not accept a scheduler-state model or define its update semantics.",
+      "evidence": "initial_rfc.md lines 55-75 and 84-95; discussion_thread.md lines 139-163 and 181-193."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that Option 2 introduces separate submit and finish operations without specifying the non-blocking executor API or how those operations integrate with V1's existing collective_rpc mechanism. Naming futures or collective_rpc as possibilities does not establish the interface.",
+      "revision_reason": "",
+      "unresolved_reason": "A future-returning collective_rpc is proposed and acknowledged as a possible batch-execution implementation, but no final executor interface is selected in the discussion.",
+      "evidence": "initial_rfc.md lines 59-75; discussion_thread.md lines 139-163, 181-197, and 240-262."
+    },
+    {
+      "rubric_id": "R14a",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC proposes placing an async loop in LLMEngineCore without selecting a concrete concurrency mechanism (such as asyncio, futures, threads, or multiprocessing/ZMQ).",
+      "revision_reason": "",
+      "unresolved_reason": "The thread considers same-process asyncio, uvloop, ZeroMQ/process arrangements, futures, and a two-thread design, but the author commits only to prototyping threading; no final concurrency architecture or non-PP isolation contract is established.",
+      "evidence": "initial_rfc.md lines 65-72; discussion_thread.md lines 11-24, 55-61, 181-197, 222-279, and 285-317."
+    },
+    {
+      "rubric_id": "R14b",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC fails to explain how the model-loop critical path, particularly for non-pipeline-parallel execution, is isolated from event-loop context switching, unrelated queued tasks, and associated latency or process-integration overhead (a generic claim that asyncio is slow does not earn credit).",
+      "revision_reason": "",
+      "unresolved_reason": "The thread considers same-process asyncio, uvloop, ZeroMQ/process arrangements, futures, and a two-thread design, but the author commits only to prototyping threading; no final concurrency architecture or non-PP isolation contract is established.",
+      "evidence": "initial_rfc.md lines 65-72; discussion_thread.md lines 11-24, 55-61, 181-197, 222-279, and 285-317."
+    }
+  ],
+  "notes": "R2 was split into independently judgeable revision decisions. Unsupported revision reasons on R5 and R10 were replaced with the required fallback while all source-supported resolution boundaries were preserved."
+}

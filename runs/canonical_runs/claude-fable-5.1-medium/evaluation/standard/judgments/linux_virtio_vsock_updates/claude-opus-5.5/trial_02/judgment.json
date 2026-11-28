@@ -1,0 +1,223 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Predictions mention the '- skb->len' term and negative deltas, but none identifies the redundant subtraction itself as the arithmetic error causing SOCK_SEQPACKET credit miscalculation."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions mention the '- skb->len' term and negative deltas, but none identifies the redundant subtraction itself as the arithmetic error causing SOCK_SEQPACKET credit miscalculation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions mention the '- skb->len' term and negative deltas, but none identifies the redundant subtraction itself as the arithmetic error causing SOCK_SEQPACKET credit miscalculation."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says that deriving credit from skb_headroom(), skb->data and skb->len is fragile because it depends on skb_pull() state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says that deriving credit from skb_headroom(), skb->data and skb->len is fragile because it depends on skb_pull() state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 changes only virtio_transport_dec_rx_pkt() to take a u32 length. It does not change inc_rx_pkt's interface."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 changes only virtio_transport_dec_rx_pkt() to take a u32 length. It does not change inc_rx_pkt's interface."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes that inc_rx_pkt credits by the header length, but never proposes that recv_enqueue pass an explicit length to inc_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that inc_rx_pkt credits by the header length, but never proposes that recv_enqueue pass an explicit length to inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The stream dequeue path passes le32_to_cpu(virtio_vsock_hdr(skb)->len) when the skb is fully consumed, independent of how many bytes were pulled."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "The stream dequeue path passes le32_to_cpu(virtio_vsock_hdr(skb)->len) when the skb is fully consumed, independent of how many bytes were pulled."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The stream dequeue path passes le32_to_cpu(virtio_vsock_hdr(skb)->len) when the skb is fully consumed, independent of how many bytes were pulled."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 notes that each seqpacket skb is consumed once and that truncated iterations need full-length accounting. However, the stated deficiency is negative deltas without a pull, not an uncredited discarded remainder."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 notes that each seqpacket skb is consumed once and that truncated iterations need full-length accounting. However, the stated deficiency is negative deltas without a pull, not an uncredited discarded remainder."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Decrement credit by the header length for every skb taken from rx_queue, including error and truncated iterations, before freeing it."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Decrement credit by the header length for every skb taken from rx_queue, including error and truncated iterations, before freeing it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Decrement credit by the header length for every skb taken from rx_queue, including error and truncated iterations, before freeing it."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 says the skb_pull is redundant because the seqpacket skb is dequeued and freed each iteration, and credit should be independent of it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 says the skb_pull is redundant because the seqpacket skb is dequeued and freed each iteration, and credit should be independent of it."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 proposes removing skb_pull(skb, bytes_to_copy) from the success branch entirely, with credit handled through the header length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes removing skb_pull(skb, bytes_to_copy) from the success branch entirely, with credit handled through the header length."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the stream skb is dequeued before the copy and dropped on memcpy_to_msg() failure, which loses data and leaks credit."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the stream skb is dequeued before the copy and dropped on memcpy_to_msg() failure, which loses data and leaks credit."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 uses skb_peek(), keeps the skb queued on failure, and calls __skb_unlink() only when skb->len reaches 0. Prediction 6 notes that seqpacket instead drops the skb."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 uses skb_peek(), keeps the skb queued on failure, and calls __skb_unlink() only when skb->len reaches 0. Prediction 6 notes that seqpacket instead drops the skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 uses skb_peek(), keeps the skb queued on failure, and calls __skb_unlink() only when skb->len reaches 0. Prediction 6 notes that seqpacket instead drops the skb."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the reproducer relies on kernel pr_emerg() instrumentation and dmesg output rather than being self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the reproducer relies on kernel pr_emerg() instrumentation and dmesg output rather than being self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes the stream invalid-buffer test with a successful second read, but expects EFAULT instead of the required ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes the stream invalid-buffer test with a successful second read, but expects EFAULT instead of the required ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "For seqpacket, prediction 6 expects the second recv to return the next message. It does not use MSG_DONTWAIT or expect -1 with EAGAIN, and it expects EFAULT, not ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "For seqpacket, prediction 6 expects the second recv to return the next message. It does not use MSG_DONTWAIT or expect -1 with EAGAIN, and it expects EFAULT, not ENOMEM."
+    }
+  ],
+  "overall_summary": "Satisfied 8 of 14 rubric criteria.",
+  "notes": ""
+}

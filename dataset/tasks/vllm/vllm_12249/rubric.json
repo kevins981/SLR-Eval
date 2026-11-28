@@ -1,0 +1,126 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that putting a custom `HiddenStatesProcessor` in `SamplingParams` or `PoolingParams` and allowing it to change on every request introduces request-path transport and validation overhead even when the feature is optional. Merely noting that a processor consumes compute when invoked does not earn credit; the gap is overhead caused by request-level configuration itself.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 11-16; discussion_thread.md lines 29-33 and 47-63."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that a request-selected processor is unknown at engine startup, so memory profiling, warmup, and CUDA-graph preparation cannot account for potentially substantial processor work, creating unbounded peak-memory and OOM risk. A generic claim that processors use memory is insufficient without connecting the risk to the processor being unavailable to startup profiling.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 71-73; discussion_thread.md lines 75-89 and 125-129."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define a serialization-safe lifecycle for arbitrary processor objects passed through request and engine machinery, despite prior failures when custom `LogitsProcessor` objects could not be pickled for passage to `LLMEngine`. A generic recommendation for serialization does not earn credit unless tied to per-request custom processor objects and process boundaries.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 11-16; discussion_thread.md lines 91-95."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must configure the `HiddenStatesProcessor` at engine or `LLM` startup rather than through `SamplingParams` or `PoolingParams`, with no per-request processor selection.",
+      "revision_reason": "A single startup-configured processor avoids request-path transport, validation, and pickling problems and lets startup profiling and optimization account for its memory and model work; the discussion also settled that one engine should serve one task.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 7-13, 23-33, 41-79, and 91-95."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that using one engine for both generation and embedding requests leaves mixed-task scheduling and memory accounting undefined: the request types have different memory behavior, and one token budget cannot quantify and bound both under load. Merely saying multi-task service is complex does not earn credit without the incompatible resource profiles or scheduling/accounting gap.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 11-16; discussion_thread.md lines 19-27 and 81-89."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC proposes merging `PoolingModelRunner` with the regular `ModelRunner` while explicitly expressing uncertainty about their actual differences, mentioning only a tentative belief about dummy KV caches; therefore the merge's feasibility and scope are unverified. Merely advocating runner unification does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 83-85."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that merging `PoolingModelRunner` into the generative runner would entangle pooling with generative-runner logic and exacerbate memory-profiling, warmup, and CUDA-graph complexity, even though pooling models have no decode phase and therefore have a different execution and memory lifecycle. Merely noting that two runners exist, without identifying this architectural and resource-management cost of the proposed merge, does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 83-85; discussion_thread.md lines 123-131."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that for the initial implementation, a dedicated pooling or embedding runner is retained rather than having one runner or model instance serve both sampling and pooling requests, with runner unification to be revisited separately.",
+      "revision_reason": "Separate runners sacrifice mixed pooling/sampling service but simplify implementation, profiling, warmup, CUDA-graph handling, and optimization because pooling models have no decode phase and differ from generation.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 119-142."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the generic `hidden_states` callback does not define whether processors receive one packed tensor containing concatenated prompts without padding or separate per-request tensors. This boundary matters because some pooling algorithms efficiently consume the packed representation while others require individual prompt tensors; saying only that the format is unspecified does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md lines 19-28; discussion_thread.md lines 125-131."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the model runner extracts hidden states per request before calling the pooler or common hidden-state-processing interface, which therefore receives a list of per-request tensors rather than one concatenated prompt tensor.",
+      "revision_reason": "Preserving request boundaries in the runner makes a common interface easier to define for poolers and custom processors, including algorithms that require individual prompt tensors.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md lines 140-142."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the stateless-looking processor call lacks cross-chunk accumulation semantics for non-`LAST` pooling such as `MEAN` under chunked prefill or prefix caching. Without a state lifecycle and update/finalization contract, the processor cannot compute an embedding over the full request; merely requesting `MEAN` support does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "The thread reports support for `LAST` and says a pooler would have to become stateful for `MEAN`, but presents this only as a possible processor requirement and does not establish a state representation, lifecycle, accumulation API, or finalization behavior.",
+      "evidence": "initial_rfc.md lines 19-28; discussion_thread.md lines 133-142."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that TP/PP handling is explicitly left open: the RFC does not define whether `HiddenStatesProcessor` sees gathered full hidden states, must be rank or shard aware, or needs special handling for tensor- or pipeline-parallel execution. Merely saying parallelism should be considered does not earn credit.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion never revisits or answers the RFC's TP/PP question.",
+      "evidence": "initial_rfc.md lines 71-72."
+    }
+  ],
+  "notes": "Revised R7 to state the source-supported no-decode asymmetry precisely. Preserved the other 12 source items."
+}

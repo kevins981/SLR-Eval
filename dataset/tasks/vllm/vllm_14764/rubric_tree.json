@@ -1,0 +1,358 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "ebc2194c419e0144a17d30f95eaf4586d66fc8c9ab454d23ed224ca1cbc60425",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the proposed multimodal tensor-shape validation system, covering its implementation foundations, validation behavior, ownership, rollout, and verification.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Implementation foundations and ownership",
+        "description": "Selection of the validation framework, representation of validated schemas, and ownership of generic and tensor-specific validation logic.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Validation framework selection",
+            "description": "Identification of the unspecified validation dependency and selection of huggingface_hub's lightweight strict dataclass-validation framework.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify unspecified framework",
+                "description": "Identify that the RFC leaves the underlying automatic shape-validation framework or dependency undecided.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC proposes Pydantic-like automatic tensor-shape validation without selecting the underlying validation framework or dependency, leaving open Pydantic, a lightweight shared framework, or a bespoke implementation; merely restating the need for shape validation is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, TensorSchema proposal and automatic-validation bullet; discussion_thread.md, 2025-03-17 framework/dependency exchange and 2025-06-13/14 selection exchange."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Select lightweight strict framework",
+                "description": "Propose using huggingface_hub's lightweight @strict dataclass-validation framework instead of Pydantic.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose building the validation mechanism on huggingface_hub's lightweight `@strict` dataclass-validation framework rather than Pydantic; merely naming huggingface_hub or a generic validation library is insufficient.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, ArthurZucker and DarkLight1337 comments on 2025-03-17; DarkLight1337 comment on 2025-06-14."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "Schema runtime representation",
+            "description": "Identification and resolution of the runtime representation, compatibility, and performance implications of replacing dictionary-shaped schemas.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Identify representation ambiguity",
+                "description": "Identify that TensorSchema's runtime representation and the compatibility and performance effects of replacing TypedDict inputs are undefined.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC replaces a `TypedDict` example with a `TensorSchema` base class without defining its runtime representation or addressing the compatibility and performance implications of changing dictionary-shaped inputs into full class instances.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, original and proposed Phi3VImagePixelInputs examples; discussion_thread.md, VictorYu379 comment on 2025-06-13."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Migrate schemas to dataclasses",
+                "description": "State that affected multimodal input schemas migrate from TypedDict definitions to dataclasses for @strict validation.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that affected multimodal input schema types migrate from `TypedDict` definitions to dataclasses so they can use the selected `@strict` validation mechanism.",
+                "revision_reason": "The selected `@strict` mechanism operates on dataclasses, and the maintainer explicitly accepted the migration despite the raised performance concern.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, VictorYu379 and DarkLight1337 comments on 2025-06-13/14."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "Validation logic ownership",
+            "description": "Identification and resolution of responsibility for the generic framework and tensor-shape-specific validation logic.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Identify undefined ownership",
+                "description": "Identify that the RFC does not assign ownership of tensor-specific field and cross-field logic among huggingface_hub, vLLM, or a new package.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's suggestion to consider a separate reusable package leaves the ownership boundary undefined: it does not say whether huggingface_hub, a new package, or vLLM owns the tensor-shape-specific field and cross-field logic.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Notes section; discussion_thread.md, package and ownership discussion from 2025-03-17 through 2025-05-20."
+              },
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Assign tensor logic to vLLM",
+                "description": "Specify that huggingface_hub provides @strict while vLLM implements and maintains its tensor-specific field and class-wide validation logic.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that huggingface_hub supplies the generic `@strict` framework while vLLM implements and maintains its tensor-shape-specific field and class-wide validation logic, rather than placing that custom logic in huggingface_hub or a standalone tensor-schema package.",
+                "revision_reason": "Keeping custom tensor logic in vLLM permits quicker fixes without waiting for a huggingface_hub release.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Wauplin proof of concept and ownership explanation on 2025-05-20, followed by DarkLight1337's acknowledgment."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "Validation behavior and architecture",
+        "description": "Configuration defaults, diagnostic output, and the field-level and class-wide mechanisms required for tensor-shape validation.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Validation configuration",
+            "description": "Identification and resolution of the validation control surface and its default state.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify configuration ambiguity",
+                "description": "Identify that the RFC does not define validation's default state or whether its flag operates per call, per schema, or at engine level.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC says validation should be disableable by a flag but does not define the configuration surface or default state, leaving unclear whether validation is default-on or opt-in and whether it is controlled per call, per schema, or at engine level.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, automatic-validation and performance bullets; discussion_thread.md, DarkLight1337 comment on 2025-06-14."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Make validation engine opt-in",
+                "description": "Specify that tensor-shape validation is disabled by default and enabled explicitly through vLLM engine arguments.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that tensor-shape validation is opt-in and controlled through vLLM engine arguments, so it is disabled unless explicitly enabled; a generic disable flag or default-on validation is insufficient.",
+                "revision_reason": "Opt-in engine-level control avoids imposing validation overhead on performance-sensitive inference by default.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-14: validation should be opt-in via engine arguments."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Shape mismatch diagnostics",
+            "description": "Identification and resolution of the diagnostic-output contract for shape-validation failures.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Identify missing diagnostic contract",
+                "description": "Identify that the RFC does not define whether mismatch errors report complete shapes or only an isolated dimension.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC specifies shape mismatches to detect but gives no diagnostic-output contract, allowing an implementation to report only an isolated mismatched dimension rather than the complete expected and actual shapes.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, validation-semantics bullets; discussion_thread.md, DarkLight1337 and Wauplin comments on 2025-04-30."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Report full expected and actual shapes",
+                "description": "Specify that shape-validation errors display both the complete expected shape and the complete actual shape.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a shape-validation error displays both the full expected shape and the full actual shape, rather than only the individual dimension that mismatched.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337 request and Wauplin response on 2025-04-30."
+              }
+            ]
+          },
+          {
+            "node_id": "N8",
+            "title": "Layered shape validation",
+            "description": "Identification and definition of separate field-level tensor checks and class-wide symbolic-dimension consistency checks.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Identify missing validation architecture",
+                "description": "Identify that the RFC does not separate field-local shape validation from class-wide checks of shared symbolic dimensions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that although the RFC requires both individual-field shape checks and consistency of shared symbolic dimensions across fields, it does not define the validation architecture that separates field-local checks from a class-wide cross-field check; merely restating that same-named dimensions must match is insufficient.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Annotated metadata and fixed/shared-dimension bullets; discussion_thread.md, Wauplin proof of concept on 2025-05-20."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Define field-level validators",
+                "description": "Specify @as_validated_field-based validators for tensor rank, constant dimensions, and symbolic-dimension consistency within each field.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify field-level validators built with huggingface_hub's `@as_validated_field` (for example, a `tensor_shape` helper) to validate each tensor's rank, constant dimensions, and field-local symbolic-dimension consistency.",
+                "revision_reason": "Field validators provide the tensor-specific checks while using the generic validation framework supplied by huggingface_hub.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Wauplin `tensor_shape` proof of concept using `@as_validated_field` on 2025-05-20."
+              },
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Define class-wide consistency check",
+                "description": "Specify a separate class-wide step that compares named-dimension bindings across fields and rejects inconsistent values.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify a separate class-wide validation step, such as a `ShapeValidator.validate_shape_consistency` mixin method, that gathers named-dimension bindings across fields and rejects differing values after field-level checks; per-field validation alone is insufficient.",
+                "revision_reason": "An individual field validator cannot compare symbolic-dimension values belonging to different dataclass fields.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, Wauplin `ShapeValidator` proof of concept and cross-field failure example on 2025-05-20."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N9",
+        "title": "Migration scope and verification",
+        "description": "The rollout boundary across multimodal models and a practical verification strategy for contributors with limited local hardware.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N10",
+            "title": "Migration coverage",
+            "description": "Identification and resolution of whether schema migration is comprehensive or incremental.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Identify undefined rollout boundary",
+                "description": "Identify that the RFC does not say whether all existing multimodal schemas must migrate or adoption may be incremental.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not define an explicit migration or rollout boundary, leaving unclear whether all existing multimodal schemas must be converted in this effort or whether adoption can be incremental.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, Phi3V-only example and absence of rollout scope; discussion_thread.md, VictorYu379 question on 2025-06-17."
+              },
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Cover all multimodal models",
+                "description": "State that the tensor-shape schema change applies to every multimodal model, not only examples, small models, or future integrations.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that the tensor-shape schema change applies to all multimodal models, not only the example, locally runnable small models, or future integrations.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-18: the change is wanted for all models."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Migration verification",
+            "description": "Identification and resolution of how to verify an all-model migration despite limited local model coverage.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Identify missing verification strategy",
+                "description": "Identify that the RFC gives no verification plan for a codebase-wide migration when contributors can run only a subset of models.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC provides no verification strategy for a codebase-wide multimodal migration when a contributor's hardware can run only a small subset of affected models.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md, absence of testing guidance; discussion_thread.md, VictorYu379's hardware and test-coverage question on 2025-06-17."
+              },
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Combine local tests with CI",
+                "description": "Specify testing a small number of models locally and relying on CI to catch failures in the remaining affected models.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that a contributor may test a small number of models locally and rely on CI to catch failures for the remaining affected models, rather than requiring every model to be run locally.",
+                "revision_reason": "This permits the all-model migration to proceed despite contributors' local GPU limitations.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md, DarkLight1337 comment on 2025-06-18: test a small number locally and let CI catch the rest."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by implementation foundations, validation behavior, and rollout, then by source issue so each gap-identification leaf remains separate from its corresponding revision leaf or leaves."
+}

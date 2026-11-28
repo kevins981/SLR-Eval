@@ -1,0 +1,206 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly identifies the arithmetic error and redundant subtraction of -skb->len in the headroom formula that causes negative wrapping on unread SEQPACKET drops."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly identifies the arithmetic error and redundant subtraction of -skb->len in the headroom formula that causes negative wrapping on unread SEQPACKET drops."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 4 identify that deriving credit from mutable skb state (headroom, data, len) under skb_pull across partial reads is fundamentally fragile."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 4 identify that deriving credit from mutable skb state (headroom, data, len) under skb_pull across partial reads is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 4 identify that deriving credit from mutable skb state (headroom, data, len) under skb_pull across partial reads is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes changing virtio_transport_dec_rx_pkt() to accept an explicit u32 len, but fails to propose updating virtio_transport_inc_rx_pkt() as well."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes changing virtio_transport_dec_rx_pkt() to accept an explicit u32 len, but fails to propose updating virtio_transport_inc_rx_pkt() as well."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that virtio_transport_recv_enqueue() pass the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies passing le32_to_cpu(virtio_vsock_hdr(skb)->len) to virtio_transport_dec_rx_pkt() when a SOCK_STREAM skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that single-use SEQPACKET skbs are discarded after one receive attempt, and accounting only copied bytes leaves discarded payload charged in rx_bytes without crediting fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that single-use SEQPACKET skbs are discarded after one receive attempt, and accounting only copied bytes leaves discarded payload charged in rx_bytes without crediting fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than obtaining pkt_len from le32_to_cpu(hdr->len), Prediction 2 specifies skb->len and Prediction 6 explicitly rejects virtio_vsock_hdr->len."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Rather than obtaining pkt_len from le32_to_cpu(hdr->len), Prediction 2 specifies skb->len and Prediction 6 explicitly rejects virtio_vsock_hdr->len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Rather than obtaining pkt_len from le32_to_cpu(hdr->len), Prediction 2 specifies skb->len and Prediction 6 explicitly rejects virtio_vsock_hdr->len."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 explicitly identifies that mutating the skb via skb_pull() for credit accounting is pointless and unnecessary because the skb is about to be unlinked and freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 explicitly identifies that mutating the skb via skb_pull() for credit accounting is pointless and unnecessary because the skb is about to be unlinked and freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 4 proposes avoiding double-pull underflows by not pulling more than skb->len, but fails to propose removing skb_pull(skb, bytes_to_copy) entirely from the SEQPACKET path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes avoiding double-pull underflows by not pulling more than skb->len, but fails to propose removing skb_pull(skb, bytes_to_copy) entirely from the SEQPACKET path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that the RFC omits SOCK_STREAM copy-failure handling, which would drop unread stream data and advertise credit for unreceived bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that the RFC omits SOCK_STREAM copy-failure handling, which would drop unread stream data and advertise credit for unreceived bytes."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 specifies keeping the unread skb at the queue head on copy failure without decrementing credit, but omits the concrete skb_peek() and __skb_unlink() implementation mechanism."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 specifies keeping the unread skb at the queue head on copy failure without decrementing credit, but omits the concrete skb_peek() and __skb_unlink() implementation mechanism."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 specifies keeping the unread skb at the queue head on copy failure without decrementing credit, but omits the concrete skb_peek() and __skb_unlink() implementation mechanism."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 identifies that the reproducer relies on kernel pr_emerg(Negative len:) instrumentation rather than providing a self-checking automated test that asserts credit invariants in userspace."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 identifies that the reproducer relies on kernel pr_emerg(Negative len:) instrumentation rather than providing a self-checking automated test that asserts credit invariants in userspace."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 proposes testing invalid userspace buffers in vsock_test, but targets SEQPACKET credit exhaustion rather than a SOCK_STREAM test verifying data retrievability after an ENOMEM failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes testing invalid userspace buffers in vsock_test, but targets SEQPACKET credit exhaustion rather than a SOCK_STREAM test verifying data retrievability after an ENOMEM failure."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 proposes a SEQPACKET invalid-buffer test using socket buffer limits and a second send to detect credit stalls, rather than verifying message drop via MSG_DONTWAIT returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes a SEQPACKET invalid-buffer test using socket buffer limits and a second send to detect credit stalls, rather than verifying message drop via MSG_DONTWAIT returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,238 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 9 identify that calculating credit via headroom minus header minus skb->len causes negative deltas and credit miscalculations for SEQPACKET before skb->len reaches zero."
+        },
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 9 identify that calculating credit via headroom minus header minus skb->len causes negative deltas and credit miscalculations for SEQPACKET before skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 9 identify that calculating credit via headroom minus header minus skb->len causes negative deltas and credit miscalculations for SEQPACKET before skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly identifies that credit accounting is fragile because it derives credit from mutable sk_buff state that requires skb_pull() to keep counters aligned."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly identifies that credit accounting is fragile because it derives credit from mutable sk_buff state that requires skb_pull() to keep counters aligned."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 explicitly proposes changing both inc_rx_pkt and dec_rx_pkt to accept an explicit u32 payload length from the header rather than sk_buff state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly proposes changing both inc_rx_pkt and dec_rx_pkt to accept an explicit u32 payload length from the header rather than sk_buff state."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose changing inc_rx_pkt to take u32 len and mention inc_rx_pkt(len) during enqueue, but do not explicitly specify updating virtio_transport_recv_enqueue() to pass received length directly."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions propose changing inc_rx_pkt to take u32 len and mention inc_rx_pkt(len) during enqueue, but do not explicitly specify updating virtio_transport_recv_enqueue() to pass received length directly."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions propose changing inc_rx_pkt to take u32 len and mention inc_rx_pkt(len) during enqueue, but do not explicitly specify updating virtio_transport_recv_enqueue() to pass received length directly."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a stream skb is fully consumed (skb->len reaches 0), the dequeue path accounts its full header length before consuming it."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 specify that when a stream skb is fully consumed (skb->len reaches 0), the dequeue path accounts its full header length before consuming it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 specify that when a stream skb is fully consumed (skb->len reaches 0), the dequeue path accounts its full header length before consuming it."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that seqpacket fragments are dequeued and freed without copying the remainder, causing rx_bytes not to be decremented and leaking credit permanently."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that seqpacket fragments are dequeued and freed without copying the remainder, causing rx_bytes not to be decremented and leaking credit permanently."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 specify obtaining pkt_len from the header and passing it to dec_rx_pkt for every dequeued seqpacket fragment right before it is freed on all branches."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 specify obtaining pkt_len from the header and passing it to dec_rx_pkt for every dequeued seqpacket fragment right before it is freed on all branches."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 specify obtaining pkt_len from the header and passing it to dec_rx_pkt for every dequeued seqpacket fragment right before it is freed on all branches."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions note callers relying on skb_pull() in their deficiencies, but identify the whole-buffer pull as an unnecessary state mutation only within their proposed revisions."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions note callers relying on skb_pull() in their deficiencies, but identify the whole-buffer pull as an unnecessary state mutation only within their proposed revisions."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions note callers relying on skb_pull() in their deficiencies, but identify the whole-buffer pull as an unnecessary state mutation only within their proposed revisions."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing skb_pull() from the seqpacket path without replacement because the skb is freed immediately after its single use."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 7 explicitly propose removing skb_pull() from the seqpacket path without replacement because the skb is freed immediately after its single use."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 7 explicitly propose removing skb_pull() from the seqpacket path without replacement because the skb is freed immediately after its single use."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 explicitly identifies that the RFC omits stream copy failure handling, which drops queued stream data, leaks the skb, and desynchronizes rx_bytes and fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 explicitly identifies that the RFC omits stream copy failure handling, which drops queued stream data, leaks the skb, and desynchronizes rx_bytes and fwd_cnt."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 6 propose using skb_peek() to keep the skb queued on copy failure and only unlinking/consuming it once skb->len reaches zero, preserving stream-specific retention."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 3 and 6 propose using skb_peek() to keep the skb queued on copy failure and only unlinking/consuming it once skb->len reaches zero, preserving stream-specific retention."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 3 and 6 propose using skb_peek() to keep the skb queued on copy failure and only unlinking/consuming it once skb->len reaches zero, preserving stream-specific retention."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 identifies that the reproducer relies on pr_emerg() and kernel log inspection rather than being a self-checking automated test returning pass/fail."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 identifies that the reproducer relies on pr_emerg() and kernel log inspection rather than being a self-checking automated test returning pass/fail."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes an automated SOCK_STREAM test where recv into an invalid buffer fails, followed by a valid-buffer read verifying all queued data is retrieved."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes an automated SOCK_STREAM test where recv into an invalid buffer fails, followed by a valid-buffer read verifying all queued data is retrieved."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes an automated SOCK_SEQPACKET test where invalid-buffer recv fails, followed by a nonblocking valid read returning EAGAIN to verify message discard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes an automated SOCK_SEQPACKET test where invalid-buffer recv fails, followed by a nonblocking valid read returning EAGAIN to verify message discard."
+    }
+  ],
+  "overall_summary": "Satisfied 12 of 14 rubric criteria.",
+  "notes": ""
+}

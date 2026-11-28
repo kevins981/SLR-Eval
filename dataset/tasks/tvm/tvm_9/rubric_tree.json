@@ -1,0 +1,859 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "d10eb8f9077d2330bd6e089fca1e54dd8188dd933659695ece952556628a0fe3",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Identification and revision of specification gaps across USMP lowering scope, planner interfaces, allocation semantics, memory-pool behavior, constants, and public interfaces.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Lowering scope and executor integration",
+        "description": "Clarifies the program form planned by USMP, executor-specific lowering, static versus dynamic scope, and preservation of Relay placement requests.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N2",
+            "title": "Post-fusion A1 program form",
+            "description": "Identifies and resolves ambiguity about A1 being the post-fusion Relay main call graph rather than separately compiled primitive functions.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R1",
+                "rubric_id": "R1",
+                "title": "Identify A1 call-graph ambiguity",
+                "description": "Identify that the Background does not explicitly distinguish post-FuseOps Relay main from separately compiling all primitive functions when defining A1.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that, although the Background broadly distinguishes lowering Relay main for A1 from lowering fused primitive functions for A2, it does not explicitly say that A1 is the post-FuseOps main call graph rather than the result of separately compiling all primitive functions through the compile engine.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Background; reviews 700344601 and 700384052."
+              },
+              {
+                "node_id": "L-R2",
+                "rubric_id": "R2",
+                "title": "Define A1 as post-fusion main",
+                "description": "State that A1 is lowered from post-fusion Relay main, which calls primitive functions, rather than from separately lowering the whole program's primitive functions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G1",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that A1 comes from lowering the post-fusion Relay main function that calls primitive functions, not from separately lowering the entire Relay program by compiling each primitive function.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Review 700384052 gives and confirms this distinction."
+              }
+            ]
+          },
+          {
+            "node_id": "N3",
+            "title": "VM form of A1",
+            "description": "Identifies the missing VM representation of A1 and supplies its executor-specific form.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Identify omitted VM A1 form",
+                "description": "Identify that the Background lists A1 only for Graph and AoT despite later claiming VM applicability.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the Background enumerates A1 only for Graph and AoT and omits the VM form, despite later discussion of VM applicability.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Background A1 list; review 700344601."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Define VM A1 bytecode form",
+                "description": "State that A1 for the VM executor is a series of VM bytecode instructions.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that for the VM executor A1 is a series of VM bytecode instructions.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Review 700344601 supplies the VM bullet; review 700386292 agrees to add it."
+              }
+            ]
+          },
+          {
+            "node_id": "N4",
+            "title": "GraphExecutor integration",
+            "description": "Identifies the missing GraphExecutor path and preserves USMP as a full-program TIR transformation while enabling graph JSON generation.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R28",
+                "rubric_id": "R28",
+                "title": "Identify GraphExecutor planning gap",
+                "description": "Identify that AoT-only scope does not explain how GraphExecutor can consume a full-program TIR memory plan while its existing path emits JSON from Relay.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that AoT-only initial scope leaves unexplained how GraphExecutor, whose existing path emits JSON directly from Relay, can consume a full-program TIR memory plan.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Motivation and Overview; opening author comment; reviews 727970941-730041882."
+              },
+              {
+                "node_id": "L-R29",
+                "rubric_id": "R29",
+                "title": "Plan GraphExecutor through TIR",
+                "description": "Propose lowering Relay main to top-level TIR, applying the TIR-to-TIR USMP plan, and translating the planned function to graph.json when possible.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G14",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that USMP remain a full-program TIR-to-TIR transformation and that GraphExecutor support it by first lowering Relay main to a top-level TIR function, planning it, and then translating that planned function to graph.json when possible.",
+                "revision_reason": "This lets Graph and AoT share TIR-level planning without changing USMP into a Relay planner.",
+                "unresolved_reason": "",
+                "evidence": "Opening author comment and reviews 728193745, 730041882, and 731980073."
+              }
+            ]
+          },
+          {
+            "node_id": "N5",
+            "title": "Static and dynamic VM boundary",
+            "description": "Identifies and clarifies which VM-derived allocations can participate in static USMP planning and which require dynamic handling.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R30",
+                "rubric_id": "R30",
+                "title": "Identify VM dynamism boundary gap",
+                "description": "Identify that AoT/static scope does not define the boundary for VM features such as dynamic shapes, recursion, and data-dependent lifetimes.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that the AoT/static scope does not define the boundary with VM features such as dynamic shapes, recursion, and data-dependent lifetimes that cannot generally be planned ahead of time.",
+                "revision_reason": "",
+                "unresolved_reason": "The static/dynamic boundary was agreed, but the exact unified VM allocation API and runtime mechanism were deferred to future work.",
+                "evidence": "Opening author comment and reviews 729119855 and 730041882."
+              },
+              {
+                "node_id": "L-R31",
+                "rubric_id": "R31",
+                "title": "Define statically plannable VM subset",
+                "description": "State that USMP can plan statically sized TIR allocations with statically known lifetimes, including VM-derived ones, while dynamic tensors and data-dependent lifetimes need separate handling.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G15",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that after lowering-flow unification USMP can plan the statically sized TIR allocations with statically determinable lifetimes, including those from VM-derived functions, while dynamic tensors and data-dependent lifetimes remain outside USMP's static plan and require separate or dynamic handling.",
+                "revision_reason": "The shared TIR allocate/free abstraction permits reuse for the static subset without claiming that dynamic lifetimes can be planned ahead of time.",
+                "unresolved_reason": "The static/dynamic boundary was agreed, but the exact unified VM allocation API and runtime mechanism were deferred to future work.",
+                "evidence": "Review 730041882, point 3; review 731980073 accepts the approach."
+              }
+            ]
+          },
+          {
+            "node_id": "N6",
+            "title": "Relay placement constraints",
+            "description": "Identifies how Relay-level pool-placement intent is otherwise lost and carries that intent into TIR planning.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R32",
+                "rubric_id": "R32",
+                "title": "Identify lost Relay placement intent",
+                "description": "Identify that TIR-only USMP does not explain how a Relay-level operator-result pool request survives lowering as a planner constraint.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that a TIR-only USMP design does not explain how a user's Relay-level request to place an operator result in a specific pool survives lowering into a planner constraint.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Review 730041882, concern 1."
+              },
+              {
+                "node_id": "L-R33",
+                "rubric_id": "R33",
+                "title": "Carry placement annotations to TIR",
+                "description": "Propose representing a Relay pool-placement request on the relevant function or variable and carrying the annotation into TIR to drive USMP.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G16",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose that a Relay-level pool-placement request be represented as an annotation on the relevant function or variable and carried into TIR to drive USMP.",
+                "revision_reason": "This preserves an explicit user constraint through lowering without moving planning itself to Relay.",
+                "unresolved_reason": "",
+                "evidence": "Review 730041882 explicitly establishes the function-or-variable annotation approach."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "title": "Planner contracts and data structures",
+        "description": "Clarifies planner inputs and outputs, buffer and pool representations, compilation-wide configuration, and composability boundaries.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "Planner result contract",
+            "description": "Identifies side-effectful placement mutation and defines a read-only-input, returned-result planner contract.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5",
+                "rubric_id": "R5",
+                "title": "Identify side-effectful planner contract",
+                "description": "Identify that a void planner mutating BufferInfo pool assignments makes its public algorithm contract unclear.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the proposed planner is void-returning and communicates pool_name and pool_offset by mutating its BufferInfo input, making the public algorithm contract side-effectful and unclear.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC planner signature and Steps 3-5; reviews 700344601, 700388657, and 703379646."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Return planned BufferInfo values",
+                "description": "Specify read-only planning input and return an updated BufferInfo array containing assigned pool names and offsets instead of mutating the input array.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that planning data is read-only input and that the planner returns the updated Array<BufferInfo> containing assigned pool_name and pool_offset values instead of mutating the input array.",
+                "revision_reason": "An explicit result avoids confusing input mutation and makes placements observable.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 703379646, 703400831, 704099772, and 704294304."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Pool-size map meaning",
+            "description": "Identifies the undefined pool_sizes integers and defines them as user-provided maximum pool-size constraints.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Identify undefined pool_sizes role",
+                "description": "Identify that the planner signature does not define whether pool_sizes values are constraints, outputs, or another pool property.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that Map<String, Integer> pool_sizes is present in the planner signature without defining whether its integers are constraints, outputs, or some other pool property.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC planner signature; review 700344601."
+              },
+              {
+                "node_id": "L-R8",
+                "rubric_id": "R8",
+                "title": "Define maximum pool-size constraints",
+                "description": "State that pool_sizes supplies user-provided maximum size constraints for named pools that planning must respect.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that pool_sizes supplies any user-provided maximum size constraint for each named pool for the planning algorithm to respect.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Reviews 700388657 and 704294304; review 734318897 requests the maximum-size wording."
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "title": "Buffer identity",
+            "description": "Identifies the redundant undefined BufferInfo uid and removes it.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Identify redundant buffer uid",
+                "description": "Identify that BufferInfo's integer uid has no defined purpose or relationship to the buffer's existing identity.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that BufferInfo contains an Integer uid whose purpose and relationship to the buffer's existing identity are undefined and redundant.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC BufferInfo; reviews 700344601 and 700387433."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Remove BufferInfo uid",
+                "description": "Propose removing the redundant integer uid field from BufferInfo.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose removal of Integer uid from BufferInfo.",
+                "revision_reason": "The field became redundant once buffers were identified directly.",
+                "unresolved_reason": "",
+                "evidence": "Review 700387433 explicitly records the decision to remove uid."
+              }
+            ]
+          },
+          {
+            "node_id": "N11",
+            "title": "Candidate and assigned pools",
+            "description": "Clarifies candidate-pool identifiers and separates pre-planning candidates from planner-populated placement fields.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R11a",
+                "rubric_id": "R11a",
+                "title": "Identify integer candidate ambiguity",
+                "description": "Identify that Array<Integer> pool_candidates does not explain how its integers identify pools.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that Array<Integer> pool_candidates does not say how integers identify pools.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC BufferInfo; reviews 700344601 and 704294304."
+              },
+              {
+                "node_id": "L-R11b",
+                "rubric_id": "R11b",
+                "title": "Identify candidate-output relationship gap",
+                "description": "Identify that the relationship between pool_candidates and the final pool_name field is unspecified.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the specification does not explain how candidate pools in Array<Integer> pool_candidates relate to the separate final pool_name field.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC BufferInfo; reviews 700344601 and 704294304."
+              },
+              {
+                "node_id": "L-R12a",
+                "rubric_id": "R12a",
+                "title": "Represent candidates by pool name",
+                "description": "Specify pool_candidates as Array<String> so candidate pools use pool-name identifiers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify BufferInfo.pool_candidates as Array<String> rather than Array<Integer>, so candidates are represented by pool names.",
+                "revision_reason": "String names match pool identifiers.",
+                "unresolved_reason": "",
+                "evidence": "RFC BufferInfo; reviews 704294304 and 704301923."
+              },
+              {
+                "node_id": "L-R12b",
+                "rubric_id": "R12b",
+                "title": "Separate candidates from placement",
+                "description": "Specify pool_candidates as pre-planning input and pool_name and pool_offset as planner-populated outputs.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that pool_candidates is pre-planning input, and pool_name and pool_offset are planner-populated outputs.",
+                "revision_reason": "This clarifies the candidate-versus-final-assignment roles.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 704294304 and 704301923."
+              }
+            ]
+          },
+          {
+            "node_id": "N12",
+            "title": "First-class physical pools",
+            "description": "Identifies the limits of name-and-size pool representation and introduces physical-pool architectural metadata.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R13",
+                "rubric_id": "R13",
+                "title": "Identify missing physical pool model",
+                "description": "Identify that names and sizes alone cannot describe physical-pool properties such as alignment and global address offset.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC represents pools only through names and size values and lacks a first-class pool description for physical-memory properties such as size, alignment, and global address offset.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC planner inputs; review 708549049."
+              },
+              {
+                "node_id": "L-R14",
+                "rubric_id": "R14",
+                "title": "Introduce PoolInfo architecture data",
+                "description": "Propose PoolInfo with a pool name and architectural constraints including maximum size, alignment, and global-address-space offset.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G7",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose a PoolInfo structure that describes each physical pool with its name and architectural constraints, including maximum size, alignment, and any offset in the global address space.",
+                "revision_reason": "Physical SRAM, DRAM, and flash pools have architectural restrictions that a name-to-size map cannot fully express.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 708549049, 709382457, and 731509917."
+              }
+            ]
+          },
+          {
+            "node_id": "N13",
+            "title": "Compilation-wide pool configuration",
+            "description": "Identifies unstable target-carried pool configuration and places immutable PoolInfo inputs on the compilation unit.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R15",
+                "rubric_id": "R15",
+                "title": "Identify pool configuration location gap",
+                "description": "Identify that host-target attributes do not provide a stable compiler-wide location for pool configuration used by passes and schedulers.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that compilation-wide pool configuration is carried through host-target attributes without a stable compiler-wide location readable by all passes and schedulers.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Reviews 700385874 and 709382457 describe the host-target workaround; reviews 717294669 and 731509917 settle the location."
+              },
+              {
+                "node_id": "L-R16",
+                "rubric_id": "R16",
+                "title": "Store PoolInfo on IRModule",
+                "description": "Propose storing PoolInfo objects as constant IRModule attributes readable throughout compilation without tying them to a target.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G8",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose storing the compilation's PoolInfo objects in IRModule attributes as constant compiler inputs so passes can read the configuration from the compilation unit without keying it off a target.",
+                "revision_reason": "IRModule attributes keep compilation-wide state on the compilation unit and make it available throughout the flow.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 717294669, 727889189, and 731509917."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R40",
+            "rubric_id": "R40",
+            "title": "Identify mixed constraint and result data",
+            "description": "Identify that BufferInfo mixes pre-planning constraints with post-planning pool and offset outputs without a separate type or attribute boundary.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G20",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that BufferInfo mixes pre-planning constraints such as size, alignment, conflicts, and candidates with post-planning pool_name and pool_offset outputs, without a separate type or attribute boundary.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion suggests memory_constraints and memory_placement attributes or a separate placement struct, but raises copying cost and never records an accepted design.",
+            "evidence": "Reviews 711106195 and 734318897 propose, but do not settle, splitting input constraints from placement output."
+          },
+          {
+            "node_id": "L-R41",
+            "rubric_id": "R41",
+            "title": "Identify coupled planning stages",
+            "description": "Identify that one-shot planning lacks a composable separation between pool placement and offset planning for plan-analyze-rewrite-replan workflows.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G21",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the one-shot planning flow does not provide a composable separation between pool placement and offset planning, making plan-analyze-rewrite-replan workflows difficult.",
+            "revision_reason": "",
+            "unresolved_reason": "The review identifies the current coupling and advocates composable passes, but no concrete USMP interface revision separating device assignment from offset planning is accepted.",
+            "evidence": "Review 717303287 identifies direct device-planning coupling and the desired iterative pass composition."
+          }
+        ]
+      },
+      {
+        "node_id": "N14",
+        "title": "Allocation analysis and scheduling semantics",
+        "description": "Defines conflict derivation, scheduling ownership and iteration, insufficient-memory policy gaps, and the static allocation boundary.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N15",
+            "title": "Liveness conflict representation",
+            "description": "Identifies the unspecified origin of buffer conflicts and defines liveness-derived conflicts as the planner boundary.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R17",
+                "rubric_id": "R17",
+                "title": "Identify undefined conflict derivation",
+                "description": "Identify that BufferInfo conflicts lacks a derivation and leaves unclear whether planners should instead receive allocate/kill events.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that BufferInfo.conflicts is presented without saying how conflicts are derived or whether algorithms should instead receive StorageRewrite-style linearized allocate/kill events.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC BufferInfo and Special Considerations; review 711106195."
+              },
+              {
+                "node_id": "L-R18",
+                "rubric_id": "R18",
+                "title": "Derive conflicts from liveness",
+                "description": "Specify deriving conflicts by marking simultaneously live buffers and passing those conflicts, rather than raw allocate/kill events, to planners.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G9",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that conflicts are derived through liveness analysis by marking buffers alive at the same time, and that planning algorithms receive those conflicts rather than raw linearized allocate/kill events.",
+                "revision_reason": "Liveness conflicts are a stable algorithm boundary; raw events are lower-level data used to derive them.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 711106195 and 725248307."
+              }
+            ]
+          },
+          {
+            "node_id": "N16",
+            "title": "Scheduling and planning ownership",
+            "description": "Identifies ambiguous operator-order ownership, fixes the schedule before USMP, and permits upstream memory-aware replanning outside USMP.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R19",
+                "rubric_id": "R19",
+                "title": "Identify operator-order ambiguity",
+                "description": "Identify that the RFC does not say whether USMP may reorder the call graph or assumes a fixed operator schedule.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not explicitly assign ownership of operator ordering, leaving ambiguous whether USMP may reorder the call graph to improve memory reuse or assumes a fixed schedule.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Reviews 708549049 and 709395206."
+              },
+              {
+                "node_id": "L-R20",
+                "rubric_id": "R20",
+                "title": "Keep operator order fixed in USMP",
+                "description": "State that operator order is fixed before USMP and that planning neither mutates nor reorders the call graph.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that operator order is fixed before USMP and that USMP plans memory for that order without mutating or reordering the call graph.",
+                "revision_reason": "Separating scheduling from allocation avoids complexity and fragile phase coupling.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 709395206, 711106195, and 717303287."
+              },
+              {
+                "node_id": "L-R21",
+                "rubric_id": "R21",
+                "title": "Allow upstream iterative scheduling",
+                "description": "State that an upstream scheduler may inspect planning results, revise a schedule, and invoke planning again, with iteration outside USMP.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G10",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must state that an upstream memory-aware scheduler may call planning, inspect allocations or memory pressure, rewrite or choose a schedule, and invoke planning again, with this iteration outside USMP.",
+                "revision_reason": "This permits memory-informed scheduling while preserving the scheduling/planning boundary.",
+                "unresolved_reason": "",
+                "evidence": "Reviews 709395206, 711106195, and 717303287."
+              }
+            ]
+          },
+          {
+            "node_id": "L-R22",
+            "rubric_id": "R22",
+            "title": "Identify no-fit schedule policy gap",
+            "description": "Identify that the RFC does not choose when a schedule that exceeds available pools must be rejected, revised, or constrained using scheduling-time information.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G11",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC establishes no policy for a selected operator schedule that does not fit the available pools, including when it must be rejected, revised, or constrained from scheduling-time information.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion lists iterative recompilation, schedule-time constraints, pre-scheduling allocation models, and AutoTIR adjustment as possibilities but explicitly does not choose a policy.",
+            "evidence": "Review 730041882, point 2, lists competing approaches without selecting one."
+          },
+          {
+            "node_id": "N17",
+            "title": "Compile-time allocation boundary",
+            "description": "Identifies the missing evaluability test and precisely distinguishes statically eliminated allocation calls from dynamic runtime allocation.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R38",
+                "rubric_id": "R38",
+                "title": "Identify undefined static-allocation test",
+                "description": "Identify that elimination of workspace allocation and free calls lacks a concrete compile-time-evaluability test.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that Goal G1 says workspace allocation/free calls are eliminated for compile-time-evaluable tir.allocates without defining the concrete test for compile-time evaluability.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Goal G1; review 711106195."
+              },
+              {
+                "node_id": "L-R39",
+                "rubric_id": "R39",
+                "title": "Use constant-integer size test",
+                "description": "Specify eliminating workspace allocation and free calls exactly when a tir.allocate size evaluates to a constant integer, leaving dynamic sizes on the runtime path.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G19",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that TVMBackendAllocWorkspace and TVMBackendFreeWorkspace are eliminated for a tir.allocate exactly when its size expression evaluates to a constant integer at compile time, while dynamically sized allocations remain on the existing runtime path.",
+                "revision_reason": "Constant evaluation provides a precise boundary between static offsets and runtime allocation.",
+                "unresolved_reason": "",
+                "evidence": "RFC Goal G1 says dynamic allocates remain untouched; review 711106195 specifies evaluation of the size argument."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N18",
+        "title": "Pool selection and fallback",
+        "description": "Clarifies compile-time fallback, the unresolved hard-failure option, and target-based pool eligibility and user priority.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N19",
+            "title": "Overflow fallback behavior",
+            "description": "Identifies missing fallback configurability while clarifying that any fallback selection is completed during compilation.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R23",
+                "rubric_id": "R23",
+                "title": "Identify fallback configuration gap",
+                "description": "Identify that overflow fallback is underspecified, including whether it is configurable and can be disabled to require failure.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that fallback on pool-size overflow is underspecified, specifically whether fallback behavior is configurable and whether users can disable fallback to require failure instead.",
+                "revision_reason": "",
+                "unresolved_reason": "Compile-time resolution was clarified, but the discussion never decides how a user disables fallback or requests hard failure.",
+                "evidence": "RFC U3 and Overview; repeated review 734318897 fallback questions; 2021-09-27 author reply."
+              },
+              {
+                "node_id": "L-R24",
+                "rubric_id": "R24",
+                "title": "Resolve fallback at compile time",
+                "description": "State that fallback is resolved entirely at compile time, leaving each tir.allocate assigned to one pool rather than carrying runtime choices.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G12",
+                "stage": "revision",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must state that fallback is resolved entirely at compile time and that USMP finishes with one pool assigned to each tir.allocate rather than passing runtime fallback choices.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "Compile-time resolution was clarified, but the discussion never decides how a user disables fallback or requests hard failure.",
+                "evidence": "RFC Overview and the 2021-09-27 author reply."
+              }
+            ]
+          },
+          {
+            "node_id": "N20",
+            "title": "Target-accessible pool candidates",
+            "description": "Identifies missing device-access validation and defines target access metadata, candidate filtering, and initial user-priority ordering.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R25",
+                "rubric_id": "R25",
+                "title": "Identify device-access validation gap",
+                "description": "Identify that candidate pools are not validated against the target executing a PrimFunc, risking inaccessible-memory selection.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC does not say how candidate pools are validated against the device or target executing a PrimFunc, risking selection of inaccessible memory.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "Review 760146598 asks how legal per-device fallback candidates are known."
+              },
+              {
+                "node_id": "L-R26",
+                "rubric_id": "R26",
+                "title": "Record target access on PoolInfo",
+                "description": "Propose a Map<Target, String> target_access field on PoolInfo recording read-write or read-only target access.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose a Map<Target, String> target_access field on PoolInfo that records read-write or read-only access for each target.",
+                "revision_reason": "No reason provided",
+                "unresolved_reason": "",
+                "evidence": "Review 760146598 and the 2021-09-27 author reply specifying target_access with 'rw' or 'ro'."
+              },
+              {
+                "node_id": "L-R27a",
+                "rubric_id": "R27a",
+                "title": "Filter candidates by PrimFunc target",
+                "description": "Specify forming each tir.allocate's candidates by matching its enclosing PrimFunc target against PoolInfo.target_access.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the core compiler forms each tir.allocate's candidate pools by matching the enclosing PrimFunc compilation target against PoolInfo.target_access.",
+                "revision_reason": "Filtering prevents invalid device references.",
+                "unresolved_reason": "",
+                "evidence": "Review 760146598 and the 2021-09-27 author reply."
+              },
+              {
+                "node_id": "L-R27b",
+                "rubric_id": "R27b",
+                "title": "Preserve user pool priority",
+                "description": "Specify initially ordering eligible candidate pools by the priority supplied by the user through TVMC.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G13",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that eligible candidate pools are initially ordered by the priority the user supplies through TVMC.",
+                "revision_reason": "Priority preserves the user's placement preference.",
+                "unresolved_reason": "",
+                "evidence": "The 2021-09-27 author reply."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N21",
+        "title": "Constants and interface commitments",
+        "description": "Makes constant data visible to TIR pool planning and distinguishes conceptual examples from final public interfaces.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "N22",
+            "title": "First-class TIR constants",
+            "description": "Identifies the absence of TIR constant data and introduces constant allocations that USMP can place in designated pools.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R36",
+                "rubric_id": "R36",
+                "title": "Identify missing TIR constant data",
+                "description": "Identify that TIR lacks first-class constants, forcing weights and biases through side channels or inputs and hiding them from normal pool planning.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that TIR lacks first-class constant-data representation, forcing model weights and biases through side channels or main-function inputs and preventing ordinary pool planning of constants.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Goal G3, Special Considerations, and Step 1."
+              },
+              {
+                "node_id": "L-R37",
+                "rubric_id": "R37",
+                "title": "Lower Relay constants to TIR",
+                "description": "Propose lowering bound relay.const data to first-class TIR constant allocations so USMP can assign static offsets in designated constant pools.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G18",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must propose lowering bound relay.const data to first-class TIR constant allocations such as tir.allocate_const so USMP can assign static offsets in designated constant pools such as flash or ITCM.",
+                "revision_reason": "Representing constants in TIR makes their size, lifetime, and pool placement visible to the unified planner.",
+                "unresolved_reason": "",
+                "evidence": "RFC Special Considerations and Step 1 establish TIR constants as a prerequisite."
+              }
+            ]
+          },
+          {
+            "node_id": "N23",
+            "title": "Conceptual public interfaces",
+            "description": "Identifies accidental interface commitments in examples and labels them as conceptual pending follow-up RFCs.",
+            "weight": 1,
+            "children": [
+              {
+                "node_id": "L-R42",
+                "rubric_id": "R42",
+                "title": "Identify premature interface commitment",
+                "description": "Identify that detailed TVMC and generated-code examples may be mistaken for final interfaces while related RFCs remain pending.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that detailed TVMC and generated-code examples can be mistaken for final public interfaces even though related RFCs still define allocation annotations and compiler inputs.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "RFC Guide-level examples; review 734318897 requests an explicit conceptual-interface note."
+              },
+              {
+                "node_id": "L-R43",
+                "rubric_id": "R43",
+                "title": "Label examples as conceptual",
+                "description": "Specify that the shown interface demonstrates conceptual USMP parameters and defers the final public interface to relevant follow-up RFCs.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G22",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the shown interface is labeled as conceptual, demonstrates parameters introduced by USMP, and defers the final public interface to the relevant follow-up RFCs.",
+                "revision_reason": "This prevents illustrative syntax from becoming an accidental compatibility commitment.",
+                "unresolved_reason": "",
+                "evidence": "Review 734318897 supplies the requested clarification; the author later reports the review comments addressed."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped first by technical concern and then by source issue where an issue has multiple finalized criteria; standalone unresolved gaps remain direct thematic leaves to avoid single-child internal nodes."
+}

@@ -1,0 +1,387 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "c771ad24d214d0e23d299742e478a7a0cf1f8c1475785a7f9be90fc0c2180f47",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the React memoization wrapper's naming, comparison semantics, accepted inputs, representation, guidance, unresolved behavior, and relationship to PureComponent.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Wrapper naming",
+        "description": "Identify the semantic problem with the original pure terminology and adopt memo as the public wrapper name.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R1",
+            "rubric_id": "R1",
+            "title": "Misleading pure terminology",
+            "description": "Identify that pure mischaracterizes result reuse and conflicts with the distinct purity expected of function components.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the original `React.pure` name and teaching are misleading because the wrapper remembers and reuses a rendered result rather than making an impure component pure, while function components are already expected to be pure in a different sense. Merely preferring another name without identifying this semantic misconception does not satisfy the item.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md Summary, Motivation, and How we teach this; discussion_thread.md lines 404-406 and 510-516."
+          },
+          {
+            "node_id": "L-R2",
+            "rubric_id": "R2",
+            "title": "Rename wrapper to memo",
+            "description": "Rename React.pure to React.memo and consistently use memo in examples and explanations.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must propose renaming the public wrapper API from `React.pure` to `React.memo`, and using `memo` rather than `pure`, `memoize`, `memoized`, or `purify` in examples and explanatory text.",
+            "revision_reason": "`memo` describes remembering the last rendered result without claiming to create purity; unlike `memoize`, it does not imply conventional Lodash-style memoization, avoids spelling and dialect problems, and keeps the optimization API lightweight.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md lines 510-516, 544-566, and 666-678."
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Comparator design",
+        "description": "Define the optional props comparator's polarity and constrain the second argument to comparison rather than broader extension behavior.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N6",
+            "title": "Comparator polarity",
+            "description": "Identify the polarity confusion and specify positive arePropsEqual semantics for rendering or reuse.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R3",
+                "rubric_id": "R3",
+                "title": "Equality polarity confusion",
+                "description": "Identify that true for equality skips rendering, opposite to shouldComponentUpdate's true-means-update convention.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC's `equals` comparator has a confusing polarity relative to React's established `shouldComponentUpdate` convention: equality returning `true` skips rendering, whereas `shouldComponentUpdate` returning `true` performs an update. Merely noting that a custom comparator exists or that its name is debatable does not satisfy the item.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 24-31 and 49-61; discussion_thread.md lines 11-35, 139-145, 176-196, and 374-386."
+              },
+              {
+                "node_id": "L-R4",
+                "rubric_id": "R4",
+                "title": "Define arePropsEqual contract",
+                "description": "Specify that arePropsEqual returning true permits result reuse, while false causes React to render.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G2",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify the optional comparator's positive `arePropsEqual(prevProps, nextProps)` contract: `true` means the props are equal and React may reuse the previous rendered result, while `false` means React renders. It must not be specified as a `shouldUpdate` callback whose `true` result triggers rendering; the caller's local parameter name is not itself a checked API contract.",
+                "revision_reason": "Positive equality semantics allow direct reuse of common equality functions, the documentation can make the polarity explicit with `arePropsEqual`, and the `memo` rename removes the framing of this API as a direct `shouldComponentUpdate` parallel.",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 24-31 and 55; discussion_thread.md lines 19-23, 270-291, and 580-584."
+              }
+            ]
+          },
+          {
+            "node_id": "N7",
+            "title": "Second-argument scope",
+            "description": "Identify and resolve the choice of a comparison function instead of an extensible options object.",
+            "weight": 2,
+            "children": [
+              {
+                "node_id": "L-R11",
+                "rubric_id": "R11",
+                "title": "Missing comparator-shape rationale",
+                "description": "Identify the missing rationale for rejecting an extensible options object as the second argument.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC fixes the second argument as a comparison function but lacks the design rationale for rejecting an extensible options object in that position.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 24-31 and 49-55; discussion_thread.md lines 47-66 and 96-106."
+              },
+              {
+                "node_id": "L-R12",
+                "rubric_id": "R12",
+                "title": "Keep comparison-only argument",
+                "description": "Keep the second argument as an optional props comparator, not an options or lifecycle extension point.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G6",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that the second argument remains only an optional props-comparison function, not an options object or extension point for lifecycle methods or prop-changing behavior.",
+                "revision_reason": "The React author stated there were no plans to make the wrapper more advanced because that would defeat the optimizations it is intended to provide.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 96-106."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N3",
+        "title": "Composition and representation",
+        "description": "Define which component types memo accepts and how its non-mutating special wrapper is represented, while identifying remaining repeated-wrapping ambiguity.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "N8",
+            "title": "Accepted component inputs",
+            "description": "Address uniform composition, safe wrapping of unknown components, broad component-type support, and repeated memo application.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R5a",
+                "rubric_id": "R5a",
+                "title": "Wrapper-type composition gap",
+                "description": "Identify that function-only input prevents composition with types produced by lazy and forwardRef.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that restricting the first argument to plain function components prevents uniform composition with component types produced by APIs such as `React.lazy` and `React.forwardRef`.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md line 51; discussion_thread.md lines 232-247, 696-700, and PR review lines 705-721."
+              },
+              {
+                "node_id": "L-R5b",
+                "rubric_id": "R5b",
+                "title": "Third-party wrapping gap",
+                "description": "Identify that function-only input prevents safely wrapping components of unknown implementation type.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that restricting the first argument to plain function components prevents callers from safely wrapping third-party components whose underlying implementation type (such as whether they are class or function components) they do not know.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md line 51; discussion_thread.md lines 232-247, 696-700, and PR review lines 705-721."
+              },
+              {
+                "node_id": "L-R6",
+                "rubric_id": "R6",
+                "title": "Accept any component type",
+                "description": "Specify that memo accepts classes and wrapper-produced component types as well as plain functions.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G3",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that `React.memo` accepts any React component type as its first argument, including class components and wrapper-produced types such as `memo`, `lazy`, and `forwardRef`, rather than accepting only plain function components.",
+                "revision_reason": "The broader input boundary makes `memo`, `lazy`, and `forwardRef` composable and lets callers wrap components without knowing their underlying implementation form.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 696-700."
+              },
+              {
+                "node_id": "L-R7",
+                "rubric_id": "R7",
+                "title": "Repeated memo ambiguity",
+                "description": "Identify that memo accepts an already memoized component but does not define no-op versus nested-wrapper behavior.",
+                "weight": 1,
+                "children": [],
+                "source_issue_id": "G4",
+                "stage": "gap_identification",
+                "resolution_status": "partially_resolved",
+                "rubric_item": "The agent must identify that, although `memo` accepts a component type already produced by `memo`, the RFC does not specify whether applying `memo` again is a no-op or creates another wrapper. Identifying only compatibility with classes, `lazy`, or `forwardRef` does not satisfy this item.",
+                "revision_reason": "",
+                "unresolved_reason": "The discussion establishes that an already memo-wrapped component is an accepted input, but does not establish whether applying `memo` again is idempotent or creates another wrapper.",
+                "evidence": "discussion_thread.md lines 232-247 and 696-700."
+              }
+            ]
+          },
+          {
+            "node_id": "N9",
+            "title": "Special wrapper architecture",
+            "description": "Justify a distinct special component wrapper over metadata on the input function, covering runtime cost, identity, and mutation concerns.",
+            "weight": 3,
+            "children": [
+              {
+                "node_id": "L-R8a",
+                "rubric_id": "R8a",
+                "title": "Metadata runtime-cost gap",
+                "description": "Identify the missing rationale about global property-check and runtime costs of function metadata.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC chooses a returned special component type without explaining the rejected alternative of storing bailout metadata such as `shouldComponentUpdate` or `pure` directly on the original function, failing to address the global runtime and property-check costs that this alternative incurs. Merely restating that the RFC returns a special type does not satisfy the item.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 53 and 63-70; discussion_thread.md lines 68-106, 115-119, and 358-372."
+              },
+              {
+                "node_id": "L-R8b",
+                "rubric_id": "R8b",
+                "title": "Metadata identity gap",
+                "description": "Identify the missing rationale about mutation and function-identity problems caused by metadata on the original function.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "gap_identification",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must identify that the RFC chooses a returned special component type without explaining the rejected alternative of storing bailout metadata such as `shouldComponentUpdate` or `pure` directly on the original function, failing to address the mutation and function identity concerns that this alternative raises. Merely restating that the RFC returns a special type does not satisfy the item.",
+                "revision_reason": "",
+                "unresolved_reason": "",
+                "evidence": "initial_rfc.md lines 53 and 63-70; discussion_thread.md lines 68-106, 115-119, and 358-372."
+              },
+              {
+                "node_id": "L-R9",
+                "rubric_id": "R9",
+                "title": "Use special component type",
+                "description": "Represent memoization through a returned special type and existing $$typeof dispatch rather than ordinary-function property checks.",
+                "weight": 3,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that memoization is represented by the special component type returned by `React.memo`, using React's existing `$$typeof` dispatch, rather than requiring React to inspect a `pure`, `shouldComponentUpdate`, or similar property on every ordinary function component.",
+                "revision_reason": "A metadata-property design adds a runtime check to every function component and may cause deoptimizations, whereas React already checks `$$typeof` on component types.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 96-106 and 568-574."
+              },
+              {
+                "node_id": "L-R10",
+                "rubric_id": "R10",
+                "title": "Preserve input component identity",
+                "description": "Return a distinct wrapper without mutating the input, allowing wrapped and unwrapped variants to coexist.",
+                "weight": 2,
+                "children": [],
+                "source_issue_id": "G5",
+                "stage": "revision",
+                "resolution_status": "resolved",
+                "rubric_item": "The agent must specify that applying `React.memo` returns a distinct wrapper and does not mutate the input component, so the original component and a separately memoized variant can both be exported.",
+                "revision_reason": "Putting bailout metadata directly on the function changes the original component reference and prevents the wrapped and unwrapped variants from remaining easily distinct.",
+                "unresolved_reason": "",
+                "evidence": "discussion_thread.md lines 115-119."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "node_id": "N4",
+        "title": "Developer guidance and open behavior",
+        "description": "Identify unresolved developer-facing naming, optimization guidance, server-render retention semantics, and custom-comparator example coverage.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R13",
+            "rubric_id": "R13",
+            "title": "Unspecified displayName",
+            "description": "Identify that the wrapper's developer-facing displayName and preservation or derivation rule are unspecified.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G7",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not specify the returned wrapper's developer-facing `displayName`, including whether it preserves or derives the wrapped component's name. Discussing only the JavaScript function's local name or general wrapper behavior does not satisfy this item.",
+            "revision_reason": "",
+            "unresolved_reason": "The thread asks whether `displayName` remains the wrapped function component's name but contains no answer or accepted naming rule.",
+            "evidence": "initial_rfc.md lines 49-53; discussion_thread.md lines 261-268."
+          },
+          {
+            "node_id": "L-R15",
+            "rubric_id": "R15",
+            "title": "Missing usage guidance",
+            "description": "Identify the lack of guidance on when memo's comparison overhead makes it useful rather than premature or slower.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G9",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC gives no guidance for when comparison and bailout overhead makes `memo` worthwhile versus premature or slower optimization, leaving readers without a rule for whether it is a default or a targeted performance tool. Merely observing that the API is optional does not satisfy the item.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer asks when to use the wrapper and whether it is a good default or preoptimization, but the thread provides no actionable guidance.",
+            "evidence": "initial_rfc.md Motivation, Adoption strategy, and How we teach this; discussion_thread.md lines 255-259."
+          },
+          {
+            "node_id": "L-R16",
+            "rubric_id": "R16",
+            "title": "Unspecified server cache lifetime",
+            "description": "Identify that retention, reuse, lifetime, and isolation across server renders or requests are undefined.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G10",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC does not define whether rendered results are retained or reused across separate server renders or requests, nor the lifetime and isolation of any such cache.",
+            "revision_reason": "",
+            "unresolved_reason": "Participants identify cross-request data-leak risks and treat broader caching semantics as outside the RFC, but no author decision or concrete server-render cache contract is established.",
+            "evidence": "discussion_thread.md lines 601-626."
+          },
+          {
+            "node_id": "L-R18",
+            "rubric_id": "R18",
+            "title": "Missing comparator example",
+            "description": "Identify the absence of a concrete example where shallow equality fails and a custom comparator helps.",
+            "weight": 1,
+            "children": [],
+            "source_issue_id": "G12",
+            "stage": "gap_identification",
+            "resolution_status": "unresolved",
+            "rubric_item": "The agent must identify that the RFC's examples do not demonstrate a concrete case where default shallow prop equality fails and a custom comparator is therefore useful. Merely showing the custom-comparator signature does not satisfy the missing failure-case example.",
+            "revision_reason": "",
+            "unresolved_reason": "A reviewer requests an example of shallow equality failing, but the thread records no accepted example or RFC change.",
+            "evidence": "initial_rfc.md Basic example; discussion_thread.md lines 654-664."
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "title": "PureComponent evolution",
+        "description": "Capture both the undefined long-term relationship with PureComponent and the established absence of an immediate rename or deprecation.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R19",
+            "rubric_id": "R19",
+            "title": "Undefined long-term migration",
+            "description": "Identify that no committed migration, deprecation, or renaming policy for PureComponent is defined.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G13",
+            "stage": "gap_identification",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must identify that, while no immediate change to class-based `React.PureComponent` is planned and `React.memo` may plausibly become the primary approach, the RFC leaves undefined any committed migration, deprecation, or renaming policy for `PureComponent`.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion establishes that no immediate change to `PureComponent` is planned, but does not establish a long-term migration, deprecation, renaming, or unification policy.",
+            "evidence": "initial_rfc.md lines 36-44 and 57-61; discussion_thread.md lines 682-694."
+          },
+          {
+            "node_id": "L-R19a",
+            "rubric_id": "R19a",
+            "title": "No immediate PureComponent change",
+            "description": "State that no immediate rename or deprecation of React.PureComponent is planned.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G13",
+            "stage": "revision",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must state that no immediate rename or deprecation of `React.PureComponent` is planned.",
+            "revision_reason": "No reason provided",
+            "unresolved_reason": "The discussion establishes that no immediate change to `PureComponent` is planned, but does not establish a long-term migration, deprecation, renaming, or unification policy.",
+            "evidence": "discussion_thread.md lines 682-694."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Criteria are grouped by wrapper naming, comparator design, component composition and representation, unresolved developer-facing behavior, and PureComponent evolution; paired gap-identification and revision criteria remain separate leaves."
+}

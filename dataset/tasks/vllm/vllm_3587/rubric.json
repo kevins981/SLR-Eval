@@ -1,0 +1,286 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC describes only a single Coordinator-to-Communicator setup and does not assign ownership for the multiple communicator groups needed by advanced patterns such as prefill disaggregation, including intra-group tensor-parallel all-reduce and inter-group send/receive.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Communicator interface; discussion_thread.md, rkooo567's first question and the author's 2024-03-25 reply."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the Coordinator and Communicator interfaces remain unchanged and that DistributedWorker creates the communicators from coordinators needed for multiple communication groups.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-25: the interface does not change and the burden goes to DistributedWorker."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's three abstractions do not assign worker-wide initialization and execution APIs such as init_model, init_communicator, and run_model, leaving the Launcher-versus-Coordinator ownership boundary ambiguous.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Abstraction and Launcher/Coordinator interface; discussion_thread.md, rkooo567's second question."
+    },
+    {
+      "rubric_id": "R4a",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose a DistributedWorker abstraction whose worker lifecycle API includes init_model and run_model, rather than assigning model lifecycle operations to Coordinator or Communicator.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-25 DistributedWorker explanation and example."
+    },
+    {
+      "rubric_id": "R4b",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the default DistributedWorker construction creates a Coordinator first and then creates a Communicator from that Coordinator.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-25 DistributedWorker example."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that each vLLM engine instance has one Launcher, that the Launcher launches a set of DistributedWorker instances, and that it invokes init_model on every worker.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-25 worker-ownership explanation."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC gives Coordinator a broadcast API while passing Coordinator to Communicator but does not clearly distinguish Coordinator.broadcast from a potentially same-named Communicator operation, including their control/data roles, payload sizes, and required/optional status.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Coordinator and Communicator interfaces; discussion_thread.md, rkooo567 2024-03-25 and the author's reply."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that required Coordinator.broadcast is a CPU control-plane primitive for tiny setup messages such as an approximately 128-byte communicator unique ID, while optional Communicator.broadcast is a device data-plane operation for large tensor payloads such as approximately 100 MB.",
+      "revision_reason": "The separation keeps communicator setup messages independent from bulk, vendor-specific tensor communication.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-25 control-plane/data-plane explanation."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not explicitly say whether Coordinator.broadcast is implemented independently or delegates to the selected device Communicator, leaving a possible leaky abstraction and reversed initialization dependency.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Coordinator construction and broadcast; discussion_thread.md, rkooo567 2024-03-26 GcclCommunicator question."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Coordinator has its own device-agnostic small-message mechanism—by default CPU/Gloo, or another control mechanism such as MPI or TCPStore—and never delegates to a vendor Communicator; Communicator instead depends on Coordinator.broadcast to distribute its group token and initialize before large-tensor operations.",
+      "revision_reason": "The control plane must be available before and independently of the device communicator it initializes.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-03-26: default Gloo remains in use and the dependency is Coordinator to Communicator initialization."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not justify using separate CPU control-plane and device data-plane process groups instead of reusing one group, despite concerns raised about complexity, debugging, and limited exposed ports.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, Gloo reference implementation; discussion_thread.md, Jeffwan 2024-04-20 process-group reuse concern."
+    },
+    {
+      "rubric_id": "R11a",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that vLLM uses two process groups over the same workers by default: the default world with a device-specific backend for data communication and a CPU world with Gloo for coordination.",
+      "revision_reason": "Only two inexpensive groups are needed to separate control and data communication without creating additional processes.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, 2024-04-09 progress tracker and 2024-04-20 exchange ending with acceptance of two groups."
+    },
+    {
+      "rubric_id": "R11b",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that creating the second process group is cheap because it organizes existing processes rather than launching additional processes.",
+      "revision_reason": "Only two inexpensive groups are needed to separate control and data communication without creating additional processes.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, 2024-04-09 progress tracker and 2024-04-20 exchange ending with acceptance of two groups."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the name launch_id is narrower than the identifier's instance-wide role in distinguishing concurrent vLLM engines and identifying non-launch artifacts such as verbose logging output.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, launch_id identifies concurrent launches; discussion_thread.md, 2024-04-09 rename and 2024-04-20 logging explanation."
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose renaming launch_id to instance_id to reflect that the identifier has instance-wide uses beyond distributed rendezvous.",
+      "revision_reason": "The identifier can identify instance-specific artifacts such as verbose logging output beyond its distributed-launch use.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, 2024-04-09 progress tracker records the rename; 2024-04-20 explains the broader logging use."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the proposed endpoint allocation mechanism fails to resolve how concurrent instances obtain unique, race-safe rendezvous endpoints and what role instance_id plays.",
+      "revision_reason": "",
+      "unresolved_reason": "The author's reply only gives a broader logging use for the identifier and does not answer the port-sufficiency, allocation, or hash-direction questions.",
+      "evidence": "initial_rfc.md, launch_id/master_port proposal; discussion_thread.md, Jeffwan and youkaichao 2024-04-20 06:05–06:13."
+    },
+    {
+      "rubric_id": "R15a",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC mentions multi-node launch and concurrent engines without defining the single/multiple-engine by single/multiple-node support matrix.",
+      "revision_reason": "",
+      "unresolved_reason": "The topology matrix and current Ray behavior are established, but torchrun/MPI-style multi-node launch remains a possible future requirement with no selected interface contract.",
+      "evidence": "initial_rfc.md, Launcher description and launch metadata; discussion_thread.md, youkaichao 2024-04-12 deployment summary."
+    },
+    {
+      "rubric_id": "R15b",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC mentions multi-node launch without distinguishing current Ray-managed multi-node behavior from possible future torchrun/MPI launchers.",
+      "revision_reason": "",
+      "unresolved_reason": "The topology matrix and current Ray behavior are established, but torchrun/MPI-style multi-node launch remains a possible future requirement with no selected interface contract.",
+      "evidence": "initial_rfc.md, Launcher description and launch metadata; discussion_thread.md, youkaichao 2024-04-12 deployment summary."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that the design must cover the Cartesian product of one or multiple vLLM engines and one or multiple nodes.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The topology matrix and current Ray behavior are established, but torchrun/MPI-style multi-node launch remains a possible future requirement with no selected interface contract.",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12: Cartesian product of single/multi engine and single/multi node."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that the currently supported single-engine, multi-node mode is a Ray-managed cluster in which the API-server command runs on one node and Ray uses the cluster's nodes.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "The topology matrix and current Ray behavior are established, but torchrun/MPI-style multi-node launch remains a possible future requirement with no selected interface contract.",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12, Single vLLM Engine, Multiple Nodes."
+    },
+    {
+      "rubric_id": "R18a",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that local_rank-based device assignment does not define GPU resource ownership, sharing, or isolation across supported engine and node topologies, including minimum GPU requirements and cross-engine GPU or node overlap.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, local_rank bullet; discussion_thread.md, youkaichao 2024-04-12 deployment and GPU-allocation summary."
+    },
+    {
+      "rubric_id": "R18b",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that local_rank-based device assignment does not define whether or how user-set CUDA_VISIBLE_DEVICES constrains device allocation and visibility.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "initial_rfc.md, local_rank bullet; discussion_thread.md, youkaichao 2024-04-12 deployment and GPU-allocation summary."
+    },
+    {
+      "rubric_id": "R19a",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that every vLLM engine requires at least one GPU.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12 preconditions."
+    },
+    {
+      "rubric_id": "R19b",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a GPU cannot be shared by two vLLM engines.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12 preconditions."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that vLLM should respect user-set CUDA_VISIBLE_DEVICES in all supported deployment cases, including using disjoint visible-device sets for multiple engines on one node.",
+      "revision_reason": "CUDA_VISIBLE_DEVICES is the stated user-facing GPU-selection and isolation mechanism.",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12 examples and conclusion."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that multiple vLLM engines spanning multiple nodes receive non-overlapping sets of whole nodes and that node overlap between engines is unsupported.",
+      "revision_reason": "No reason provided",
+      "unresolved_reason": "",
+      "evidence": "discussion_thread.md, youkaichao 2024-04-12, Multiple vLLM Engines, Multiple Nodes."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not define how vLLM's custom all-reduce kernel/backend fits the Communicator contract, including adapter ownership and compatibility with the proposed raw-pointer allreduce interface.",
+      "revision_reason": "",
+      "unresolved_reason": "The author explicitly says they are unfamiliar with the custom kernel and only tentatively suggests it might be another Communicator implementation; no integration decision is established.",
+      "evidence": "initial_rfc.md, vendor Communicator and raw-pointer allreduce interface; discussion_thread.md, WoosukKwon and youkaichao 2024-03-27."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves thread-level distributed inference and its Launcher metadata transport undecided: process-wide environment variables cannot represent distinct worker-thread ranks, while serialization is only an alternative and the thread/device suggestion does not select a transport or rank-supply contract.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer suggests torch.cuda.set_device and a one-to-one worker/device mapping, but the author does not accept a scope exclusion or choose environment variables, serialization, or a thread-specific metadata contract.",
+      "evidence": "initial_rfc.md, Launcher-to-Coordinator environment-variable/serialization alternatives; discussion_thread.md, Jeffwan 2024-04-19 22:10."
+    }
+  ],
+  "notes": "Applied the criterion-quality review after verifying each change against the RFC and discussion. Split independently recoverable revisions and corrected unsupported rationales and overstated source claims without expanding issue coverage."
+}

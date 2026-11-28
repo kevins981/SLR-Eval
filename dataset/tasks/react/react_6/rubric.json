@@ -1,0 +1,256 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the proposed static `prefetch(props, state)` contract is problematic for repeated or abandoned render work, as repeated renders may invoke `prefetch` again and require an external cache to deduplicate requests before a separate commit-phase load consumes the result.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 97-113 and 176-182; discussion reviews 82304489, 82305946, 82313582, and 82330583."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing the dedicated static `prefetch`/`optimisticallyPrepareToRender` lifecycle rather than retaining or merely renaming it or adding a React-managed promise/state handoff.",
+      "revision_reason": "The hook was a rare cache-priming micro-optimization whose repeated render-phase execution and lifecycle-to-lifecycle handoff imposed disproportionate complexity.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 689-692 and reviews 82305946, 82329728, and 82341670."
+    },
+    {
+      "rubric_id": "R3a",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that ordinary asynchronous loading begins after commit in `componentDidMount`, and in `componentDidUpdate` when prop or state changes trigger later loading.",
+      "revision_reason": "Commit-phase loading is sufficient for the common case.",
+      "unresolved_reason": "",
+      "evidence": "Discussion line 692; reviews 82305946, 82329728, 93827688, and 93829325."
+    },
+    {
+      "rubric_id": "R3b",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that rare advanced cache priming may occur in `render` without a dedicated lifecycle, but it must be idempotent and externally cached because render work may repeat or be abandoned.",
+      "revision_reason": "A dedicated lifecycle is unnecessary for the rare advanced cache-priming case because it can be performed in `render`.",
+      "unresolved_reason": "",
+      "evidence": "Discussion line 692; reviews 82305946, 82329728, 93827688, and 93829325."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC does not call derived-state logic on initial mount, forcing authors to duplicate props-to-state derivation in the constructor and update lifecycle and risking inconsistent initial and updated state.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 184-190; discussion lines 762-766, 829-831, and reviews 82312660, 82312955, 82313281, and 83181508."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that `static getDerivedStateFromProps(nextProps, prevState)` is invoked on initial mount as well as subsequent updates, and that its returned partial state is applied before rendering.",
+      "revision_reason": "One derivation path for mount and updates removes duplicated initialization logic and prevents the paths from drifting.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 762-766, 829-831, and 924-928; review 83181508."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's `prevProps` argument makes the derived-state API unsuitable for a unified mount-and-update derivation path: no previous props exist on initial mount, so extending the hook to mount would require a nullable or sentinel value and repeated initial-call handling even though relevant comparisons can instead use state.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 89 and 184-190; discussion reviews 82312660, 82312955, 83181508, 83222631, 90601563, 91601378, and 91602996."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the accepted signature as `static getDerivedStateFromProps(nextProps, prevState)` with no `prevProps`; a component that needs comparison stores only the relevant prior prop values in state and updates them in the returned partial state.",
+      "revision_reason": "Using `prevState` expresses the needed comparisons without introducing a uniquely nullable lifecycle argument and repeated initial-call handling.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 90388886, 90538192, 90594177, 90601563, 90616403, 91602996, and 92260436."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify the ambiguity regarding whether `undefined` should also be accepted alongside `null` and how accidental missing returns should be handled.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion selects `null` as the intentional sentinel, but describes the exact runtime handling of `undefined` only tentatively as a probable development warning.",
+      "evidence": "Initial RFC line 184; discussion reviews 83904112, 83905589, 83908290, 89304168, 89310169, 89317808, and 89654255."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that `getDerivedStateFromProps` returns a partial state object for an update and explicitly returns `null` for no state change, rather than returning `undefined` or falling through without a return.",
+      "revision_reason": "Explicit `null` separates an intentional no-op from a forgotten return and avoids needless self-merging or obscuring mutation of the prior state object.",
+      "unresolved_reason": "The discussion selects `null` as the intentional sentinel, but describes the exact runtime handling of `undefined` only tentatively as a probable development warning.",
+      "evidence": "Discussion reviews 83905589, 83908290, 89310169, 89317808, 89499602, and 89654255."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC both presents `unsafe_`-prefixed legacy lifecycles as migration fallbacks and says deprecated lifecycles are removed in React 17, without defining whether the prefixed methods share that deadline or what `unsafe` guarantees compared with `deprecated`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 192-204 and 226-234; discussion lines 604-611 and 679-682."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that 16.x warns on the original unprefixed legacy lifecycles and those original names are removed in React 17, while the `unsafe_`-prefixed compatibility methods are not planned for removal in that next major release; the prefix signals async risk and discourages new use rather than imposing the same deprecation deadline.",
+      "revision_reason": "Retaining a conspicuous escape hatch permits incremental migration of the large existing component population without misrepresenting the unsafe methods as immediately safe or immediately removed.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 192-204 and 226-234; discussion lines 430-432 and 679-682; review 83905456."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that deprecating `componentWillMount` while making the proposed replacement unavailable during server rendering removes the only server-invoked class lifecycle from the safe migration path, without inventorying SSR uses or providing a safe server-side replacement.",
+      "revision_reason": "",
+      "unresolved_reason": "A dedicated safe server lifecycle was deferred to a separate RFC and its contract is not established here.",
+      "evidence": "Initial RFC lines 176-190 and 192-197; discussion line 15, lines 604-611 and 679-682, and reviews 82304062 and 82307372."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that this RFC is not contingent on approval of a new server lifecycle and that SSR behavior currently implemented in `componentWillMount` can continue through the retained `unsafe_componentWillMount` compatibility method unless and until a separate safe server API is accepted.",
+      "revision_reason": "The fallback preserves existing server behavior without making this RFC depend on a separate proposal.",
+      "unresolved_reason": "A dedicated safe server lifecycle was deferred to a separate RFC and its contract is not established here.",
+      "evidence": "Discussion lines 604-611 and 679-682; review 82307372."
+    },
+    {
+      "rubric_id": "R14a",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC's asynchronous-loading examples can resolve after unmount and call `setState` on an unmounted component because they show neither cancellation nor a stale-result or mounted-state guard.",
+      "revision_reason": "",
+      "unresolved_reason": "The example is corrected, but a general cancellation API, token ownership for render-phase prefetch, and React-managed promise resolution remain outside this RFC.",
+      "evidence": "Initial RFC lines 29-32 and 49-53; discussion reviews 82313865, 82329717, 82329776, and 82330497."
+    },
+    {
+      "rubric_id": "R14b",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that static/render-phase prefetch has no component instance on which to retain a cancellation token, leaving ownership and cancellation of work from repeated or abandoned renders unspecified.",
+      "revision_reason": "",
+      "unresolved_reason": "The example is corrected, but a general cancellation API, token ownership for render-phase prefetch, and React-managed promise resolution remain outside this RFC.",
+      "evidence": "Initial RFC lines 105-114; discussion reviews 82330583 and 82330525."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that the before-and-after async-loading example explicitly cancel the request or callback on unmount, or equivalently guard against applying a result after unmount.",
+      "revision_reason": "An official migration example should not teach a pattern that can trigger React's unmounted-update warning even though general cancellation is orthogonal to this lifecycle RFC.",
+      "unresolved_reason": "The example is corrected, but a general cancellation API, token ownership for render-phase prefetch, and React-managed promise resolution remain outside this RFC.",
+      "evidence": "Discussion reviews 82329776, 82330497, 82330583, and 82330864."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that moving subscriptions from `componentWillMount` to `componentDidMount` creates a race: an external value can change after the last render but before subscription, leaving committed state stale, and some sources expose no synchronous getter to close the gap.",
+      "revision_reason": "",
+      "unresolved_reason": "The example can be fixed for sources with a getter, but no leak-free universal policy is established for sources with neither a getter nor an immediate synchronous subscription value.",
+      "evidence": "Discussion reviews 82329717, 82330642, 82330664, 82332019, and 82332212."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that the subscription migration example use a source with a synchronous getter and, in `componentDidMount`, subscribe and read the current value so a change between render and subscription is not missed.",
+      "revision_reason": "A commit-time read closes the stale-value window while keeping subscription side effects outside interruptible render work.",
+      "unresolved_reason": "The example can be fixed for sources with a getter, but no leak-free universal policy is established for sources with neither a getter nor an immediate synchronous subscription value.",
+      "evidence": "Discussion reviews 82329717, 82330642, and 82330664."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not say whether a derived-state static property attached to a stateless functional component is invoked, silently ignored, or diagnosed, even though JavaScript permits attaching such properties to functions.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC describes static lifecycles only for classes; discussion lines 694-756."
+    },
+    {
+      "rubric_id": "R19a",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that the new lifecycle hooks apply only to class components and are not invoked when similarly named static properties are attached to functional components.",
+      "revision_reason": "Functional components are stateless by design.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 698-756, especially the author's class-only answer and added DEV-warning TODO."
+    },
+    {
+      "rubric_id": "R19b",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that React should emit a development-mode warning when it detects an unsupported new-lifecycle static property on a functional component.",
+      "revision_reason": "A warning prevents syntactically valid property assignment from implying lifecycle support.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 698-756, especially the author's class-only answer and added DEV-warning TODO."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that side effects in constructors remain possible and can precede abandoned work, but the RFC lacks clear guidance or an established policy regarding constructor side effects.",
+      "revision_reason": "",
+      "unresolved_reason": "Reviewers ask for explicit discouragement, but the author only says constructor side effects feel worse and are technically possible; no mandatory warning, prohibition, or exception policy is accepted.",
+      "evidence": "Discussion lines 321-376 and reviews 82333614, 87102219, 93827688, and 93829325."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not clearly state whether `getDerivedStateFromProps` still runs on an update pass for a `PureComponent` whose incoming props are shallowly equal, leaving its relationship to `shouldComponentUpdate` unclear.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 184-190; discussion lines 777-903."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that `getDerivedStateFromProps` runs before `shouldComponentUpdate`, including for `PureComponent` when props are shallowly equal, and that callers must compare relevant values inside the method to guard against unnecessary work.",
+      "revision_reason": "Derived state must be computed before the update bailout, while value comparisons inside the method avoid unnecessary recalculation without special-casing `PureComponent`.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 779-789, 825-827, 855-865, and 895-906."
+    }
+  ],
+  "notes": "Applied the audit's atomicity and scope corrections. R6 was regenerated rather than dropped because G3 retains a revision item and therefore requires a source-grounded gap item; the new wording frames `prevProps` as an obstacle in the original signature to the accepted unified mount/update path."
+}

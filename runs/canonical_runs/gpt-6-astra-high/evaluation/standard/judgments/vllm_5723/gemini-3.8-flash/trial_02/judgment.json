@@ -1,0 +1,235 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Pair 2 addresses group membership and rank assignment across engines, but does not identify the undefined runtime data flow, device placement, or temporary receive tensor topology."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 2 addresses group membership and rank assignment across engines, but does not identify the undefined runtime data flow, device placement, or temporary receive tensor topology."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Pair 8 specifies workers calling load_weights with received tensors, but omits specifying that Hugging Face-format weights on the trainer GPU broadcast directly via NCCL to temporary worker GPU tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 8 specifies workers calling load_weights with received tensors, but omits specifying that Hugging Face-format weights on the trainer GPU broadcast directly via NCCL to temporary worker GPU tensors."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Pair 1 notes conflicts between the trainer's distributed world and vLLM's process group, but does not identify how a distributed training backend like DeepSpeed and its training ranks interoperate with the engine group."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 1 notes conflicts between the trainer's distributed world and vLLM's process group, but does not identify how a distributed training backend like DeepSpeed and its training ranks interoperate with the engine group."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Pair 8 directly identifies that the RFC leaves name and shape unspecified regarding checkpoint tensors, fused parameters, and tensor-parallel sharding passed to load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 8 directly identifies that the RFC leaves name and shape unspecified regarding checkpoint tensors, fused parameters, and tensor-parallel sharding passed to load_weights."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Pairs 5 and 8 specify that training rank 0 gathers and broadcasts full unsharded parameters one at a time, avoiding direct mapping of training shards to inference shards."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Pairs 5 and 8 specify that training rank 0 gathers and broadcasts full unsharded parameters one at a time, avoiding direct mapping of training shards to inference shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pairs 5 and 8 specify that training rank 0 gathers and broadcasts full unsharded parameters one at a time, avoiding direct mapping of training shards to inference shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Pair 8 explicitly specifies that workers receive full tensors and invoke vLLM's load_weights to handle tensor-parallel slicing and fused parameter packing instead of caller-side transformation."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 8 explicitly specifies that workers receive full tensors and invoke vLLM's load_weights to handle tensor-parallel slicing and fused parameter packing instead of caller-side transformation."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the gap regarding whether or how LoRA adapter weights can be updated or hot-swapped at runtime."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the RFC's failure to evaluate load_checkpoint or explain the tradeoff between in-memory NCCL broadcast and disk checkpoint synchronization."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the rejection of disk/checkpoint loading in favor of direct in-memory NCCL transfer for per-step synchronization."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed vLLM/DeepSpeed NCCL hang or CUDA invalid argument error."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 11,
+          "relationship": "RELATED",
+          "explanation": "Pairs 11 and 13 address transfer validation and opt-in initialization, but do not identify that mandating NCCL lacks prerequisites, diagnostics, or fallback behavior."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Pairs 11 and 13 address transfer validation and opt-in initialization, but do not identify that mandating NCCL lacks prerequisites, diagnostics, or fallback behavior."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pairs 11 and 13 address transfer validation and opt-in initialization, but do not identify that mandating NCCL lacks prerequisites, diagnostics, or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 environment variable workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Pair 7 addresses public API ownership across Ray, local, and multiprocessing executors, but does not identify ambiguity between the Python LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 7 addresses public API ownership across Ray, local, and multiprocessing executors, but does not identify ambiguity between the Python LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "PARTIAL",
+          "explanation": "Pair 7 scopes exposure to LLM and LLMEngine, but fails to explicitly defer server or API endpoint exposure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 7 scopes exposure to LLM and LLMEngine, but fails to explicitly defer server or API endpoint exposure."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "Pairs 7 and 14 touch on Ray execution and worker extensions, but do not identify the ownership boundary between vLLM and orchestration frameworks for synchronization."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "RELATED",
+          "explanation": "Pairs 7 and 14 touch on Ray execution and worker extensions, but do not identify the ownership boundary between vLLM and orchestration frameworks for synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pairs 7 and 14 touch on Ray execution and worker extensions, but do not identify the ownership boundary between vLLM and orchestration frameworks for synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "RELATED",
+          "explanation": "Pair 12 addresses memory budgeting for staging full parameters, but does not identify the scalability and performance tradeoff between whole-model and matrix-at-a-time gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pair 12 addresses memory budgeting for staging full parameters, but does not identify the scalability and performance tradeoff between whole-model and matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Pairs 1 and 2 identify missing multi-engine group membership and rank allocation, but omit fan-out semantics and efficient multi-instance synchronization."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Pairs 1 and 2 identify missing multi-engine group membership and rank allocation, but omit fan-out semantics and efficient multi-instance synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Pairs 1 and 2 identify missing multi-engine group membership and rank allocation, but omit fan-out semantics and efficient multi-instance synchronization."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 17 rubric criteria.",
+  "notes": ""
+}

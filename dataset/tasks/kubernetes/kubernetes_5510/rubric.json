@@ -1,0 +1,336 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC introduces a new `PreEnqueueResult` solely to carry a user-facing message even though `framework.Status` already contains plugin reasons/messages, needlessly breaking the public `PreEnqueuePlugin.PreEnqueue` signature and forcing in-tree and out-of-tree plugins to migrate.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Proposal 1 and Design Details 1; discussion reviews 3191758521 and 3266092289."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose taking every PreEnqueue rejection message implicitly from the plugin's existing `framework.Status`, without adding `PreEnqueueResult`, a dedicated message field, or any corresponding interface-signature change.",
+      "revision_reason": "This matches message handling at other scheduler extension points and avoids unnecessary compatibility and migration costs.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3191758521, 3266092289, and 3293310803 establish the final `Implicit + Delayed (No opt-out)` design."
+    },
+    {
+      "rubric_id": "R3a",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original empty-message opt-out allows plugins to hide why a Pod is intentionally blocked, making the status incomplete.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Proposal 1, Proposal 2, and outdated-message discussion; reviews 3188428010, 3188441313, 3191758521, and 3250165433."
+    },
+    {
+      "rubric_id": "R3b",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original empty-message opt-out can leave an earlier plugin's (Plugin A's) stale message visible when a later rejecting plugin (Plugin B) opts out, making the status misleading.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Proposal 1, Proposal 2, and outdated-message discussion; reviews 3188428010, 3188441313, 3191758521, and 3250165433."
+    },
+    {
+      "rubric_id": "R4a",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that every PreEnqueue plugin reports its current rejection message on every rejection, including transient rejections, with no empty-message or other plugin-level opt-out.",
+      "revision_reason": "A transient rejection is still an intentional blocking reason, while framework delay and deduplication control noise and traffic without hiding diagnostics.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3250165433, 3266092289, and 3293310803."
+    },
+    {
+      "rubric_id": "R4b",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that when the rejecting PreEnqueue plugin or its rejection message changes, the new current message replaces the previously published message rather than leaving stale text visible.",
+      "revision_reason": "Replacing the prior message keeps the Pod status aligned with the current blocking reason instead of retaining stale diagnostics.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3188428010, 3266092289, and 3293310803."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that immediate asynchronous status patches plus identical-message caching and plugin opt-out do not centrally suppress short-lived rejection states or adequately bound API-server traffic; asynchronous dispatch protects the scheduler loop but does not itself reduce update count.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Risks and Mitigations; discussion reviews 3182674204, 3187433318, 3187472888, and 3250165433."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a framework-owned, hardcoded five-second delay before asynchronously dispatching a PreEnqueue rejection status patch, rather than immediate dispatch or a per-plugin/configurable delay.",
+      "revision_reason": "The fixed framework delay filters transient states and reduces API traffic without delegating delivery policy to plugins.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3187433318, 3266092289, 3291146217, and 3293310803."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify per-Pod message deduplication: compare a new rejection message with the last reported or pending message and skip an update when identical.",
+      "revision_reason": "Avoiding no-op writes limits repeated traffic while preserving changed rejection information.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Preventing redundant API calls; discussion reviews 3191758521, 3195644481, and 3266092289."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that clearing a previously published `NotReadyForScheduling` state after PreEnqueue succeeds uses the same delayed dispatch path rather than a special immediate API call.",
+      "revision_reason": "A Pod that passes PreEnqueue will normally soon be bound or receive another scheduling status, so an extra immediate clear is unnecessary.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3291109007 and 3293305704."
+    },
+    {
+      "rubric_id": "R9a",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC does not clearly cancel obsolete pending asynchronous writes when a Pod's PreEnqueue state changes before dispatch, risking a stale rejection message being written after a newer rejection.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Asynchronous dispatch and Logic flow; discussion reviews 3187486585, 3205099103, and 3320724813."
+    },
+    {
+      "rubric_id": "R9b",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC does not clearly cancel obsolete pending asynchronous writes when a Pod's PreEnqueue state changes before dispatch, risking a stale rejection message being written after a successful pass.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Asynchronous dispatch and Logic flow; discussion reviews 3187486585, 3205099103, and 3320724813."
+    },
+    {
+      "rubric_id": "R10a",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a newer PreEnqueue rejection message cancels or replaces obsolete pending content so the stale message cannot later be written.",
+      "revision_reason": "Replacement keeps the eventual status aligned with the Pod's current rejection state.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3205099103 and 3321643350."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that if the Pod passes PreEnqueue before a pending rejection write is dispatched, the obsolete pending rejection is canceled.",
+      "revision_reason": "Cancellation prevents a schedulable Pod from receiving a stale rejection condition.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3187486585, 3205099103, 3320724813, and 3321643350."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC treats a cached rejection message as proof that rejection status needs clearing even though the asynchronous rejection patch may still be pending, leaving it unspecified how to avoid a redundant clear for a condition that was never persisted.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Asynchronous dispatch and Success path; discussion reviews 3320724813 and 3321647154."
+    },
+    {
+      "rubric_id": "R13",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that when PreEnqueue succeeds before its delayed rejection condition was ever written, clearing that never-published condition is a no-op and no API call is dispatched.",
+      "revision_reason": "Suppressing a clear for nonexistent persisted state avoids a redundant network request.",
+      "unresolved_reason": "",
+      "evidence": "Discussion review 3321647154 explicitly establishes that no call is dispatched."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that introducing fixed delayed dispatch during review without specifying whether later message changes restart an already-enqueued update could allow continuous changes to postpone visible status indefinitely.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Discussion review 3320724813 raises the timer-reset question for the newly introduced delayed-update design."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that subsequent message changes, including replacing pending PreEnqueue rejection content, do not restart an already-enqueued Pod update's five-second timer, preserving the already-started dispatch deadline.",
+      "revision_reason": "A non-resetting deadline prevents an uninterrupted chain of changes from postponing status indefinitely.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3321639378 and 3330527998."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that although the original RFC's identical-message control flow also skips duplicate Events, the RFC adds Event API writes without explicitly accounting for their traffic and delivery path in its scalability and API-server-load analysis.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Risks and Mitigations and Logic flow; discussion review 3330419877."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose emitting a PreEnqueue rejection Event together with the delayed, deduplicated Pod-status patch rather than independently on every rejection.",
+      "revision_reason": "Coupling Event emission to the paced status write applies the same traffic and transient-noise controls to both API objects.",
+      "unresolved_reason": "",
+      "evidence": "Discussion review 3330723560 records the KEP update."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC incorrectly presents `NotReadyForScheduling` as a Cluster Autoscaler scale-up signal for DRA resource claims, conflating PreEnqueue rejection with `Unschedulable`.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Cluster Autoscaler user story and reason alternatives; discussion reviews 3184868707, 3195703731, and 3206367812."
+    },
+    {
+      "rubric_id": "R20",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that Cluster Autoscaler and similar external components must not treat `NotReadyForScheduling` as a node-provisioning trigger merely because a Pod is blocked at PreEnqueue.",
+      "revision_reason": "PreEnqueue failures concern the Pod or its dependencies, not missing node capacity.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3184868707, 3195703731, and 3206367812."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify the contradiction between making `SchedulerPreEnqueuePodStatus` depend on `SchedulerAsyncAPICalls` and promising unconditional default enablement at Beta, while failing to define or enforce behavior when the status gate is enabled but the async gate is disabled.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC feature-gate note and Beta criteria; discussion review 3326847974."
+    },
+    {
+      "rubric_id": "R22",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a codified feature-gate dependency that prevents enabling `SchedulerPreEnqueuePodStatus` while `SchedulerAsyncAPICalls` is disabled, without a synchronous fallback.",
+      "revision_reason": "Formal dependency enforcement prevents an invalid, ambiguous, or silently ineffective configuration.",
+      "unresolved_reason": "",
+      "evidence": "Discussion review 3330189775."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify conditional default enablement: `SchedulerPreEnqueuePodStatus` may begin Alpha or Beta disabled by default if `SchedulerAsyncAPICalls` cannot be re-enabled by default for Kubernetes v1.35.",
+      "revision_reason": "A dependent feature cannot be enabled by default while its required async dispatcher gate remains disabled.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3330189775, 3330433428, and 3330714402."
+    },
+    {
+      "rubric_id": "R24",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the gang-scheduling story conflates waiting for the workload/gang to form with checking whether the cluster has enough resources for the whole gang, inaccurately assigning later resource-feasibility work to PreEnqueue.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, custom Gang Scheduling user story; discussion reviews 3330419877 and 3330511424."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose revising the gang example so PreEnqueue waits only until the referenced workload object exists and the gang reaches Pod quorum; determining whether sufficient node resources exist happens after PreEnqueue.",
+      "revision_reason": "This accurately limits the first implementation's PreEnqueue responsibility to workload formation rather than resource feasibility.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3330419877, 3330511424, and 3330716105."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that exact-string deduplication is undermined when plugin messages include changing incidental details, such as enumerated preemption-victim Pod names, because each textual change triggers another status update despite an unchanged underlying reason.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC exact-message cache; discussion review 3302688898."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose guidance that PreEnqueue rejection messages remain simple, stable, and generic across repeated evaluations of the same condition—for example, refer to pending preemption victims generally instead of listing victim Pod names.",
+      "revision_reason": "Stable message text lets exact-message deduplication suppress updates caused only by incidental detail changes.",
+      "unresolved_reason": "",
+      "evidence": "Discussion reviews 3302688898 and 3303331622."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC prose does not explicitly state the existing first-rejection short-circuit contract, which caused reviewer ambiguity.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, Logic flow; discussion reviews 3181020776 at README line 318 and 3184277715."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that PreEnqueue evaluation short-circuits at the first rejecting plugin and does not evaluate or aggregate later plugin statuses in that pass.",
+      "revision_reason": "Later statuses add little diagnostic value while incurring additional evaluation cost.",
+      "unresolved_reason": "",
+      "evidence": "Discussion review 3184277715."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that leaving `SchedulingGates` reporting in the kube-apiserver while adding scheduler-driven PreEnqueue reporting does not settle whether the paths should be unified or how scheduler deduplication should recognize an equivalent condition already written by the apiserver.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion presents two alternatives—move reporting to the scheduler or keep the apiserver path with unified messages—but records no final choice.",
+      "evidence": "Initial RFC Goals and Proposal 3; discussion review 3266092289."
+    },
+    {
+      "rubric_id": "R31",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that per-Pod identical-message deduplication does not reduce the burst when many distinct Pods in a large workload are rejected together, and that the original RFC's suggested batching cannot solve this case because Kubernetes does not support cross-object status batching.",
+      "revision_reason": "",
+      "unresolved_reason": "No current per-Pod API mitigation was established for workload-wide bursts; the discussion defers possible per-workload status to future generic workload objects.",
+      "evidence": "Initial RFC, throughput risk and batching future work; discussion reviews 3182674204, 3330419877, and 3330719496."
+    }
+  ],
+  "notes": "Applied the quality-audit splits and source-grounded repairs; regenerated the timer-policy gap against the review-introduced delayed design and normalized revision-item verbs required by this rubric version."
+}

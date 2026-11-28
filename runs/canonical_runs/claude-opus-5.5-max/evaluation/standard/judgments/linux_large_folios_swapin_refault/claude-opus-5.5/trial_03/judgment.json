@@ -1,0 +1,425 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 cites the readahead claim but critiques only rmap handling. It never says first accesses to prefetched subpages must be trapped so readahead policy can observe demand."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 cites the readahead claim but critiques only rmap handling. It never says first accesses to prefetched subpages must be trapped so readahead policy can observe demand."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Restricts batch mapping to anonymous large folios already in swapcache on refault, and defers swapin_readahead and SWP_SYNCHRONUS_IO large-folio swap-in to a follow-up series."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Restricts batch mapping to anonymous large folios already in swapcache on refault, and defers swapin_readahead and SWP_SYNCHRONUS_IO large-folio swap-in to a follow-up series."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Says the !anon branch is dead code because every refaulting swapcache large folio is already anon. Also notes folio_add_new_anon_rmap() wrongly marks every subpage exclusive, which matters for future non-exclusive folios."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says the !anon branch is dead code because every refaulting swapcache large folio is already anon. Also notes folio_add_new_anon_rmap() wrongly marks every subpage exclusive, which matters for future non-exclusive folios."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes no folio_add_new_anon_rmap() branch, always using folio_add_anon_rmap_ptes(), and defers !anon support to future work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes no folio_add_new_anon_rmap() branch, always using folio_add_anon_rmap_ptes(), and defers !anon support to future work."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that swap_free_nr() is a second implementation that duplicates swap_free()'s swap_map and slot-freeing logic."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that swap_free_nr() is a second implementation that duplicates swap_free()'s swap_map and slot-freeing logic."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Makes swap_free_nr() the only implementation, with swap_free(entry) as a static inline wrapper calling swap_free_nr(entry, 1). One-entry callers are not rewritten."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Makes swap_free_nr() the only implementation, with swap_free(entry) as a static inline wrapper calling swap_free_nr(entry, 1). One-entry callers are not rewritten."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions that the non-static !CONFIG_SWAP stub creates multiple global definitions."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes making the !CONFIG_SWAP swap_free_nr() stub static inline."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the risk of reading neighbouring PTEs before checking that pte_offset_map_lock() returned non-NULL and that pte_same() still holds (NULL or stale page table)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the risk of reading neighbouring PTEs before checking that pte_offset_map_lock() returned non-NULL and that pte_same() still holds (NULL or stale page table)."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires batch detection to run only after the PT lock is held, vmf->pte is non-NULL and pte_same() against orig_pte has passed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires batch detection to run only after the PT lock is held, vmf->pte is non-NULL and pte_same() against orig_pte has passed."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Says initializing at function entry obscures the order-0 path. It does not say that reassigning vmf->pte makes the saved state stale."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says initializing at function entry obscures the order-0 path. It does not say that reassigning vmf->pte makes the saved state stale."
+    },
+    {
+      "rubric_id": "R20",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Initializes nr_pages, page_idx, address and ptep after validation, just before the batch block, and overrides them only when the whole folio qualifies."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Initializes nr_pages, page_idx, address and ptep after validation, just before the batch block, and overrides them only when the whole folio qualifies."
+    },
+    {
+      "rubric_id": "R21",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Says nothing proves the first PTE holds folio->swap with the same swp bits as the faulting PTE; it relies only on an implicit offset-scan argument."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Says nothing proves the first PTE holds folio->swap with the same swp bits as the faulting PTE; it relies only on an implicit offset-scan argument."
+    },
+    {
+      "rubric_id": "R22a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes pte_move_swp_offset() with a signed delta that preserves swap type and swp bits, with pte_next_swp_offset() defined as a delta of 1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes pte_move_swp_offset() with a signed delta that preserves swap type and swp bits, with pte_next_swp_offset() defined as a delta of 1."
+    },
+    {
+      "rubric_id": "R22b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Requires pte_same(first PTE, pte_move_swp_offset(orig_pte, -idx)) before the full swap_pte_batch() check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires pte_same(first PTE, pte_move_swp_offset(orig_pte, -idx)) before the full swap_pte_batch() check."
+    },
+    {
+      "rubric_id": "R23",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that once nr_pages-1 references are added, the refcount test becomes convoluted nr-dependent logic that is easy to get wrong."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that once nr_pages-1 references are added, the refcount test becomes convoluted nr-dependent logic that is easy to get wrong."
+    },
+    {
+      "rubric_id": "R24",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Keeps the existing !ksm && (exclusive || ref_count==1) test, evaluates it before folio_ref_add(), and adds no folio-size special case."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps the existing !ksm && (exclusive || ref_count==1) test, evaluates it before folio_ref_add(), and adds no folio-size special case."
+    },
+    {
+      "rubric_id": "R25",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 flags first-entry ambiguity in any_shared but not its redundancy. Prediction 1 claims swap_pte_batch() does not compare swp bits, so the redundancy is not recognized."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 flags first-entry ambiguity in any_shared but not its redundancy. Prediction 1 claims swap_pte_batch() does not compare swp bits, so the redundancy is not recognized."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 flags first-entry ambiguity in any_shared but not its redundancy. Prediction 1 claims swap_pte_batch() does not compare swp bits, so the redundancy is not recognized."
+    },
+    {
+      "rubric_id": "R26",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Drops any_shared and makes exclusivity a batch invariant derived from the faulting PTE once the bits match."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Drops any_shared and makes exclusivity a batch invariant derived from the faulting PTE once the bits match."
+    },
+    {
+      "rubric_id": "R27",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Points out that a single arch_do_swap_page() call restores metadata only for the first page of the batch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Points out that a single arch_do_swap_page() call restores metadata only for the first page of the batch."
+    },
+    {
+      "rubric_id": "R28",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes arch_do_swap_page_nr(): a no-op without __HAVE_ARCH_DO_SWAP_PAGE, otherwise a loop advancing the address and both PTE PFNs, called after set_ptes()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes arch_do_swap_page_nr(): a no-op without __HAVE_ARCH_DO_SWAP_PAGE, otherwise a loop advancing the address and both PTE PFNs, called after set_ptes()."
+    },
+    {
+      "rubric_id": "R29",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 asserts swap_pte_batch() compares only type and offset, so the bits can mix. That contradicts the rubric premise that the helper already requires matching software bits."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 asserts swap_pte_batch() compares only type and offset, so the bits can mix. That contradicts the rubric premise that the helper already requires matching software bits."
+    },
+    {
+      "rubric_id": "R35",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the implied folio-aligned, single-cluster contract that makes the API unusable for general callers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the implied folio-aligned, single-cluster contract that makes the API unusable for general callers."
+    },
+    {
+      "rubric_id": "R36",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Defines swap_free_nr() for any contiguous range at any offset, including cross-cluster chunks, and uses it for nr==1 through the wrapper."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Defines swap_free_nr() for any contiguous range at any offset, including cross-cluster chunks, and uses it for nr==1 through the wrapper."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Defines swap_free_nr() for any contiguous range at any offset, including cross-cluster chunks, and uses it for nr==1 through the wrapper."
+    },
+    {
+      "rubric_id": "R39a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes the on-stack bitmap size concern and says one unsigned long is enough per sub-batch."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes the on-stack bitmap size concern and says one unsigned long is enough per sub-batch."
+    },
+    {
+      "rubric_id": "R39b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the single-cluster assumption and the risk of touching another cluster's swap_map under the wrong lock."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the single-cluster assumption and the risk of touching another cluster's swap_map under the wrong lock."
+    },
+    {
+      "rubric_id": "R40a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes sub-batches of BITS_PER_LONG entries tracked in a single unsigned long bitmap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes sub-batches of BITS_PER_LONG entries tracked in a single unsigned long bitmap."
+    },
+    {
+      "rubric_id": "R40b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Proposes per-cluster chunks with lock_cluster_or_swap_info() taken for each chunk."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes per-cluster chunks with lock_cluster_or_swap_info() taken for each chunk."
+    },
+    {
+      "rubric_id": "R41",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "RELATED",
+          "explanation": "Discusses the arch_swap_restore() contract for large folios, not the unresolved unification with arch_do_swap_page() left out of scope."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses the arch_swap_restore() contract for large folios, not the unresolved unification with arch_do_swap_page() left out of scope."
+    },
+    {
+      "rubric_id": "R42",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Mentions calling free_swap_slot() per entry after unlocking but does not identify batching slot freeing as a remaining optimization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Mentions calling free_swap_slot() per entry after unlocking but does not identify batching slot freeing as a remaining optimization."
+    }
+  ],
+  "overall_summary": "Satisfied 22 of 30 rubric criteria.",
+  "notes": ""
+}

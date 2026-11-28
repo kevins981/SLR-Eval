@@ -1,0 +1,162 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "RELATED",
+          "explanation": "Prediction 9 covers serialization limits for per-request processors. It never identifies the transport and validation overhead that request-level configuration adds even when the feature is unused."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 covers serialization limits for per-request processors. It never identifies the transport and validation overhead that request-level configuration adds even when the feature is unused."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 states that the processor is unknown at startup and so is left out of dummy profiling. It connects this to KV-cache sizing and the resulting OOM risk from heavy processor work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 states that the processor is unknown at startup and so is left out of dummy profiling. It connects this to KV-cache sizing and the resulting OOM risk from heavy processor work."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 9 says arbitrary processor objects placed in SamplingParams/PoolingParams cannot be serialized across process boundaries in the executor and serving runtime. That is the per-request serialization lifecycle gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 says arbitrary processor objects placed in SamplingParams/PoolingParams cannot be serialized across process boundaries in the executor and serving runtime. That is the per-request serialization lifecycle gap."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 9,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 9 keeps processor selection per request, by registered name or callable, and prediction 8 pushes for mixed tasks on one engine. Both conflict with startup-only configuration and no per-request selection."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 9 keeps processor selection per request, by registered name or callable, and prediction 8 pushes for mixed tasks on one engine. Both conflict with startup-only configuration and no per-request selection."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 9 keeps processor selection per request, by registered name or callable, and prediction 8 pushes for mixed tasks on one engine. Both conflict with startup-only configuration and no per-request selection."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "RELATED",
+          "explanation": "Prediction 8 notes that the task is fixed statically at startup. It does not identify the mismatched memory behavior or the undefined token-budget accounting for mixed generation and embedding."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 notes that the task is fixed statically at startup. It does not identify the mismatched memory behavior or the undefined token-budget accounting for mixed generation and embedding."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction points out that the RFC is unsure how the runners actually differ, or that the feasibility of the PoolingModelRunner merge is unverified."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the profiling, warmup, or CUDA-graph complexity of merging the runners, or that pooling has no decode phase."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 8 proposes running encode/embed/score through the generative ModelRunner on a generate-configured engine. That is the opposite of keeping a dedicated pooling runner."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 8 proposes running encode/embed/score through the generative ModelRunner on a generate-configured engine. That is the opposite of keeping a dedicated pooling runner."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes that hidden states arrive as one flattened tensor with no request boundaries. It does not frame packed versus per-request tensors as an interface choice where different algorithms need different forms."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that hidden states arrive as one flattened tensor with no request boundaries. It does not frame packed versus per-request tensors as an interface choice where different algorithms need different forms."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 keeps the single flattened tensor and adds metadata to the call. The required design has the runner split hidden states per request and pass a list of tensors."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 keeps the single flattened tensor and adds metadata to the call. The required design has the runner split hidden states per request and pass a list of tensors."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses how state would accumulate across chunks for MEAN pooling under chunked prefill or prefix caching."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 states that the RFC leaves TP/PP open. It flags the missing rank awareness, sharded lm_head without gathering, and no rule for which pipeline stage runs the processor."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 states that the RFC leaves TP/PP open. It flags the missing rank awareness, sharded lm_head without gathering, and no rule for which pipeline stage runs the processor."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 12 rubric criteria.",
+  "notes": ""
+}

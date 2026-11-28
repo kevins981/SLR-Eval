@@ -1,0 +1,133 @@
+gap_id,revision,evidence
+1,"Update the 'Scheduler Changes' section to detail the GangScheduling plugin implementation across scheduling framework extension points: (1) In PreEnqueue, verify the referenced Workload exists and has valid configuration before admitting pods to the scheduling queue. (2) In QueueSort, group pods belonging to the same gang to schedule them consecutively. (3) In Permit, return a Wait status for each gang pod with a timeout set to SchedulingTimeoutSeconds, tracking waiting pods in an in-memory gang cache. When the count of waiting pods reaches MinCount, call frameworkHandle.IterateOverWaitingPods to allow all pods in the gang to proceed to PreBind and Bind. If SchedulingTimeoutSeconds expires before MinCount is reached, reject all waiting pods in the gang, which invokes the Unreserve plugin to release reserved node resources in the scheduler cache, and re-enqueue them with exponential backoff. This concrete flow is appropriate because it leverages existing kube-scheduler framework extension points and cache unreserving semantics to ensure all-or-nothing binding while preventing partially scheduled gangs from deadlocking cluster resources.",KEP-4671 lines 438-444; Kubernetes scheduling framework implementation in pkg/scheduler/schedule_one.go (lines 297-325) and PermitPlugin interface in pkg/scheduler/framework/interface.go; KEP-583 Section 'Scheduling'.
+2,"Remove the redundant 'GangGroup' struct, eliminate references to unmodeled future concepts ('RankedGroup', 'TopologyRequest'), and consolidate the API around 'PodGroup' within 'WorkloadSpec':
+```go
+type PodGroup struct {
+    Name string `json:""name""`
+    GangMode GangMode `json:""gangMode,omitempty""`
+    MinCount *int32 `json:""minCount,omitempty""`
+    SchedulingTimeoutSeconds *int32 `json:""schedulingTimeoutSeconds,omitempty""`
+    PodGroupSelector *metav1.LabelSelector `json:""podGroupSelector,omitempty""`
+}
+```
+This change is appropriate because consolidating on 'PodGroup' removes internal contradictions in the KEP, aligns with established Kubernetes scheduling terminology (as in KEP-583), eliminates invalid type references, and keeps the Alpha API focused strictly on all-or-nothing scheduling.","KEP-4671 lines 275, 355, 387-430; KEP-583 API definition in rfcs/keps/sig-scheduling/583-coscheduling/README.md."
+3,"Resolve the unresolved placeholder by specifying that for Alpha, Pods explicitly identify their group via an optional 'podGroup' field in 'Pod.spec.workload' (defaulting to the sole PodGroup if only one is defined in the Workload), while 'podGroupSelector' in 'Workload' is supported as an alternative for unmodified controllers. Enforce via API admission validation that any 'podGroupSelector' label selectors defined within the same 'Workload' must be mutually disjoint. This change is appropriate because explicit pod-to-group targeting guarantees O(1) deterministic matching in the scheduler's performance-critical path without expensive label selector evaluations across all pods, while disjoint selector validation prevents ambiguous gang membership when label selectors are employed.",KEP-4671 lines 284-288; converted-doc.md '### Linking Pod to Workload Parts'; KEP-583 Section 'API Definition' noting performance concerns with label selector evaluation.
+4,"Define 'Workload' as a namespace-scoped resource under 'scheduling.k8s.io/v1alpha1' and add the Go struct definition for 'PodWorkload' in 'v1.PodSpec':
+```go
+type PodWorkload struct {
+    // Name is the name of the Workload object in the same namespace as the Pod.
+    // Required.
+    Name string `json:""name""`
+    // PodGroup is the name of the PodGroup within the Workload.
+    // +optional
+    PodGroup string `json:""podGroup,omitempty""`
+}
+```
+Add 'Workload *PodWorkload `json:""workload,omitempty""`' to 'v1.PodSpec', and explicitly state that the referenced Workload must reside in the same namespace as the Pod, with cross-namespace references strictly disallowed. This specification is appropriate because restricting references to the same namespace prevents cross-tenant privilege escalation and aligns with Kubernetes API conventions for Pod references to local resources (such as PVCs, ConfigMaps, and Secrets via LocalObjectReference).","KEP-4671 lines 170-179, 212, 318-328; Kubernetes API conventions in staging/src/k8s.io/api/core/v1/types.go (line 7353, LocalObjectReference)."
+5,"Define a concrete 'WorkloadStatus' schema that includes standard conditions and per-pod-group status counters:
+```go
+type WorkloadStatus struct {
+    // Conditions represent the latest available observations of the Workload's current state.
+    // +optional
+    // +listType=map
+    // +listMapKey=type
+    Conditions []metav1.Condition `json:""conditions,omitempty""`
+    // PodGroupStatuses reports the status of each PodGroup in the Workload.
+    // +optional
+    // +listType=map
+    // +listMapKey=name
+    PodGroupStatuses []PodGroupStatus `json:""podGroupStatuses,omitempty""`
+}
+
+type PodGroupStatus struct {
+    Name string `json:""name""`
+    WaitingPods int32 `json:""waitingPods""`
+    AdmittedPods int32 `json:""admittedPods""`
+    Phase PodGroupPhase `json:""phase""`
+}
+```
+This change is appropriate because exposing metav1.Condition and phase counters adheres to standard Kubernetes API conventions, enabling higher-level controllers (like Job or Kueue) to programmatically react when a gang is scheduled or times out, and allowing operators to inspect status via 'kubectl get workload'.",KEP-4671 lines 433-435; KEP-583 PodGroupStatus; Kubernetes API conventions for metav1.Condition.
+6,"Add a 'Workload Lifecycle and Ownership' section under 'Design Details' specifying: (1) Workload controllers (e.g., Job, JobSet) that generate or adopt a Workload must set a metav1.OwnerReference pointing from the Workload to the managing parent controller object (with 'controller: true' and 'blockOwnerDeletion: true'). (2) When the parent controller object is deleted (such as through ttlSecondsAfterFinished or manual deletion), Kubernetes cascading garbage collection automatically deletes the corresponding Workload. (3) Controllers may provide automatic default Workloads for parallel/indexed workloads when none is specified by the user. This design is appropriate because integrating with Kubernetes standard OwnerReference and cascading garbage collection prevents etcd object leaks without requiring custom cleanup controllers.","KEP-4671 lines 208-210; converted-doc.md section '### Lifecycle' detailing the 4 lifecycle patterns (Manifest, Adoption, Default-created, Templated)."
+7,"Clarify in 'Scheduler Changes' and 'Risks and Mitigations' the boundary of responsibility between kube-scheduler and workload controllers: kube-scheduler's gang scheduling responsibility strictly terminates once all pods in a gang pass the Permit stage and proceed to binding; kube-scheduler will not actively evict running peer pods upon individual pod failure. Detecting pod failures, terminating surviving peers (all-or-nothing restart), and initiating replacement pods is explicitly the responsibility of the workload controller (e.g. Job failure policy or JobSet). Replacement pods submitted for a previously failed gang must be managed by the controller as a new gang iteration. This change is appropriate because kube-scheduler does not manage pod runtime lifecycle or container execution, maintaining clean architectural separation between scheduling and workload management.",KEP-4671 lines 145-148; converted-doc.md 'Gang Scheduling Implementation' discussing whether scheduler or controller detects pod failure and manages pod eviction.
+8,"Specify in 'Scheduler Changes' that for Alpha, cross-pod preemption is disabled for pods belonging to a gang with 'GangMode != Off' (or gated until all gang pods have found feasible nodes in a dry-run preemption simulation). If resources are unavailable to schedule the complete gang, the gang will wait or time out without preempting running workloads. This revision is appropriate because preventing premature preemption eliminates the risk of cascading evictions where active lower-priority workloads are terminated for a gang that ultimately fails to satisfy its MinCount.",KEP-583 Section 'Priority/Preemption'; kube-scheduler preemption logic in pkg/scheduler/schedule_one.go.
+9,"Complete the 'Feature Enablement and Rollback' section and update 'kep.yaml' with concrete PRR answers:
+- Feature Gate Name: WorkloadGangScheduling
+- Components: kube-apiserver (for Workload API registration and Pod.spec.workload validation) and kube-scheduler (for the GangScheduling plugin).
+- Enabling/disabling mechanism: Standard --feature-gates=WorkloadGangScheduling=true|false flag without requiring downtime or node reprovisioning.
+- Rollback behavior: If disabled in kube-scheduler, pods with spec.workload bypass the Permit wait and are scheduled as normal independent pods. If disabled in kube-apiserver, spec.workload is dropped or rejected on pod admission.
+This revision is appropriate because a concrete feature gate name and validated rollback behavior are mandatory requirements for any KEP to be approved for Alpha implementation.",KEP-4671 kep.yaml lines 46-52; PRR Questionnaire lines 671-730.
+10,"Complete the PRR Scalability section with concrete bounds and architecture analysis:
+(1) API volume: Introduce up to 10,000 Workload objects per cluster (one per active batch workload), namespace-scoped.
+(2) Component resources: kube-scheduler memory overhead is bounded to ~200 bytes per pod and ~1 KB per Workload in informer caches and gang tracking maps.
+(3) Throughput impact: Pods waiting on Permit do not block the scheduler's main scheduling thread (scheduleOne) for other pods because Permit wait executes asynchronously in the binding cycle. QueueSort optimizes batching without degrading non-gang scheduling rates.
+This revision is appropriate because PRR approval requires explicit verification that the new resource and plugin state will not exhaust memory or degrade pod scheduling latency in large clusters.",KEP-4671 lines 867-953; Kubernetes SIG Scalability thresholds and SLIs/SLOs in sig-scalability/slos/slos.md.
+11,"Update 'kep.yaml' and complete the PRR Monitoring Requirements section with concrete metrics:
+- scheduler_gang_scheduling_duration_seconds: Histogram tracking the duration from the first gang pod reaching Permit until the gang is allowed or rejected.
+- scheduler_gang_scheduling_pods_waiting: Gauge tracking the current count of pods waiting on Permit.
+- scheduler_gang_scheduling_outcomes_total: Counter partitioned by outcome (success, timeout, rejected).
+- Events: Emit GangScheduled and GangSchedulingTimeout events on the Workload resource and waiting Pods.
+This revision is appropriate because production readiness requires standard Prometheus metrics to detect scheduling deadlocks, observe permit wait durations, and alert on elevated timeout rates.",KEP-4671 kep.yaml lines 55-57; PRR Monitoring section lines 770-842.
+12,"Populate the Test Plan with concrete test specifications:
+(1) Unit tests: In pkg/scheduler/framework/plugins/gangscheduling/ and pkg/apis/scheduling/validation/, test Workload validation, permit wait logic, quorum evaluation, timeout handling, and unreserve rollback.
+(2) Integration tests: In test/integration/scheduler/, test all-or-nothing scheduling with sufficient resources, timeout and unreserving behavior when resources are insufficient (verifying competing workloads acquire the released nodes), and correct handling when pods are deleted while waiting on Permit.
+(3) E2E tests: In test/e2e/scheduling/, test end-to-end execution of a Job with 100 pods referencing a Workload under stock cluster configuration.
+This revision is appropriate because KEP standards require an explicit test plan demonstrating how all-or-nothing scheduling and failure modes are validated before targeting Alpha.",KEP-4671 lines 446-537; standard Kubernetes test suites in test/integration/scheduler/.
+13,"Correct the API structs to adhere to Kubernetes API conventions:
+```go
+type GangSchedulingPolicy struct {
+    // SchedulingTimeoutSeconds specifies the maximum duration in seconds that pods in this group
+    // can wait in the permit stage before the gang is aborted.
+    // +optional
+    SchedulingTimeoutSeconds *int32 `json:""schedulingTimeoutSeconds,omitempty""`
+    // MinCount is the minimum number of pods that must be ready to schedule together.
+    // +optional
+    MinCount *int32 `json:""minCount,omitempty""`
+}
+```
+In 'PodGroup':
+- Rename 'ShedulingTimeoutSeconds' to 'SchedulingTimeoutSeconds' with type '*int32'.
+- Change 'Replicas int' to 'Replicas *int32 `json:""replicas,omitempty""`' and update its docstring to reference 'GangModeReplicated'.
+- Correct the docstring of 'PodGroupSelector' to describe the '*metav1.LabelSelector'.
+- Explicitly tag or inline 'GangSchedulingPolicy' fields with proper 'json:"",inline""' annotations.
+These changes are appropriate because Kubernetes API types require exact camelCase names, sized integer types (int32), pointer semantics for optional fields to differentiate zero from unset, and accurate godoc comments.","KEP-4671 lines 371-375, 414-430; Kubernetes API conventions in staging/src/k8s.io/apimachinery/pkg/api/."
+14,"Correct the example Pod YAML by nesting 'name' under 'metadata':
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: jobset-job1-abc123
+spec:
+  workload:
+    name: wkld-1
+    podGroup: job1
+```
+This correction is appropriate because all Kubernetes API resources require object identification fields, including 'name', to be placed within 'metadata' (metav1.ObjectMeta).",KEP-4671 lines 317-328; Kubernetes API convention k8s.io/apimachinery/pkg/apis/meta/v1/types.go.
+15,"Add a section in 'Design Details' addressing 'ResourceQuota' interactions: specify that when 'MinCount' pods cannot be created due to quota admission failure, the workload controller should reflect the quota error in the 'Workload' status conditions (e.g. 'ConditionTypeQuotaExceeded'). Furthermore, the GangScheduling plugin will avoid holding pods at 'Permit' if the total number of existing pods matching the gang is strictly less than 'MinCount' and the Workload condition indicates creation failure, failing fast instead of waiting for timeout. This change is appropriate because it prevents the scheduler from consuming CPU cycles and holding partial node allocations when quota physically prevents gang satisfaction.",KEP-583 Section 'Admission Controller'; KEP-4671 Goals (lines 145-148).
+16,"Provide concrete specifications for upgrade, downgrade, and version skew:
+(1) Upgrade: Enable the 'WorkloadGangScheduling' feature gate on 'kube-apiserver' first, then on 'kube-scheduler'. Existing workloads continue operating without change.
+(2) Version Skew: If 'kube-scheduler' runs an older version than 'kube-apiserver', it ignores 'spec.workload' on pods and schedules them independently. If 'kube-apiserver' is older than 'kube-scheduler', 'Workload' objects cannot be created and the scheduler processes pods as regular pods.
+(3) Rollback/Downgrade: If the feature gate is disabled in 'kube-scheduler', any pods currently waiting in the Permit stage are immediately unblocked or released, and subsequent pods with 'spec.workload' are scheduled individually without gang synchronization.
+This revision is appropriate because Kubernetes production components must maintain n-1 version compatibility and graceful rollback without crashing or stalling pending workloads.",KEP-4671 lines 613-640; Kubernetes Version Skew Policy.
+17,"Add an 'API Validation and Immutability' subsection under 'Design Details' specifying:
+- 'Workload.Spec' is immutable after creation to prevent race conditions during scheduling and permit tracking.
+- 'PodGroup.Name' must be a valid DNS-1123 label and unique within 'spec.podGroups'.
+- 'MinCount' must be an integer > 0.
+- 'SchedulingTimeoutSeconds' must be an integer > 0.
+- If 'PodGroupSelector' is specified, its 'matchLabels' must be disjoint across all 'PodGroups' in the same 'Workload'.
+This change is appropriate because declarative validation rules in 'pkg/apis/scheduling/validation/' protect the scheduler from invalid configurations and mutable race conditions during gang evaluation.",Kubernetes API validation patterns in staging/src/k8s.io/apimachinery/pkg/api/validation/; KEP-4671 lines 371-385.
+18,"Populate the 'Alternatives' section with detailed evaluations of the considered approaches:
+(1) Out-of-tree CRD Gang Schedulers (Volcano, scheduler-plugins PodGroup): Rejected because they require custom scheduler binaries or third-party CRDs, preventing gang scheduling on stock, conformant Kubernetes clusters.
+(2) Embedding Gang Policy directly in PodSpec: Rejected because it redundantly duplicates policy across every pod, increases pod object size, and cannot express workload-wide topology or group-level coordination.
+(3) Dynamic Subresource / Transcoding APIs: Rejected due to significant complexity in apimachinery compared to a dedicated declarative core resource.
+Populating this section is appropriate because KEP standards require documenting evaluated architectural alternatives to substantiate why introducing a new core 'Workload' resource is necessary.",KEP-4671 lines 1005-1012; converted-doc.md '## High-level Design Alternatives' and footnote [^3].
+19,"Add a discussion in 'Proposal' and 'Graduation Criteria' on the Alpha linking strategy: document that while 'spec.workload' is the target GA API behind the 'WorkloadGangScheduling' feature gate, an alpha annotation 'scheduling.k8s.io/workload' will be recognized by the scheduler as an alternative for Alpha. This accommodates controllers that copy annotations to pods without requiring immediate pod spec schema updates, and ensures that if the API evolves before Beta, unneeded fields are not prematurely baked into 'v1.PodSpec'. This addition is appropriate because adding fields to PodSpec carries a high permanence cost, and supporting annotations during Alpha follows established precedent (e.g. KEP-583 and KEP-3521).",converted-doc.md section '### Linking Pod to Workload' comparing Pod field vs Annotation in Alpha; KEP-583 Section 'API Definition'.
+20,"Specify defaulting behavior in 'Design Details': if 'SchedulingTimeoutSeconds' is not specified, it defaults to 60 seconds; if 'MinCount' is omitted in a gang group, it defaults to the total number of pods matched by the selector or the controller's intended replica count. Explicitly setting these defaults is appropriate because it guarantees predictable permit timeout behavior and prevents pods from blocking cluster resources indefinitely when a user omits the timeout parameter.",KEP-4671 lines 371-375; scheduling plugin timeouts in kubernetes-sigs/scheduler-plugins.
+21,"Remove 'ReplicaMode' and 'ReplicaModeUnreplicated' from the Alpha API definition (or incorporate it into 'WorkloadSpec' if replicated workload definitions are intended for Alpha). Removing this unused definition is appropriate because unused types clutter the API specification, confuse client generator tooling, and violate Kubernetes API cleanliness guidelines.","KEP-4671 lines 342-346, 350-356."
+22,"Change 'status: implementable' in 'kep.yaml' to 'status: provisional' until approvers are assigned, the PRR review is completed, and the Release Signoff Checklist items are satisfied. This change is appropriate because Kubernetes enhancement governance strictly requires KEP approver approval and PRR approval before a KEP can transition from 'provisional' to 'implementable'.",KEP-4671 kep.yaml lines 16-21; README.md Release Signoff Checklist lines 88-103.
+23,"Clean up the editorial cut-offs across the specification:
+- In line 118, complete the sentence: 'such as topology-aware scheduling.'
+- In line 126, clean up the punctuation: 'full Topology-aware scheduling support in kube-scheduler.'
+- In line 210, complete the sentence: 'It does not affect pod creation by Job or any other controller; it only provides declarative scheduling metadata to kube-scheduler for pods created by those controllers.'
+- In line 276, correct the phrasing: 'In a future KEP, we expect that this group can optionally specify further subdivision into sub groups.'
+These revisions are appropriate because specification prose must be complete, precise, and professional to provide clear guidance to implementors and reviewers.","KEP-4671 lines 118, 126, 210, 276."
+24,"Fill in concrete user stories: Story 1 describing an AI model distributed training job (e.g. PyTorch with all-reduce across 100 GPU pods) requiring gang scheduling to prevent deadlock and startup timeouts; Story 2 describing multi-tenant batch workloads of equal priority competing for limited cluster resources, where gang scheduling ensures only the job with enough resources to run is admitted, while the second job waits without partial allocation. This addition is appropriate because user stories illustrate real-world operational workflows for users and SIG reviewers.",KEP-4671 lines 225-237; Motivation lines 122-129.

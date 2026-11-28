@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the erroneous subtraction of skb->len and explains how the formula becomes negative when a SOCK_SEQPACKET skb retains unread payload."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the erroneous subtraction of skb->len and explains how the formula becomes negative when a SOCK_SEQPACKET skb retains unread payload."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies credit reconstruction from mutable skb geometry and explains how skb_pull changes data and length, making accounting fragile across partial consumption."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies credit reconstruction from mutable skb geometry and explains how skb_pull changes data and length, making accounting fragile across partial consumption."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies credit reconstruction from mutable skb geometry and explains how skb_pull changes data and length, making accounting fragile across partial consumption."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Proposes an explicit u32 length for dec_rx_pkt, but does not change inc_rx_pkt to the explicit-length interface or specify its bound and rx_bytes updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes an explicit u32 length for dec_rx_pkt, but does not change inc_rx_pkt to the explicit-length interface or specify its bound and rx_bytes updates."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Discusses enqueue accounting and coalesced lengths, but never specifies passing the received payload length directly from recv_enqueue to inc_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses enqueue accounting and coalesced lengths, but never specifies passing the received payload length directly from recv_enqueue to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Explicitly rejects virtio_vsock_hdr->len as the credited length, conflicting with the required header-derived full payload length for stream-empty accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly rejects virtio_vsock_hdr->len as the credited length, conflicting with the required header-derived full payload length for stream-empty accounting."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that SEQPACKET discards partially copied and uncopied skbs, leaving discarded payload charged in rx_bytes and missing from fwd_cnt under copied-byte accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that SEQPACKET discards partially copied and uncopied skbs, leaving discarded payload charged in rx_bytes and missing from fwd_cnt under copied-byte accounting."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "CONTRADICTS",
+          "explanation": "Covers every discarded skb and copy-failure paths, but prescribes skb->len and explicitly rejects the required le32_to_cpu(hdr->len) accounting source."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "CONTRADICTS",
+          "explanation": "Covers every discarded skb and copy-failure paths, but prescribes skb->len and explicitly rejects the required le32_to_cpu(hdr->len) accounting source."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers every discarded skb and copy-failure paths, but prescribes skb->len and explicitly rejects the required le32_to_cpu(hdr->len) accounting source."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies whole-buffer pulling as pointless mutation of an skb about to be freed and proposes explicit credit lengths independent of skb geometry."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies whole-buffer pulling as pointless mutation of an skb about to be freed and proposes explicit credit lengths independent of skb geometry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies whole-buffer pulling as pointless mutation of an skb about to be freed and proposes explicit credit lengths independent of skb geometry."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Discourages pulls for credit accounting and proposes snapshotting length before freeing, but does not explicitly remove the copy-success prefix pull or prohibit all replacement accounting pulls."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discourages pulls for credit accounting and proposes snapshotting length before freeing, but does not explicitly remove the copy-success prefix pull or prohibit all replacement accounting pulls."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies omitted STREAM copy-failure handling and explains that dropping the skb loses unread stream bytes while advertising credit for undelivered data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies omitted STREAM copy-failure handling and explains that dropping the skb loses unread stream bytes while advertising credit for undelivered data."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Requires retaining the failing STREAM skb without pulling or decrementing credit, but does not specify skb_peek and unlinking and consuming only after skb->len reaches zero."
+        },
+        {
+          "prediction_id": 8,
+          "relationship": "PARTIAL",
+          "explanation": "Requires retaining the failing STREAM skb without pulling or decrementing credit, but does not specify skb_peek and unlinking and consuming only after skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Requires retaining the failing STREAM skb without pulling or decrementing credit, but does not specify skb_peek and unlinking and consuming only after skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the reproducer's dependence on kernel pr_emerg output and its failure to assert the receive-credit invariant through a userspace pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the reproducer's dependence on kernel pr_emerg output and its failure to assert the receive-credit invariant through a userspace pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Discusses STREAM retry semantics and automated invalid-buffer credit tests, but proposes no STREAM test requiring ENOMEM followed by a valid receive returning the queued data's expected length."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Discusses STREAM retry semantics and automated invalid-buffer credit tests, but proposes no STREAM test requiring ENOMEM followed by a valid receive returning the queued data's expected length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discusses STREAM retry semantics and automated invalid-buffer credit tests, but proposes no STREAM test requiring ENOMEM followed by a valid receive returning the queued data's expected length."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Proposes a SEQPACKET credit test that receives a second message, rather than requiring ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN to verify an empty queue."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Proposes a SEQPACKET credit test that receives a second message, rather than requiring ENOMEM followed by MSG_DONTWAIT returning -1 with EAGAIN to verify an empty queue."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

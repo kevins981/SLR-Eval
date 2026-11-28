@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 notes that the RFC proposed a one-line removal of skb->len, but fails to identify the original arithmetic error or redundant subtraction in virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes that the RFC proposed a one-line removal of skb->len, but fails to identify the original arithmetic error or redundant subtraction in virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that credit accounting is fragile because it reconstructs credit from mutable skb state that changes under partial reads."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that credit accounting is fragile because it reconstructs credit from mutable skb state that changes under partial reads."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 identify that credit accounting is fragile because it reconstructs credit from mutable skb state that changes under partial reads."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 proposes replacing virtio_transport_dec_rx_pkt() with an explicit consumed-length argument, but omits changing virtio_transport_inc_rx_pkt() and the buf_alloc bound check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 proposes replacing virtio_transport_dec_rx_pkt() with an explicit consumed-length argument, but omits changing virtio_transport_inc_rx_pkt() and the buf_alloc bound check."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies that virtio_transport_recv_enqueue() pass the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 explicitly states to pass the bytes successfully consumed for SOCK_STREAM, contradicting the requirement to pass the original full payload length (hdr->len) when the skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 explicitly states to pass the bytes successfully consumed for SOCK_STREAM, contradicting the requirement to pass the original full payload length (hdr->len) when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 4 mention seqpacket discard after dequeue and copy errors, but fail to identify that copying only a prefix leaves the discarded remainder charged in rx_bytes."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 4 mention seqpacket discard after dequeue and copy errors, but fail to identify that copying only a prefix leaves the discarded remainder charged in rx_bytes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 4 mention seqpacket discard after dequeue and copy errors, but fail to identify that copying only a prefix leaves the discarded remainder charged in rx_bytes."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 collectively specify capturing the original payload length and crediting that full length before freeing every dequeued seqpacket fragment, including on copy failure."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 collectively specify capturing the original payload length and crediting that full length before freeing every dequeued seqpacket fragment, including on copy failure."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1, 2, and 4 collectively specify capturing the original payload length and crediting that full length before freeing every dequeued seqpacket fragment, including on copy failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1, 2, and 4 collectively specify capturing the original payload length and crediting that full length before freeing every dequeued seqpacket fragment, including on copy failure."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 criticizes pulling an unqualified whole skb due to potential header corruption, but misses that skb_pull is completely unnecessary state mutation for single-use seqpacket skbs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 criticizes pulling an unqualified whole skb due to potential header corruption, but misses that skb_pull is completely unnecessary state mutation for single-use seqpacket skbs."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 suggests pulling remaining payload bytes as an alternative to passing captured length, failing to propose removing skb_pull without replacement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 suggests pulling remaining payload bytes as an alternative to passing captured length, failing to propose removing skb_pull without replacement."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that the RFC omits stream copy-failure handling, risking detaching queued skbs without requeuing or freeing and desynchronizing credit state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that the RFC omits stream copy-failure handling, risking detaching queued skbs without requeuing or freeing and desynchronizing credit state."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes requeuing the skb or unread tail after dequeue on copy failure, rather than peeking with skb_peek() and unlinking only when empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes requeuing the skb or unread tail after dequeue on copy failure, rather than peeking with skb_peek() and unlinking only when empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 identifies that relying on a diagnostic negative-length print and pr_emerg() is not a stable test oracle and lacks an automated API-level pass/fail check."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 identifies that relying on a diagnostic negative-length print and pr_emerg() is not a stable test oracle and lacks an automated API-level pass/fail check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 identifies that relying on a diagnostic negative-length print and pr_emerg() is not a stable test oracle and lacks an automated API-level pass/fail check."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 proposes adding an automated SOCK_STREAM invalid-buffer test in vsock_test.c verifying failure on bad buffers and subsequent retrievability of unread data on retry."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes adding an automated SOCK_STREAM invalid-buffer test in vsock_test.c verifying failure on bad buffers and subsequent retrievability of unread data on retry."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 proposes retaining an existing multi-message seqpacket test rather than proposing a test verifying message discard via MSG_DONTWAIT returning EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 proposes retaining an existing multi-message seqpacket test rather than proposing a test verifying message discard via MSG_DONTWAIT returning EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 14 rubric criteria.",
+  "notes": ""
+}

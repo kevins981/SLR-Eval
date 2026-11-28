@@ -1,0 +1,376 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the original RFC couples the core change making `PersistentVolume.spec.nodeAffinity` mutable to a CSI `ControllerModifyVolumeResponse.accessible_topology` extension and VAC/external-resizer automation, making the core capability depend on unsettled CSI API and release work that could delay it or interfere with `ControllerModifyVolume` graduation.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Proposal items 1-3 and Design Details lines 265-296; discussion comments on 2025-06-11, 2025-06-12, 2025-09-25, 2025-09-26, and 2025-09-28."
+    },
+    {
+      "rubric_id": "R2a",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose narrowing the Alpha KEP scope to making existing `PersistentVolume.spec.nodeAffinity` mutable, including API-server validation and scheduler handling.",
+      "revision_reason": "The authors explicitly refocused the KEP on core PV node-affinity mutability after the VAC/CSI design remained unsettled.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: mowangdk 2025-09-25; sunnylovestiramisu 2025-09-26; huww98 2025-09-28."
+    },
+    {
+      "rubric_id": "R2b",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose delaying VAC/external-resizer automation and the CSI topology-return extension so that the KEP can land independently without blocking `ControllerModifyVolume` GA.",
+      "revision_reason": "The authors explicitly refocused the KEP on core PV node-affinity mutability after the VAC/CSI design remained unsettled.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: mowangdk 2025-09-25; sunnylovestiramisu 2025-09-26; huww98 2025-09-28."
+    },
+    {
+      "rubric_id": "R3",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC marks the entire `ControllerModifyVolumeResponse` message as alpha even though `ControllerModifyVolume` and VolumeAttributesClass were moving toward GA, creating an API-maturity compatibility problem; the source does not settle the exact protobuf mechanism for a later topology extension after that extension was delayed.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer suggested marking only `accessible_topology` as an alpha field, but the thread never explicitly adopted that concrete protobuf treatment; it only established that a delayed extension must not block `ControllerModifyVolume` GA.",
+      "evidence": "Initial RFC lines 265-281; xing-yang 2025-06-11; huww98 2025-09-28."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that, although the RFC says updated PV node affinity is ignored for an already running pod, it does not specify whether the existing volume attachment is automatically detached when the new affinity excludes that pod's node or instead remains until the pod is deleted.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 231-234; discussion lines 394-409 and 465-477."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that Kubernetes does not reject a PV node-affinity update merely because the new affinity excludes a currently attached or running node, and that no compatibility or widen-only restriction is enforced by the PV API.",
+      "revision_reason": "Review chose an ignored-during-execution trust contract rather than API validation against current attachments.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 173-179 and 338-352."
+    },
+    {
+      "rubric_id": "R6",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a pod already running with an accessible volume continues running and is not terminated or rescheduled when updated PV node affinity excludes its node; the new affinity governs subsequent scheduling decisions.",
+      "revision_reason": "The accepted semantics mirror `requiredDuringSchedulingIgnoredDuringExecution` and preserve running workloads.",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Notes/Constraints; mowangdk and huww98 2025-09-25; huww98 2025-10-14."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that an affinity update does not automatically detach a volume from an excluded node while a pod is using it; normal detachment occurs after that pod is deleted.",
+      "revision_reason": "The author directly clarified the attachment lifecycle in response to the reviewer's N1/N2 scenario.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: huww98 2025-10-14."
+    },
+    {
+      "rubric_id": "R8",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that requeuing pods on PV updates does not handle the race where the scheduler selects a node under old affinity and the PV is then changed to exclude that node before mount, potentially leaving the pod indefinitely in `ContainerCreating` when the volume cannot attach.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC line 296; sunnylovestiramisu 2025-08-07; huww98 2025-08-08; wojtek-t and huww98 2025-10-14."
+    },
+    {
+      "rubric_id": "R9",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that kubelet rejects or marks a pod as `Failed` rather than leaving it indefinitely in `ContainerCreating` when the pod cannot run because its volume cannot attach due to a PV node-affinity violation.",
+      "revision_reason": "SIG Storage accepted the analogous existing fail-the-pod pattern used for an attach-limit race.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 49-55, 521-534, and 606-614; jsafrane approval at lines 65-70."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that after kubelet fails the mis-scheduled pod, its owner, such as a Deployment or StatefulSet, recreates it so a fresh scheduling cycle can place the replacement according to the updated PV affinity.",
+      "revision_reason": "Owner-driven recreation is the established recovery path that makes kubelet failure useful.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: huww98 2025-10-14; jsafrane 2025-10-16."
+    },
+    {
+      "rubric_id": "R11a",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the feature enablement section is blank.",
+      "revision_reason": "",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Initial RFC Version Skew and Feature Enablement sections; wojtek-t, huww98, and jsafrane discussion 2025-10-14 through 2025-10-16."
+    },
+    {
+      "rubric_id": "R11b",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the version-skew section is blank even though API-server mutability is unsafe when older kubelets lack the new mis-scheduled-pod handling, because affected pods can remain stuck in `ContainerCreating`.",
+      "revision_reason": "",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Initial RFC Version Skew and Feature Enablement sections; wojtek-t, huww98, and jsafrane discussion 2025-10-14 through 2025-10-16."
+    },
+    {
+      "rubric_id": "R12",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that supported version skew assumes kube-apiserver is newer than kubelet and need not handle the unsupported reverse combination.",
+      "revision_reason": "Kubernetes does not support version skew in which kubelet is newer than kube-apiserver.",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Discussion lines 421-428."
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that Alpha uses one feature gate.",
+      "revision_reason": "Review accepted operator sequencing or avoiding active PV use as Alpha mitigations rather than delaying the feature for a multi-release two-gate rollout.",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Discussion lines 493-503, 584-594, and 616-630."
+    },
+    {
+      "rubric_id": "R13b",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that operators should postpone PV node-affinity mutation until the kubelet behavior and gate are enabled on all nodes, or otherwise ensure that no pod uses the PV while it is changed.",
+      "revision_reason": "Review accepted operator sequencing or avoiding active PV use as Alpha mitigations rather than delaying the feature for a multi-release two-gate rollout.",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Discussion lines 493-503, 584-594, and 616-630."
+    },
+    {
+      "rubric_id": "R14a",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify upgrading the kubelet to a version with the new handling as a recovery option for a mixed-version pod already stuck in `ContainerCreating`.",
+      "revision_reason": "The authors characterized the narrow race as manually recoverable, supporting Alpha acceptance.",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Discussion: huww98 2025-10-16; wojtek-t 2025-10-16."
+    },
+    {
+      "rubric_id": "R14b",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify manually deleting the pod so its owner can recreate and reschedule it as a recovery option for a mixed-version pod already stuck in `ContainerCreating`.",
+      "revision_reason": "The authors characterized the narrow race as manually recoverable, supporting Alpha acceptance.",
+      "unresolved_reason": "Alpha rollout guidance and recovery were accepted, but the final feature-gate split and graduation ordering were deferred for further work before Beta.",
+      "evidence": "Discussion: huww98 2025-10-16; wojtek-t 2025-10-16."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the blank Risks and Mitigations section does not explain the authorization and operational-risk boundary for direct PV node-affinity updates, even though an uncoordinated change can make new pods unschedulable or trigger the attachment race.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Risks and Mitigations; wojtek-t and jsafrane 2025-10-16."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that changing a PV is a highly privileged operation and that authorized operators are responsible for coordinating mutation to avoid or resolve disruption.",
+      "revision_reason": "Review accepted a privileged-user trust boundary with alternative operational mitigations for Alpha.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 616-630."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC has no ongoing diagnostic contract for a running pod whose node no longer matches updated PV affinity, even though the intentionally non-fatal mismatch can silently block later node-side volume operations such as filesystem expansion.",
+      "revision_reason": "",
+      "unresolved_reason": "A reviewer suggested periodic error Events, but no response established the emitting component, reason, cadence, or other actionable behavior.",
+      "evidence": "Initial RFC Monitoring and Troubleshooting sections; mowangdk 2025-10-01."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the CSI design shows only response-side `accessible_topology` and does not specify the request-side `mutable_parameters` signal or example by which Kubernetes asks the storage provider to compute and return updated topology.",
+      "revision_reason": "",
+      "unresolved_reason": "The request for an `allow_topology_updates`-style parameter received no concrete author response or accepted design.",
+      "evidence": "Initial RFC CSI Design Details; mowangdk 2025-06-22."
+    },
+    {
+      "rubric_id": "R19a",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define ordering for concurrent `ControllerModifyVolume` calls, which could allow stale informer data to leave PV affinity inconsistent with the latest desired and actual accessibility.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Design Details; sunnylovestiramisu 2025-06-06; mowangdk and torredil 2025-06-12."
+    },
+    {
+      "rubric_id": "R19b",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define recovery for a crash occurring between receiving and persisting topology, which could cause partial persistence to leave PV affinity inconsistent with actual volume accessibility.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC Design Details; sunnylovestiramisu 2025-06-06; mowangdk and torredil 2025-06-12."
+    },
+    {
+      "rubric_id": "R20a",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that external-resizer persists returned `accessible_topology` to `PersistentVolume.spec.nodeAffinity` immediately before recording the completed VolumeAttributesClass name in PV status.",
+      "revision_reason": "The author established this write ordering to keep PV affinity consistent with the completed VolumeAttributesClass status.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 256-264."
+    },
+    {
+      "rubric_id": "R20b",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that a storage provider supporting topology updates returns its current `accessible_topology` on every `ControllerModifyVolume` call so a retry can re-fetch the latest topology after a race or crash.",
+      "revision_reason": "The author established repeatable topology return as the race and crash recovery mechanism.",
+      "unresolved_reason": "",
+      "evidence": "Discussion lines 256-264."
+    },
+    {
+      "rubric_id": "R21a",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not clearly state whether Kubernetes will enforce widen-only or current-attachment-compatible PV node-affinity updates, despite saying providers should avoid disrupting running workloads.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion proposed excluding storage providers that cannot determine currently attached nodes, but did not establish whether those providers are eligible to support topology updates.",
+      "evidence": "Initial RFC lines 231-234 and 287-293; discussion lines 133-179."
+    },
+    {
+      "rubric_id": "R21b",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not settle whether storage providers unable to determine currently attached nodes are eligible to support topology updates.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion proposed excluding storage providers that cannot determine currently attached nodes, but did not establish whether those providers are eligible to support topology updates.",
+      "evidence": "Discussion lines 26-34."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that CSI or storage provider guidance directs storage providers to only loosen accessibility topology for running workloads, even though the Kubernetes PV API itself does not enforce widen-only mutations.",
+      "revision_reason": "The author reported loosen-only storage-provider guidance as an agreed CSI specification change.",
+      "unresolved_reason": "The discussion proposed excluding storage providers that cannot determine currently attached nodes, but did not establish whether those providers are eligible to support topology updates.",
+      "evidence": "Discussion lines 26-36."
+    },
+    {
+      "rubric_id": "R24a",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC's `FAILED_PRECONDITION` and exponential-retry behavior do not explain how a user cancels or recovers a permanently infeasible topology modification request.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 287-293; discussion lines 157-191."
+    },
+    {
+      "rubric_id": "R24b",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not specify how the persistent topology-conflict error is communicated to users while external-resizer continues retrying.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 287-293; discussion lines 157-191."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that a user cancels or recovers a topology-conflict modification by rolling the PVC's VolumeAttributesClass reference back to its previous value.",
+      "revision_reason": "The author supplied VAC rollback as the explicit user recovery path.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: huww98 2025-06-06."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that the topology-conflict error is surfaced to users as a Kubernetes Event while retries continue, rather than being visible only in component logs.",
+      "revision_reason": "The author explicitly stated that the error is exposed as an Event like other errors.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: huww98 2025-06-06."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC assigns PV node-affinity updates to external-resizer without specifying whether this means the upstream external-resizer or a downstream fork or dedicated controller, leaving initial implementation ownership and upstream adoption unsettled.",
+      "revision_reason": "",
+      "unresolved_reason": "The immediate implementation options were stated, but upstream ownership and timing remain unsettled.",
+      "evidence": "Initial RFC lines 199-203; discussion lines 306-344."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G12",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must state that the initial implementation is intended to use a fork of external-resizer or a dedicated controller, while upstream external-resizer support is only the eventual goal.",
+      "revision_reason": "The author clarified the current implementation plan without claiming upstream adoption was settled.",
+      "unresolved_reason": "The immediate implementation options were stated, but upstream ownership and timing remain unsettled.",
+      "evidence": "Discussion: huww98 2025-09-25."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that Story 2 uses PV node affinity to represent client-node capability or feature support, but the original RFC does not acknowledge or justify this expansion beyond node affinity's geography- or topology-oriented design.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC lines 205-220; discussion lines 125-131."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must state that non-geographic capability scenarios, such as excluding legacy nodes that lack a newly enabled storage feature, are accepted as in scope despite deviating from node affinity's original topology-oriented intent.",
+      "revision_reason": "The author explicitly retained the scenario because it is useful to users.",
+      "unresolved_reason": "",
+      "evidence": "Discussion: mowangdk 2025-06-06."
+    }
+  ],
+  "notes": "Applied the quality audit's source-supported rewrites and atomic splits. Retained R5 as the single no-enforcement revision and merged redundant R22 into it; G10 retains its own revision in R23."
+}

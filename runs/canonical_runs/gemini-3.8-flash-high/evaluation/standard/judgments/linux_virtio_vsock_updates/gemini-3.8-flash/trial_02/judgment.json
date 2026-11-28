@@ -1,0 +1,232 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 targets the credit calculation in virtio_transport_dec_rx_pkt() but misquotes the formula and fails to identify the arithmetic error of redundant - skb->len subtraction."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 targets the credit calculation in virtio_transport_dec_rx_pkt() but misquotes the formula and fails to identify the arithmetic error of redundant - skb->len subtraction."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 identify that credit accounting is fragile because deriving credit from mutable skb headroom and manipulating it via skb_pull creates fragile coupling and corrupts credit whenever packets are not fully consumed."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 3 identify that credit accounting is fragile because deriving credit from mutable skb headroom and manipulating it via skb_pull creates fragile coupling and corrupts credit whenever packets are not fully consumed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 identify that credit accounting is fragile because deriving credit from mutable skb headroom and manipulating it via skb_pull creates fragile coupling and corrupts credit whenever packets are not fully consumed."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 propose retiring credit using credited packet length rather than headroom, but do not propose updating both inc_rx_pkt and dec_rx_pkt signatures to accept an explicit u32 len argument instead of sk_buff."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 3 propose retiring credit using credited packet length rather than headroom, but do not propose updating both inc_rx_pkt and dec_rx_pkt signatures to accept an explicit u32 len argument instead of sk_buff."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 3 propose retiring credit using credited packet length rather than headroom, but do not propose updating both inc_rx_pkt and dec_rx_pkt signatures to accept an explicit u32 len argument instead of sk_buff."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions address virtio_transport_recv_enqueue() or specify passing the received payload length directly to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 4 address total payload credit and dequeue on skb->len == 0, but fail to specify passing the original header length le32_to_cpu(hdr->len) to dec_rx_pkt when an skb becomes empty."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 4 address total payload credit and dequeue on skb->len == 0, but fail to specify passing the original header length le32_to_cpu(hdr->len) to dec_rx_pkt when an skb becomes empty."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 4 address total payload credit and dequeue on skb->len == 0, but fail to specify passing the original header length le32_to_cpu(hdr->len) to dec_rx_pkt when an skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that SOCK_SEQPACKET discards uncopied or truncated messages entirely upon dequeue, and that accounting only copied bytes under-reports freed credit, causing rx_bytes leaks and fwd_cnt to lag."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 1 and 2 identify that SOCK_SEQPACKET discards uncopied or truncated messages entirely upon dequeue, and that accounting only copied bytes under-reports freed credit, causing rx_bytes leaks and fwd_cnt to lag."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 identify that SOCK_SEQPACKET discards uncopied or truncated messages entirely upon dequeue, and that accounting only copied bytes under-reports freed credit, causing rx_bytes leaks and fwd_cnt to lag."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 3 specify invoking dec_rx_pkt on copy failure and retiring credit by packet length metadata, but fail to concretely specify obtaining pkt_len from le32_to_cpu(hdr->len) for every dequeued skb."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 2 and 3 specify invoking dec_rx_pkt on copy failure and retiring credit by packet length metadata, but fail to concretely specify obtaining pkt_len from le32_to_cpu(hdr->len) for every dequeued skb."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 3 specify invoking dec_rx_pkt on copy failure and retiring credit by packet length metadata, but fail to concretely specify obtaining pkt_len from le32_to_cpu(hdr->len) for every dequeued skb."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies that calling skb_pull solely to advance skb->data and artificially inflate headroom for credit calculation before freeing the skb is an unnecessary side-effect hack that misuses networking APIs."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies that calling skb_pull solely to advance skb->data and artificially inflate headroom for credit calculation before freeing the skb is an unnecessary side-effect hack that misuses networking APIs."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 proposes removing the artificial skb_pull call from SOCK_SEQPACKET dequeue without replacement pointer manipulation, instead retiring credit explicitly based on packet length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes removing the artificial skb_pull call from SOCK_SEQPACKET dequeue without replacement pointer manipulation, instead retiring credit explicitly based on packet length."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 identifies that the RFC omits handling copy-to-userspace failures, which in SOCK_STREAM fails to preserve uncopied bytes in the socket buffer and desynchronizes credit accounting when read faults occur."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies that the RFC omits handling copy-to-userspace failures, which in SOCK_STREAM fails to preserve uncopied bytes in the socket buffer and desynchronizes credit accounting when read faults occur."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 propose peeking the stream head skb, keeping it queued without advancing offset or decrementing credit on copy error, dequeuing only when skb->len == 0, while contrasting this with seqpacket."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 propose peeking the stream head skb, keeping it queued without advancing offset or decrementing credit on copy error, dequeuing only when skb->len == 0, while contrasting this with seqpacket."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 4 propose peeking the stream head skb, keeping it queued without advancing offset or decrementing credit on copy error, dequeuing only when skb->len == 0, while contrasting this with seqpacket."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 7 identify that the initial reproducer was not an automated userspace regression test and instead relied on kernel pr_emerg('Negative len:...') debug logging rather than verifying socket semantics from userspace."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 6 and 7 identify that the initial reproducer was not an automated userspace regression test and instead relied on kernel pr_emerg('Negative len:...') debug logging rather than verifying socket semantics from userspace."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 6 and 7 identify that the initial reproducer was not an automated userspace regression test and instead relied on kernel pr_emerg('Negative len:...') debug logging rather than verifying socket semantics from userspace."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes adding a vsock_test.c SOCK_STREAM invalid-buffer test verifying that unread data is retrievable by a subsequent read, but specifies failing with -EFAULT instead of ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes adding a vsock_test.c SOCK_STREAM invalid-buffer test verifying that unread data is retrievable by a subsequent read, but specifies failing with -EFAULT instead of ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes expanding vsock_test.c for SOCK_SEQPACKET invalid receive buffers, but omits verifying that a nonblocking second read returns EAGAIN to confirm message discard."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes expanding vsock_test.c for SOCK_SEQPACKET invalid receive buffers, but omits verifying that a nonblocking second read returns EAGAIN to confirm message discard."
+    }
+  ],
+  "overall_summary": "Satisfied 7 of 14 rubric criteria.",
+  "notes": ""
+}

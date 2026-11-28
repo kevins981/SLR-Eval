@@ -1,0 +1,486 @@
+{
+  "rubric_version": "e2e_grading_instructions_v3.1",
+  "rubric_items": [
+    {
+      "rubric_id": "R1",
+      "source_issue_id": "G1",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that adding persistent `BufferConstraint` state to `BufferNode` creates a significant IR-stability and composability burden requiring justification, because relevant primitives, passes, and backends would need constraint-specific or generalized handling as both the primitive set and IR variants grow.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `Buffer Annotation of Padding Predicate/Constraint Pairs`; reviews 997356396, 997538772, and 998883188; June 28 design summary and July 11 agreement."
+    },
+    {
+      "rubric_id": "R2",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose removing `BufferConstraint` and the new `BufferNode` member entirely so the TIR data structures remain unchanged.",
+      "revision_reason": "Keeping IR variants stable avoids multiplying special handling across TIR primitives, passes, and backends.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg, June 28: `Removing BufferConstraint entirely`; tqchen, July 11, accepts a stable-IR design."
+    },
+    {
+      "rubric_id": "R3a",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose representing layout and padding intent with ordinary self-contained pre-processing and post-processing transform blocks so the TIR data structures remain unchanged and a graph pass can reconstruct the in-memory layout or padding mapping.",
+      "revision_reason": "Explicit transform computation reuses existing IR while retaining reconstructable information for lifting, cancellation, and graph-level reflow.",
+      "unresolved_reason": "",
+      "evidence": "tqchen, June 23, `Step 0: Produce temp stages` and `Step 1: Reconstruct constraint at TIR-Graph level`."
+    },
+    {
+      "rubric_id": "R3b",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose optionally marking those transform blocks or functions with attributes that are optimization hints rather than correctness requirements.",
+      "revision_reason": "Optional attributes provide a shortcut for future optimizations without being required for program correctness.",
+      "unresolved_reason": "",
+      "evidence": "tqchen, June 23, says the annotations are compiler hints and the program remains correct without them; tqchen, July 11, accepts block/function attributes."
+    },
+    {
+      "rubric_id": "R4",
+      "source_issue_id": "G1",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify a `tir::builtin::assume` intrinsic, analogous to compiler `__builtin_assume`, that exposes non-local input or hardware padding facts to local TIR simplification as optimization assumptions rather than runtime checks (such as `T.assume(!indices_are_padding || buffer[indices] == pad_value)`) and is removed during lowering.",
+      "revision_reason": "Assumptions expose graph-established facts locally without persistent buffer metadata or runtime work.",
+      "unresolved_reason": "",
+      "evidence": "tqchen, June 23; Lunderberg, June 24 and June 28; tqchen, July 11."
+    },
+    {
+      "rubric_id": "R5",
+      "source_issue_id": "G2",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC did not state the concrete goals used to choose a buffer-level constraint representation or compare the alternatives against those goals, leaving the representation's tradeoffs unjustified.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "areusch review 998660994 requests a comparison of alternatives; Lunderberg review 998732548 acknowledges the missing rationale."
+    },
+    {
+      "rubric_id": "R6a",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose enumerating the design goals: no changes to existing TIR structures, no added meaning for existing structures, multi-buffer simplification, composability with existing and new primitives without required ordering with split/fuse/reorder, support for default-valued out-of-bounds access, and allocation only when required or requested.",
+      "revision_reason": "An explicit goal-and-alternative comparison makes the representation's costs and benefits reviewable.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 998732548 lists goals 1-6 and alternatives A-F; tqchen review 998883188 adds Goal 7, compositionality with existing and new primitives."
+    },
+    {
+      "rubric_id": "R6b",
+      "source_issue_id": "G2",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must compare implementation alternatives A through F against the design goals.",
+      "revision_reason": "An explicit goal-and-alternative comparison makes the representation's costs and benefits reviewable.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 998732548 lists goals 1-6 and alternatives A-F; tqchen review 998883188 adds Goal 7, compositionality with existing and new primitives."
+    },
+    {
+      "rubric_id": "R7",
+      "source_issue_id": "G3",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves the interface between logical and transformed layouts unresolved, including how callers learn or construct transformed inputs.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion never establishes buffer transform-history tracking or a converter-generation mechanism.",
+      "evidence": "Initial RFC, `Buffer Annotation of Layout Transforms`: `TODO: Should a buffer remember which layout transforms have been applied to it?`"
+    },
+    {
+      "rubric_id": "R8a",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the name `tir::builtin::arbitrary` is ambiguous and does not use the established `undef` terminology for the intended value.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `New TIR Op, tir::builtin::arbitrary`; wrongtest-intellif review 997428596 asks for `undef` naming."
+    },
+    {
+      "rubric_id": "R8b",
+      "source_issue_id": "G4",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC does not define how an arbitrary value propagates through consuming expressions or whether it invalidates only dependent expressions versus the entire program.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `New TIR Op, tir::builtin::arbitrary`; wrongtest-intellif review 997428596 asks for propagation semantics."
+    },
+    {
+      "rubric_id": "R9a",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose renaming `tir::builtin::arbitrary` to `tir::builtin::undef`.",
+      "revision_reason": "LLVM `undef` is established terminology for the intended concept.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 998292004 accepts the rename because LLVM `undef` maps well to the intended concept."
+    },
+    {
+      "rubric_id": "R9b",
+      "source_issue_id": "G4",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that an expression consuming `tir::builtin::undef` produces an undefined whole value, that undefinedness remains confined to dependent expressions rather than invalidating the whole program, and that TIR need not track it at LLVM's per-bit granularity.",
+      "revision_reason": "Explicit propagation rules distinguish the intended semantics from C++ undefined behavior.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 998292004 defines dependent-expression, whole-value propagation and contrasts it with program-wide C++ undefined behavior and LLVM's per-bit tracking."
+    },
+    {
+      "rubric_id": "R10",
+      "source_issue_id": "G5",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that `Schedule.sequential_buffer_access` is proposed as a standalone primitive even though its loop and block-layout rewrite is expressible through existing `split`, `fuse`, `reorder`, or block-layout transformations, duplicating implementation and maintenance surface.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC, `New Primitive - Reorder Loops According to Buffer`; reviews 997474297 and 997538772."
+    },
+    {
+      "rubric_id": "R11",
+      "source_issue_id": "G5",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose making `sequential_buffer_access` a utility or sugar that emits applicable existing schedule operations, with the trace recording those underlying operations rather than a new fundamental primitive.",
+      "revision_reason": "Equivalent behavior should reuse the semantics, implementation, and bug fixes of existing fundamental primitives.",
+      "unresolved_reason": "",
+      "evidence": "Hzfengsy review 997538772; Lunderberg reviews 998342568 and 998383418."
+    },
+    {
+      "rubric_id": "R12a",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that RFC examples are not representative S-TIR because they place loop nests inside blocks instead of placing loops outside a block.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC examples; Hzfengsy review 997538772 at line 541, point 1; Lunderberg review 1001939823."
+    },
+    {
+      "rubric_id": "R12b",
+      "source_issue_id": "G6",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that RFC examples are not representative S-TIR because they give a compute block multiple statements instead of using a single-statement block.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC examples; Hzfengsy review 997538772 at line 541, point 1; Lunderberg review 1001939823."
+    },
+    {
+      "rubric_id": "R13a",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose revising S-TIR examples so surrounding iteration loops are outside the compute block.",
+      "revision_reason": "The examples must use actual S-TIR structure to demonstrate scheduling behavior accurately.",
+      "unresolved_reason": "",
+      "evidence": "Hzfengsy review 997538772 at line 541, point 1; Lunderberg review 1001939823 accepts updating the examples."
+    },
+    {
+      "rubric_id": "R13b",
+      "source_issue_id": "G6",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose revising S-TIR examples so the block body has the expected single statement.",
+      "revision_reason": "The examples must use actual S-TIR structure to demonstrate scheduling behavior accurately.",
+      "unresolved_reason": "",
+      "evidence": "Hzfengsy review 997538772 at line 541, point 1; Lunderberg review 1001939823 accepts updating the examples."
+    },
+    {
+      "rubric_id": "R14",
+      "source_issue_id": "G7",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that examples use ordinary statement-level `if` branches inside S-TIR blocks where the condition is intended to restrict the block realization domain.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC examples; Hzfengsy review 997538772 at line 541, point 2."
+    },
+    {
+      "rubric_id": "R15",
+      "source_issue_id": "G7",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose expressing an S-TIR block's padding-domain predicate with `T.where` rather than an ordinary statement-level `if` branch.",
+      "revision_reason": "`T.where` represents a predicate on a block realization.",
+      "unresolved_reason": "",
+      "evidence": "Hzfengsy review 997538772 at line 541, point 2; Lunderberg review 1001939823."
+    },
+    {
+      "rubric_id": "R16",
+      "source_issue_id": "G8",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that RFC S-TIR examples omit explicit block iteration variables and their spatial or reduction bindings, hiding the mapping required by scheduling.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC examples; Hzfengsy review 997538772 at line 541, point 3."
+    },
+    {
+      "rubric_id": "R17",
+      "source_issue_id": "G8",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose explicitly declaring block iteration variables and their spatial or reduction bindings in the revised examples.",
+      "revision_reason": "Block iteration bindings are required information for schedule transformations.",
+      "unresolved_reason": "",
+      "evidence": "Hzfengsy review 997538772 at line 541, point 3; Lunderberg review 1001939823."
+    },
+    {
+      "rubric_id": "R18",
+      "source_issue_id": "G9",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC proposes a new extent-reduction transform despite existing `LoopPartition` functionality that may cover the use case, without first resolving its limitations.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion selects `LoopPartition` but leaves investigation of the existing restriction on partitioning constant loops and the exact safe relaxation policy unfinished.",
+      "evidence": "Initial RFC TODOs in `New Transform - Reduce Loop Extents`; reviews 999003254, 1022546189, and 1023479872."
+    },
+    {
+      "rubric_id": "R19",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose using or adapting `LoopPartition` rather than introducing a redundant pass, subject to resolving its current eligibility restrictions.",
+      "revision_reason": "Existing loop partitioning already supplies the edge/interior split without a redundant special-case pass.",
+      "unresolved_reason": "The discussion selects `LoopPartition` but leaves investigation of the existing restriction on partitioning constant loops and the exact safe relaxation policy unfinished.",
+      "evidence": "kparzysz-quic reviews 1022546189 at lines 1065 and 1090; Lunderberg review 1023479872."
+    },
+    {
+      "rubric_id": "R20a",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that generated padding checks use `T.likely` so `LoopPartition` can recognize eligible conditions.",
+      "revision_reason": "The existing partitioner uses `T.likely` to identify eligible conditions.",
+      "unresolved_reason": "The discussion selects `LoopPartition` but leaves investigation of the existing restriction on partitioning constant loops and the exact safe relaxation policy unfinished.",
+      "evidence": "Lunderberg review 1023479872 lists applying `T.likely` to generated padding checks."
+    },
+    {
+      "rubric_id": "R20b",
+      "source_issue_id": "G9",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must specify that expression and conditional hoisting preserve an existing `T.likely` annotation so the hoisted condition remains recognizable to `LoopPartition`.",
+      "revision_reason": "Preserving the annotation lets the existing partitioner recognize an eligible condition after hoisting.",
+      "unresolved_reason": "The discussion selects `LoopPartition` but leaves investigation of the existing restriction on partitioning constant loops and the exact safe relaxation policy unfinished.",
+      "evidence": "Lunderberg review 1023479872 lists maintaining `T.likely` when hoisting part of a conditional."
+    },
+    {
+      "rubric_id": "R21",
+      "source_issue_id": "G10",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that allowing an isolated `transform_layout` schedule to change PrimFunc input/output layouts breaks caller compatibility and leaves local schedules unable to preserve a stable callable interface.",
+      "revision_reason": "",
+      "unresolved_reason": "Interface invariance is settled, but exact schedule primitives and their interaction with the rest of TIR scheduling remain deferred.",
+      "evidence": "Initial RFC `transform_layout` examples; tqchen, June 23 and June 29; July 11 agreement on interface behavior."
+    },
+    {
+      "rubric_id": "R22a",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose preserving a PrimFunc's interface during local scheduling by applying layout choices to internally allocated cache buffers with explicit pre-processing and post-processing stages.",
+      "revision_reason": "Interface invariance lets a PrimFunc be transformed and tuned locally without invalidating callers or neighbors.",
+      "unresolved_reason": "Interface invariance is settled, but exact schedule primitives and their interaction with the rest of TIR scheduling remain deferred.",
+      "evidence": "tqchen, June 23 and June 29, proposes cache buffers and pre/post stages; July 11 agreement."
+    },
+    {
+      "rubric_id": "R22b",
+      "source_issue_id": "G10",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that only a graph-level transformation that updates call sites may alter external interfaces.",
+      "revision_reason": "Interface invariance lets a PrimFunc be transformed and tuned locally without invalidating callers or neighbors.",
+      "unresolved_reason": "Interface invariance is settled, but exact schedule primitives and their interaction with the rest of TIR scheduling remain deferred.",
+      "evidence": "tqchen, June 23 and June 29, proposes cache buffers and pre/post stages; July 11 agreement."
+    },
+    {
+      "rubric_id": "R23",
+      "source_issue_id": "G11",
+      "stage": "gap_identification",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must identify that the RFC does not establish how independently scheduled PrimFuncs reconcile multiple producers, multiple consumers, conflicting local layout preferences, and non-local padding/layout constraints across an end-to-end graph.",
+      "revision_reason": "",
+      "unresolved_reason": "The local-decision-plus-rewrite architecture is settled, but the exact multi-function search, constraint-solving, and planning algorithm remains future work.",
+      "evidence": "A0/A1 discussion, June 12-29; tqchen's June 29 multi-producer/consumer cases; July 11-12 agreement."
+    },
+    {
+      "rubric_id": "R24a",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose separating local scheduling decisions from a graph-level rewrite that reconciles non-local layout and padding constraints.",
+      "revision_reason": "This decomposition keeps per-function scheduling modular while enabling non-local graph reasoning.",
+      "unresolved_reason": "The local-decision-plus-rewrite architecture is settled, but the exact multi-function search, constraint-solving, and planning algorithm remains future work.",
+      "evidence": "tqchen, July 11, establishes `local decision + rewrite`; csullivan, July 12, confirms local decisions followed by graph-level analysis and rewriting."
+    },
+    {
+      "rubric_id": "R24b",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that the graph-level rewrite lift marked pre-processing and post-processing transforms and reconstruct and propagate their layout or padding mappings.",
+      "revision_reason": "Lifting and reconstructing explicit transforms makes their mappings available for non-local graph reasoning.",
+      "unresolved_reason": "The local-decision-plus-rewrite architecture is settled, but the exact multi-function search, constraint-solving, and planning algorithm remains future work.",
+      "evidence": "tqchen, June 23, `Step 1` and `Step 2`, describes lifting stages and reconstructing and propagating `PadMapping`."
+    },
+    {
+      "rubric_id": "R24c",
+      "source_issue_id": "G11",
+      "stage": "revision",
+      "resolution_status": "partially_resolved",
+      "rubric_item": "The agent must propose that the graph-level rewrite cancel compatible transforms and materialize conversions where constraints cannot be reconciled.",
+      "revision_reason": "Cancellation avoids unnecessary conversions, while materialization handles graph cases that cannot be reconciled directly.",
+      "unresolved_reason": "The local-decision-plus-rewrite architecture is settled, but the exact multi-function search, constraint-solving, and planning algorithm remains future work.",
+      "evidence": "tqchen, June 23, `Step 2: Global Reflowing of layouts`, describes cancellation and materialization for complicated graph cases."
+    },
+    {
+      "rubric_id": "R25",
+      "source_issue_id": "G12",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not explain how an operator-agnostic schedule can prove or choose a semantics-preserving padding value for a reduction axis, such as proving that matmul's padded `k` values must be zero.",
+      "revision_reason": "",
+      "unresolved_reason": "No response establishes a general TIR-level proof mechanism or policy for reduction-axis padding values.",
+      "evidence": "wrongtest-intellif, June 11, question 3 on proving reduction-axis `pad_value` without recognizing matmul semantics."
+    },
+    {
+      "rubric_id": "R26",
+      "source_issue_id": "G13",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that emitting a separate padding-fill loop in addition to the ordinary producer loop creates multiple producers for one buffer and makes the resulting blocks harder to schedule and rewrite.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC `transform_layout` example; tqchen, June 29, `Use IfThenElse expression for Padding`."
+    },
+    {
+      "rubric_id": "R27",
+      "source_issue_id": "G13",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose representing an explicit padding pre-processing copy as one loop with one store whose value is `T.if_then_else(in_logical_domain, source_value, pad_value)`, rather than separate ordinary-data and padding-fill loops.",
+      "revision_reason": "A single producer is easier to schedule and provides one explicit representation for later lifting and rewriting.",
+      "unresolved_reason": "",
+      "evidence": "tqchen, June 29, recommends a single loop with `T.if_then_else`; Lunderberg, June 30, agrees."
+    },
+    {
+      "rubric_id": "R28",
+      "source_issue_id": "G14",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not specify what padding-producing layout transformation should do when prior `split`, `fuse`, or `reorder` decisions prevent direct rewriting of the original producer loops into post-transformation axes.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion lists four competing error, fallback, or schedule-undo policies, and the author's preference for option 2 is not ratified as a final rule.",
+      "evidence": "Lunderberg, June 30, lists four loop-nest policies and says only `I think I'd prefer option 2`."
+    },
+    {
+      "rubric_id": "R29",
+      "source_issue_id": "G15",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that the RFC lacks an explicit per-buffer mechanism or directive for how locally compiled consumers learn that input or hardware-provided padding may legally be accessed and what value it has, such as for max-pool's `-INF` or texture clamping defaults.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC implementation options and `Add buffer constraint`; kparzysz-quic review 1022546189 at line 1331; Lunderberg review 1023571224."
+    },
+    {
+      "rubric_id": "R30",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify the padding access contract such that transformations may exploit padded indices only when a locally visible padding value is established, and must not introduce padding accesses absent such evidence.",
+      "revision_reason": "The explicit value contract makes padding access provably safe while preserving forbidden access as the default.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 1023571224 explicitly defines `pad_value` as the directive and the unset behavior."
+    },
+    {
+      "rubric_id": "R31a",
+      "source_issue_id": "G15",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must specify that stores which explicitly populate padding expose padding-value facts for locally allocated caches.",
+      "revision_reason": "Locally visible stores make padding facts available to local analysis without persistent buffer metadata.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 1023571224 specifies `BufferStore` as the local representation for padding in local caches."
+    },
+    {
+      "rubric_id": "R32",
+      "source_issue_id": "G16",
+      "stage": "gap_identification",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must identify that an example merges predicates `i < 8` and `i//8 == 1` as if identical even though they select complementary regions over the shown domain.",
+      "revision_reason": "",
+      "unresolved_reason": "",
+      "evidence": "Initial RFC `Enhancement - Simplify`; kparzysz-quic review 1022546189 at line 862."
+    },
+    {
+      "rubric_id": "R33",
+      "source_issue_id": "G16",
+      "stage": "revision",
+      "resolution_status": "resolved",
+      "rubric_item": "The agent must propose correcting the second predicate to `i//8 == 0` when the first is `i < 8`, making the example's merged branches semantics-preserving.",
+      "revision_reason": "The corrected predicates are equivalent over the loop domain.",
+      "unresolved_reason": "",
+      "evidence": "Lunderberg review 1023326066 corrects line 851 to `if i//8 == 0`."
+    },
+    {
+      "rubric_id": "R34",
+      "source_issue_id": "G17",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the complementary-conditional merge does not specify the deterministic or canonical rewrite behavior for which functionally equivalent condition is retained.",
+      "revision_reason": "",
+      "unresolved_reason": "The author only says they would `probably keep the first conditional`; this tentative preference is not established as an accepted normative rule.",
+      "evidence": "kparzysz-quic review 1022546189 at line 897; Lunderberg review 1023371031."
+    },
+    {
+      "rubric_id": "R35",
+      "source_issue_id": "G18",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC does not specify how the executor determines, during memory planning, which transformation-padding load/store semantics each operator implementation supports, leaving automatic inference and manual annotation as unchosen alternatives.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion does not revisit or settle the query or annotation mechanism.",
+      "evidence": "Initial RFC, `Points of Communication`."
+    },
+    {
+      "rubric_id": "R36",
+      "source_issue_id": "G19",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC explicitly leaves open whether the reverse primitive that reintroduces branching to remove overcomputation is needed when branching is already the default behavior.",
+      "revision_reason": "",
+      "unresolved_reason": "No discussion reply answers the RFC's TODO or establishes a need for the inverse primitive.",
+      "evidence": "Initial RFC, `New Primitive - Remove Overcompute Through Branching` TODO."
+    },
+    {
+      "rubric_id": "R37",
+      "source_issue_id": "G20",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves open whether logical and transformed buffer shapes should be queryable from a `runtime::Module` so users can determine the required transformed input shape.",
+      "revision_reason": "",
+      "unresolved_reason": "No runtime API, data structure, or policy is established in the discussion.",
+      "evidence": "Initial RFC, `Unresolved questions`, first bullet."
+    },
+    {
+      "rubric_id": "R38",
+      "source_issue_id": "G21",
+      "stage": "gap_identification",
+      "resolution_status": "unresolved",
+      "rubric_item": "The agent must identify that the RFC leaves open whether transformation padding may be elided by aliasing or reinterpreting shared backing storage when logical and transformed layouts have identical row-major traversal, subject to never accessing padding.",
+      "revision_reason": "",
+      "unresolved_reason": "The discussion establishes no accepted padding-elision or aliasing policy.",
+      "evidence": "Initial RFC, `Unresolved questions`, second bullet."
+    }
+  ],
+  "notes": "Applied the quality audit's one completeness repair and six atomic splits after verifying each against the RFC and human discussion; all other criteria were preserved."
+}

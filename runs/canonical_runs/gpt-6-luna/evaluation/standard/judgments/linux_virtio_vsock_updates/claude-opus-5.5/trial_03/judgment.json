@@ -1,0 +1,212 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions criticize headroom-based accounting, but neither identifies the redundant `- skb->len` subtraction in virtio_transport_dec_rx_pkt()."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "The predictions criticize headroom-based accounting, but neither identifies the redundant `- skb->len` subtraction in virtio_transport_dec_rx_pkt()."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions criticize headroom-based accounting, but neither identifies the redundant `- skb->len` subtraction in virtio_transport_dec_rx_pkt()."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says that mutating skb data/len before accounting conflates byte counts and warns against deriving credit from headroom or the post-pull skb->len. That identifies the fragility of using mutable skb state."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says that mutating skb data/len before accounting conflates byte counts and warns against deriving credit from headroom or the post-pull skb->len. That identifies the fragility of using mutable skb state."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says that mutating skb data/len before accounting conflates byte counts and warns against deriving credit from headroom or the post-pull skb->len. That identifies the fragility of using mutable skb state."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 says to account using the original payload length. It does not propose changing both inc/dec helpers to take an explicit u32 len."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says to account using the original payload length. It does not propose changing both inc/dec helpers to take an explicit u32 len."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1's evidence mentions that admission increments by payload length. No prediction specifies that recv_enqueue should pass the length directly to inc_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1's evidence mentions that admission increments by payload length. No prediction specifies that recv_enqueue should pass the length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 releases stream credit only once the skb is fully consumed, using the packet's original payload length rather than the bytes copied by the final read."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 releases stream credit only once the skb is fully consumed, using the packet's original payload length rather than the bytes copied by the final read."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says seqpacket dequeue discards the uncopied remainder and that skb mutation conflates copied bytes with discarded bytes, which identifies the mischarged-remainder gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says seqpacket dequeue discards the uncopied remainder and that skb mutation conflates copied bytes with discarded bytes, which identifies the mischarged-remainder gap."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 subtracts each fragment's full original payload length when it is dequeued, explicitly including after a userspace copy fault."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 subtracts each fragment's full original payload length when it is dequeued, explicitly including after a userspace copy fault."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 criticizes mutating the skb via the whole-buffer pull but does not say the pull is unnecessary because the skb is single-use and freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes mutating the skb via the whole-buffer pull but does not say the pull is unnecessary because the skb is single-use and freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "No prediction proposes removing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "No prediction proposes removing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 addresses credit on a failed copy but does not identify that dequeuing or freeing the stream skb after memcpy_to_msg fails loses queued data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 addresses credit on a failed copy but does not identify that dequeuing or freeing the stream skb after memcpy_to_msg fails loses queued data."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 leaves credit unchanged on a failed copy and releases it only when the skb is removed. It never specifies skb_peek or keeping the skb queued on copy failure."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 leaves credit unchanged on a failed copy and releases it only when the skb is removed. It never specifies skb_peek or keeping the skb queued on copy failure."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 notes the reproducer's dependency on the temporary pr_emerg diagnostic but does not identify that it lacks a self-checking pass/fail result."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 notes the reproducer's dependency on the temporary pr_emerg diagnostic but does not identify that it lacks a self-checking pass/fail result."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test that expects ENOMEM and then a successful valid-buffer read."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "The proposed seqpacket tests check that the next record arrives intact. Neither requires ENOMEM followed by a MSG_DONTWAIT read failing with EAGAIN."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "The proposed seqpacket tests check that the next record arrives intact. Neither requires ENOMEM followed by a MSG_DONTWAIT read failing with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The proposed seqpacket tests check that the next record arrives intact. Neither requires ENOMEM followed by a MSG_DONTWAIT read failing with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 4 of 14 rubric criteria.",
+  "notes": ""
+}

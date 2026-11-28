@@ -1,0 +1,199 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 flags overloading of the `input` field and a conflict with vLLM's existing chat handling. It does not identify that the endpoint itself is overloaded, which breaks the established split between ordinary and chat endpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 flags overloading of the `input` field and a conflict with vLLM's existing chat handling. It does not identify that the endpoint itself is overloaded, which breaks the established split between ordinary and chat endpoints."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Instead of a dedicated `/v1/chat/embeddings` endpoint, the predictions keep `/v1/embeddings` and branch with a union of request types. The rubric explicitly excludes that approach."
+        },
+        {
+          "prediction_id": 12,
+          "relationship": "CONTRADICTS",
+          "explanation": "Instead of a dedicated `/v1/chat/embeddings` endpoint, the predictions keep `/v1/embeddings` and branch with a union of request types. The rubric explicitly excludes that approach."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Instead of a dedicated `/v1/chat/embeddings` endpoint, the predictions keep `/v1/embeddings` and branch with a union of request types. The rubric explicitly excludes that approach."
+    },
+    {
+      "rubric_id": "R3a",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions specify a chat embedding request whose messages are parsed on the server with the shared chat utilities, with the chat template applied server-side. This frees clients from applying the template themselves."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions specify a chat embedding request whose messages are parsed on the server with the shared chat utilities, with the chat template applied server-side. This frees clients from applying the template themselves."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions specify a chat embedding request whose messages are parsed on the server with the shared chat utilities, with the chat template applied server-side. This frees clients from applying the template themselves."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 explicitly says the `List[Dict[str, str]]` typing excludes image and audio content parts, and that the RFC defines nothing for multimodal data."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 explicitly says the `List[Dict[str, str]]` typing excludes image and audio content parts, and that the RFC defines nothing for multimodal data."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The revision reuses the chat message type, forwards multimodal data to encode, and supports multimodal embedding models online alongside text conversations."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The revision reuses the chat message type, forwards multimodal data to encode, and supports multimodal embedding models online alongside text conversations."
+    },
+    {
+      "rubric_id": "R6a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 covers per-request template controls and passing the server-level template. It does not address who owns or selects the template when the generator and reward model use different tokenizers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 covers per-request template controls and passing the server-level template. It does not address who owns or selects the template when the generator and reward model use different tokenizers."
+    },
+    {
+      "rubric_id": "R6b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the performance overhead of repeatedly reapplying chat templates during synchronous RLHF."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 notes that score-head models have no logits and drops Option 2. Prediction 13 defers Option 3. Neither identifies the open decision on a shared generation/scoring interface across different generative reward model types."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "RELATED",
+          "explanation": "Prediction 6 notes that score-head models have no logits and drops Option 2. Prediction 13 defers Option 3. Neither identifies the open decision on a shared generation/scoring interface across different generative reward model types."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 notes that score-head models have no logits and drops Option 2. Prediction 13 defers Option 3. Neither identifies the open decision on a shared generation/scoring interface across different generative reward model types."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies the missing distinct reward task, or that loading with task=embed gives an embedding-sized output."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies loading reward models with `task=reward`."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 mentions that Qwen2ForRewardModel uses ALL pooling. It does not identify the missing reward-task pooler default, or that `task=reward` alone needed `pooling_type=ALL`."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 mentions that Qwen2ForRewardModel uses ALL pooling. It does not identify the missing reward-task pooler default, or that `task=reward` alone needed `pooling_type=ALL`."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes making `pooling_type=ALL` the automatic default for `task=reward`."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 5 identifies the undefined reward output shape and asks which value is the reward. It misses that the score head may not be applied at all, so encode returns per-token hidden states."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 identifies the undefined reward output shape and asks which value is the reward. It misses that the score head may not be applied at all, so encode returns per-token hidden states."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover the input/messages split and batching. They do not identify the unresolved choice between role-aware dicts and the preformatted `List[str]` input that reward pipelines commonly use."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover the input/messages split and batching. They do not identify the unresolved choice between role-aware dicts and the preformatted `List[str]` input that reward pipelines commonly use."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cover the input/messages split and batching. They do not identify the unresolved choice between role-aware dicts and the preformatted `List[str]` input that reward pipelines commonly use."
+    }
+  ],
+  "overall_summary": "Satisfied 3 of 14 rubric criteria.",
+  "notes": ""
+}

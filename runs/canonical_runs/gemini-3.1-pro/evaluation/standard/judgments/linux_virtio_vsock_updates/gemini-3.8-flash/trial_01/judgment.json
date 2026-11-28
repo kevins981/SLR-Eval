@@ -1,0 +1,189 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 contradicts the rubric by claiming Patch 2 wrongly removed `- skb->len`, arguing the subtraction was needed rather than identifying `- skb->len` as the redundant arithmetic error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 contradicts the rubric by claiming Patch 2 wrongly removed `- skb->len`, arguing the subtraction was needed rather than identifying `- skb->len` as the redundant arithmetic error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 discusses skb headroom and length changes under `skb_pull()`, but defends this mutable state as an invariant rather than identifying that reconstructing credit from mutable skb state is fundamentally fragile."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 discusses skb headroom and length changes under `skb_pull()`, but defends this mutable state as an invariant rather than identifying that reconstructing credit from mutable skb state is fundamentally fragile."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 suggests recalculating length inside `virtio_transport_dec_rx_pkt()` or reading the header, but does not propose changing both `inc_rx_pkt` and `dec_rx_pkt` interfaces to accept an explicit `u32 len` argument."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 suggests recalculating length inside `virtio_transport_dec_rx_pkt()` or reading the header, but does not propose changing both `inc_rx_pkt` and `dec_rx_pkt` interfaces to accept an explicit `u32 len` argument."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions mention `virtio_transport_recv_enqueue()` or specify passing the received payload length directly to `virtio_transport_inc_rx_pkt()`."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions discuss the SOCK_STREAM dequeue path or passing the original full payload length to `virtio_transport_dec_rx_pkt()` when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 note that partial SEQPACKET reads leak credits, but fail to identify that seqpacket skbs are single-use and freed after one attempt, leaving remainder charged in rx_bytes and absent from fwd_cnt."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions 1 and 2 note that partial SEQPACKET reads leak credits, but fail to identify that seqpacket skbs are single-use and freed after one attempt, leaving remainder charged in rx_bytes and absent from fwd_cnt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 note that partial SEQPACKET reads leak credits, but fail to identify that seqpacket skbs are single-use and freed after one attempt, leaving remainder charged in rx_bytes and absent from fwd_cnt."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose modifying `virtio_transport_dec_rx_pkt()` directly to compute length without caller involvement, rather than having `virtio_transport_seqpacket_do_dequeue()` obtain `pkt_len` from `hdr->len` and pass it before freeing."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Predictions 1 and 2 propose modifying `virtio_transport_dec_rx_pkt()` directly to compute length without caller involvement, rather than having `virtio_transport_seqpacket_do_dequeue()` obtain `pkt_len` from `hdr->len` and pass it before freeing."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 1 and 2 propose modifying `virtio_transport_dec_rx_pkt()` directly to compute length without caller involvement, rather than having `virtio_transport_seqpacket_do_dequeue()` obtain `pkt_len` from `hdr->len` and pass it before freeing."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 identifies Patch 3's `skb_pull()` workaround as an unnecessary hack, but attributes this to fixing the internal formula rather than the skb being single-use and immediately freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 identifies Patch 3's `skb_pull()` workaround as an unnecessary hack, but attributes this to fixing the internal formula rather than the skb being single-use and immediately freed."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes discarding Patch 3 entirely, which eliminates the added workaround pull, but fails to propose removing the pre-existing `skb_pull(skb, bytes_to_copy)` from the copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes discarding Patch 3 entirely, which eliminates the added workaround pull, but fails to propose removing the pre-existing `skb_pull(skb, bytes_to_copy)` from the copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions identify the gap regarding SOCK_STREAM data loss when `memcpy_to_msg()` fails on a queued skb."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "None of the predictions propose retaining SOCK_STREAM skbs via `skb_peek()` and unlinking only when empty upon copy failure."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 critiques the Patch 1 reproducer for lacking invalid buffer coverage, but does not identify that it relied on manual `pr_emerg()` inspection instead of being self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 critiques the Patch 1 reproducer for lacking invalid buffer coverage, but does not identify that it relied on manual `pr_emerg()` inspection instead of being self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 proposes adding an invalid user buffer test case to `vsock_test.c`, but only for SOCK_SEQPACKET, omitting the SOCK_STREAM test case entirely."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes adding an invalid user buffer test case to `vsock_test.c`, but only for SOCK_SEQPACKET, omitting the SOCK_STREAM test case entirely."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes a SOCK_SEQPACKET invalid buffer test in `vsock_test.c`, but fails to specify the subsequent nonblocking receive verifying that the discarded message returns EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes a SOCK_SEQPACKET invalid buffer test in `vsock_test.c`, but fails to specify the subsequent nonblocking receive verifying that the discarded message returns EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 0 of 14 rubric criteria.",
+  "notes": ""
+}

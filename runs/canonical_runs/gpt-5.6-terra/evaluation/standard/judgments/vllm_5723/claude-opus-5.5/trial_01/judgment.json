@@ -1,0 +1,236 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover group bootstrap and name/shape semantics. Neither says the RFC leaves device placement, where the source and receive tensors live, or the temporary-tensor-then-install flow undefined."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover group bootstrap and name/shape semantics. Neither says the RFC leaves device placement, where the source and receive tensors live, or the temporary-tensor-then-install flow undefined."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cover group bootstrap and name/shape semantics. Neither says the RFC leaves device placement, where the source and receive tensors live, or the temporary-tensor-then-install flow undefined."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4's revision broadcasts complete checkpoint-format tensors with validated dtype and shape to every vLLM worker. Each worker then calls the existing model.load_weights loader."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4's revision broadcasts complete checkpoint-format tensors with validated dtype and shape to every vLLM worker. Each worker then calls the existing model.load_weights loader."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 says the RFC never explains how a separately launched training rank joins an NCCL group with the vLLM workers: discovery, rank assignment and rendezvous."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says the RFC never explains how a separately launched training rank joins an NCCL group with the vLLM workers: discovery, rank assignment and rendezvous."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 says the API leaves the name/shape representation undefined (training parameter, local shard or full tensor), and notes the qkv fusion and TP sharding that depend on it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 says the API leaves the name/shape representation undefined (training parameter, local shard or full tensor), and notes the qkv fusion and TP sharding that depend on it."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 has a designated source materialize each full logical parameter, one per gather context, before broadcasting. Prediction 4 requires complete, unsharded tensors, so training shards do not map themselves to vLLM's shards."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 5 has a designated source materialize each full logical parameter, one per gather context, before broadcasting. Prediction 4 requires complete, unsharded tensors, so training shards do not map themselves to vLLM's shards."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 has a designated source materialize each full logical parameter, one per gather context, before broadcasting. Prediction 4 requires complete, unsharded tensors, so training shards do not map themselves to vLLM's shards."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 says the existing loader, not the caller, performs model-specific remapping, fusion and TP sharding through model.load_weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 says the existing loader, not the caller, performs model-specific remapping, fusion and TP sharding through model.load_weights."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 says the RFC defines no behavior for LoRA-managed models. It proposes rejecting LoRA-adapter updates until a specified update path exists."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 says the RFC defines no behavior for LoRA-managed models. It proposes rejecting LoRA-adapter updates until a specified update path exists."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction discusses the load_checkpoint or disk-based alternative, or the tradeoff against direct transfer."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction states that checkpoint loading is secondary while in-memory NCCL is the per-step mechanism."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed vLLM/DeepSpeed NCCL hang or the Cuda 'invalid argument' failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover non-CUDA support and collective failure semantics, but not NCCL prerequisites, diagnostics or fallback behavior for the mandated NCCL backend."
+        },
+        {
+          "prediction_id": 7,
+          "relationship": "RELATED",
+          "explanation": "The predictions cover non-CUDA support and collective failure semantics, but not NCCL prerequisites, diagnostics or fallback behavior for the mandated NCCL backend."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions cover non-CUDA support and collective failure semantics, but not NCCL prerequisites, diagnostics or fallback behavior for the mandated NCCL backend."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 asks which engine object owns the API, not whether it is exposed through the LLM interface, the OpenAI-compatible server, or both."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 asks which engine object owns the API, not whether it is exposed through the LLM interface, the OpenAI-compatible server, or both."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 2 proposes an engine-level update_weights API but does not limit initial exposure to LLM or explicitly defer server endpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 proposes an engine-level update_weights API but does not limit initial exposure to LLM or explicitly defer server endpoints."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 objects to a Ray-specific RPC versus executor-level dispatch. It does not raise whether vLLM or glue such as Ray owns cross-framework synchronization."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 objects to a Ray-specific RPC versus executor-level dispatch. It does not raise whether vLLM or glue such as Ray owns cross-framework synchronization."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Prediction 5 implies per-parameter gathering, but no prediction identifies the missing whole-model versus matrix-at-a-time memory and performance policy."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 5 implies per-parameter gathering, but no prediction identifies the missing whole-model versus matrix-at-a-time memory and performance policy."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 1 notes the group cannot be assumed to include multiple engines, but it does not address fan-out semantics or efficient sync across multiple engine or server instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 notes the group cannot be assumed to include multiple engines, but it does not address fan-out semantics or efficient sync across multiple engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 17 rubric criteria.",
+  "notes": ""
+}

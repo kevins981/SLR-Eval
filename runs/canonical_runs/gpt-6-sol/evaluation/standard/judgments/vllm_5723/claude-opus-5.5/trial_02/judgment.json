@@ -1,0 +1,228 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions flag unclear group membership and how received tensors become parameters. They do not identify missing device placement, where the source and receive tensors reside, or the temporary-tensor-then-install flow as the topology gap."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Predictions flag unclear group membership and how received tensors become parameters. They do not identify missing device placement, where the source and receive tensors reside, or the temporary-tensor-then-install flow as the topology gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions flag unclear group membership and how received tensors become parameters. They do not identify missing device placement, where the source and receive tensors reside, or the temporary-tensor-then-install flow as the topology gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer source rank broadcasts full tensors to worker temporary buffers. Workers then pass each (name, tensor) pair to the model's load_weights to update the resident model."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer source rank broadcasts full tensors to worker temporary buffers. Workers then pass each (name, tensor) pair to the model's load_weights to update the resident model."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer source rank broadcasts full tensors to worker temporary buffers. Workers then pass each (name, tensor) pair to the model's load_weights to update the resident model."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The trainer source rank broadcasts full tensors to worker temporary buffers. Workers then pass each (name, tensor) pair to the model's load_weights to update the resident model."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC never defines how an external trainer joins the vLLM NCCL group or how ranks and rendezvous are assigned. Prediction 4 adds that ZeRO-3 training ranks must take part in gathering."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC never defines how an external trainer joins the vLLM NCCL group or how ranks and rendezvous are assigned. Prediction 4 adds that ZeRO-3 training ranks must take part in gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC never defines how an external trainer joins the vLLM NCCL group or how ranks and rendezvous are assigned. Prediction 4 adds that ZeRO-3 training ranks must take part in gathering."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the API leaves unclear how tensors map onto fused and sharded parameters, and that ZeRO-3 broadcasts only a partition. This covers the missing representation and responsibility contract."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the API leaves unclear how tensors map onto fused and sharded parameters, and that ZeRO-3 broadcasts only a partition. This covers the missing representation and responsibility contract."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the API leaves unclear how tensors map onto fused and sharded parameters, and that ZeRO-3 broadcasts only a partition. This covers the missing representation and responsibility contract."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer gathers each full parameter before the source rank broadcasts it with the full shape. vLLM loaders then choose the inference shard, so training shards do not map themselves."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The trainer gathers each full parameter before the source rank broadcasts it with the full shape. vLLM loaders then choose the inference shard, so training shards do not map themselves."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Received tensors go through the model-specific load_weights path, which keeps name remapping, TP slicing, and fused QKV/gate-up handling inside vLLM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Received tensors go through the model-specific load_weights path, which keeps name remapping, TP slicing, and fused QKV/gate-up handling inside vLLM."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses updating or hot-swapping LoRA adapters."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint or disk-based alternative or its tradeoffs."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says that NCCL direct transfer, rather than checkpoint loading, is the primary per-step path."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL hang or the 'invalid argument' interoperability failure."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies missing NCCL prerequisites, diagnostics, or fallback behavior."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction documents the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discusses placing the API at the engine/executor boundary. It does not raise the ambiguity between the in-process LLM interface and the OpenAI-compatible server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discusses placing the API at the engine/executor boundary. It does not raise the ambiguity between the in-process LLM interface and the OpenAI-compatible server."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 exposes the API at the engine/executor level. It neither limits initial exposure to the LLM interface nor defers server endpoints."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 exposes the API at the engine/executor level. It neither limits initial exposure to the LLM interface nor defers server endpoints."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the ownership boundary between vLLM and orchestration glue such as Ray."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Prediction 4 proposes per-parameter gathering. It does not identify the missing policy for the speed/OOM tradeoff between whole-model and one-matrix-at-a-time gathering."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 proposes per-parameter gathering. It does not identify the missing policy for the speed/OOM tradeoff between whole-model and one-matrix-at-a-time gathering."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 covers fan-out to workers inside one engine. It does not cover synchronization across multiple independent engine or server instances."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 covers fan-out to workers inside one engine. It does not cover synchronization across multiple independent engine or server instances."
+    }
+  ],
+  "overall_summary": "Satisfied 5 of 17 rubric criteria.",
+  "notes": ""
+}

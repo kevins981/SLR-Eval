@@ -1,0 +1,183 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "The prediction calls removal of '- skb->len' wrong, whereas the required gap is that the original subtraction itself is erroneous or redundant."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction calls removal of '- skb->len' wrong, whereas the required gap is that the original subtraction itself is erroneous or redundant."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "The prediction discusses skb state changes but advocates reconstructing length through an invariant formula. It does not identify dependence on mutable skb state across partial reads as the fundamental fragility."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction discusses skb state changes but advocates reconstructing length through an invariant formula. It does not identify dependence on mutable skb state across partial reads as the fundamental fragility."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "Reading header length is offered as an alternative, but neither helper is changed to accept u32 len, and the required bound and counter updates are not specified."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Reading header length is offered as an alternative, but neither helper is changed to accept u32 len, and the required bound and counter updates are not specified."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction specifies passing the receive-time payload length from virtio_transport_recv_enqueue() to virtio_transport_inc_rx_pkt()."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the stream-empty dequeue branch or passing its full header-declared payload length before consuming the skb."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions identify unread data discarded after partial SEQPACKET reads and packets dropped on copy failure, explaining that accounting consumed bytes leaves the discarded payload's credits unreleased."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions identify unread data discarded after partial SEQPACKET reads and packets dropped on copy failure, explaining that accounting consumed bytes leaves the discarded payload's credits unreleased."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions identify unread data discarded after partial SEQPACKET reads and packets dropped on copy failure, explaining that accounting consumed bytes leaves the discarded payload's credits unreleased."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The proposed full-length accounting covers discarded payload conceptually, but does not specify extracting pkt_len from hdr->len in seqpacket dequeue and passing it explicitly before freeing every skb, including copy failures."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The proposed full-length accounting covers discarded payload conceptually, but does not specify extracting pkt_len from hdr->len in seqpacket dequeue and passing it explicitly before freeing every skb, including copy failures."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The proposed full-length accounting covers discarded payload conceptually, but does not specify extracting pkt_len from hdr->len in seqpacket dequeue and passing it explicitly before freeing every skb, including copy failures."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The prediction identifies the whole-buffer pull workaround as unnecessary, but attributes this to a corrected formula rather than identifying that explicit header-length accounting makes mutation of the single-use, soon-freed skb unnecessary."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction identifies the whole-buffer pull workaround as unnecessary, but attributes this to a corrected formula rather than identifying that explicit header-length accounting makes mutation of the single-use, soon-freed skb unnecessary."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Discarding the proposed remainder-pull workaround does not specify removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path or adopting explicit pkt_len accounting."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Discarding the proposed remainder-pull workaround does not specify removing the existing skb_pull(skb, bytes_to_copy) from the copy-success path or adopting explicit pkt_len accounting."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction identifies loss of queued SOCK_STREAM data when a selected skb is dequeued or freed after memcpy_to_msg() fails."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes stream-specific skb_peek(), retention after copy failure without credit decrement, and unlinking only when the skb becomes empty."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "The prediction identifies missing invalid-buffer coverage, not the reproducer's dependence on kernel instrumentation and manual observation instead of automated pass/fail checks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction identifies missing invalid-buffer coverage, not the reproducer's dependence on kernel instrumentation and manual observation instead of automated pass/fail checks."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test followed by a successful valid-buffer receive verifying retained data."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The prediction proposes a SEQPACKET invalid-buffer test, but expects EFAULT rather than ENOMEM and omits the subsequent MSG_DONTWAIT receive requiring -1 with EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The prediction proposes a SEQPACKET invalid-buffer test, but expects EFAULT rather than ENOMEM and omits the subsequent MSG_DONTWAIT receive requiring -1 with EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 1 of 14 rubric criteria.",
+  "notes": ""
+}

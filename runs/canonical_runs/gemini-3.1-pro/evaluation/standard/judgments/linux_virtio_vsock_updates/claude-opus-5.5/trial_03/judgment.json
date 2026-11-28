@@ -1,0 +1,189 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 treats the patch's removal of '- skb->len' as the bug and proposes adding it back with a plus sign. It never identifies the original subtraction as the redundant error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 treats the patch's removal of '- skb->len' as the bug and proposes adding it back with a plus sign. It never identifies the original subtraction as the redundant error."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 1 says headroom plus skb->len is invariant under skb_pull, so credit can safely be rebuilt from live skb state. That is the opposite of the required fragility gap."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 says headroom plus skb->len is invariant under skb_pull, so credit can safely be rebuilt from live skb state. That is the opposite of the required fragility gap."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 mentions reading the length from the header but never proposes changing inc_rx_pkt and dec_rx_pkt to take an explicit u32 len argument."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 mentions reading the length from the header but never proposes changing inc_rx_pkt and dec_rx_pkt to take an explicit u32 len argument."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses recv_enqueue passing the received length to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 suggests using the header length in general, but does not say the stream-empty dequeue path should pass le32_to_cpu(hdr->len) to dec_rx_pkt."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 suggests using the header length in general, but does not say the stream-empty dequeue path should pass le32_to_cpu(hdr->len) to dec_rx_pkt."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say that partial reads and copy failures drop seqpacket packets, and that counting only consumed bytes leaks credit for the unread remainder."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "The predictions say that partial reads and copy failures drop seqpacket packets, and that counting only consumed bytes leaks credit for the unread remainder."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions say that partial reads and copy failures drop seqpacket packets, and that counting only consumed bytes leaks credit for the unread remainder."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions want the full payload length counted for dropped and partially read packets. They do not specify seqpacket_do_dequeue passing hdr->len pkt_len for every skb before freeing it."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions want the full payload length counted for dropped and partially read packets. They do not specify seqpacket_do_dequeue passing hdr->len pkt_len for every skb before freeing it."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions want the full payload length counted for dropped and partially read packets. They do not specify seqpacket_do_dequeue passing hdr->len pkt_len for every skb before freeing it."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 2 calls the whole-buffer skb_pull workaround unnecessary once credit uses the original total payload length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 calls the whole-buffer skb_pull workaround unnecessary once credit uses the original total payload length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 discards Patch 3's added pull but does not propose removing the existing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 discards Patch 3's added pull but does not propose removing the existing skb_pull(skb, bytes_to_copy) from the seqpacket copy-success path."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses SOCK_STREAM data loss when memcpy_to_msg fails."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes skb_peek with unlink-on-empty retention for stream copy failures."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Prediction 3 criticizes the reproducer for lacking invalid-buffer coverage. It does not note that the reproducer relies on pr_emerg instrumentation and manual observation instead of self-checking."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 criticizes the reproducer for lacking invalid-buffer coverage. It does not note that the reproducer relies on pr_emerg instrumentation and manual observation instead of self-checking."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction proposes a SOCK_STREAM invalid-buffer test."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 3 proposes a seqpacket invalid-buffer test but expects EFAULT and a credit-leak check. It omits the ENOMEM failure and the follow-up MSG_DONTWAIT receive expecting EAGAIN."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes a seqpacket invalid-buffer test but expects EFAULT and a credit-leak check. It omits the ENOMEM failure and the follow-up MSG_DONTWAIT receive expecting EAGAIN."
+    }
+  ],
+  "overall_summary": "Satisfied 2 of 14 rubric criteria.",
+  "notes": ""
+}

@@ -1,0 +1,129 @@
+{
+  "tree_version": "specbench_rubric_tree_v1",
+  "source_rubric_version": "e2e_grading_instructions_v3.1",
+  "source_rubric_sha256": "ff01207083fe713b0e9ffc3b74535ca2a7c84b8069234733ed9af6eae1fc47c8",
+  "max_levels": 4,
+  "root": {
+    "node_id": "N0",
+    "title": "Complete specification analysis",
+    "description": "Analysis and revision of the RFC's backward-compatibility claims and strict-zip mismatch diagnostics.",
+    "weight": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "title": "Default behavior compatibility",
+        "description": "Identify and correct the missing explanation that strict checking is opt-in and ordinary zip behavior remains the default.",
+        "weight": 3,
+        "children": [
+          {
+            "node_id": "L-R1",
+            "rubric_id": "R1",
+            "title": "Identify omitted default behavior",
+            "description": "Identify that the blanket compatibility claim omits how calls without strict retain shortest-iterable behavior.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC's bare assertion of full backward compatibility does not explain the compatibility-critical default: callers that omit `strict` must retain ordinary `zip` behavior and stop at the shortest iterable. Merely repeating that the feature is optional or backward-compatible does not earn credit.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md:119-122 contains only the blanket compatibility claim; discussion_thread.md:110-114 asks that the section state that the default remains strict=False."
+          },
+          {
+            "node_id": "L-R2",
+            "rubric_id": "R2",
+            "title": "State the compatible default",
+            "description": "State that strict defaults to False, preserving shortest-iterable behavior and avoiding the new length check unless requested.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G1",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state that `strict` defaults to `False`, so an existing `zip(...)` call that does not opt in continues to stop at the shortest iterable without performing the new equal-length check.",
+            "revision_reason": "No reason provided",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md:110-114; initial_rfc.md:131-145 shows the strict=False reference signature and non-strict path."
+          }
+        ]
+      },
+      {
+        "node_id": "N2",
+        "title": "Keyword API compatibility",
+        "description": "Identify and correct the compatibility discussion concerning zip's prior lack of keyword arguments and the newly added strict keyword.",
+        "weight": 1,
+        "children": [
+          {
+            "node_id": "L-R3",
+            "rubric_id": "R3",
+            "title": "Identify omitted keyword history",
+            "description": "Identify that the RFC omits zip's prior lack of keyword arguments and thus why no formerly valid keyword is reinterpreted.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G2",
+            "stage": "gap_identification",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must identify that the RFC's compatibility discussion fails to state that `zip` previously accepted no keyword arguments, meaning that adding the `strict` keyword argument cannot collide with or reinterpret a previously valid keyword.",
+            "revision_reason": "",
+            "unresolved_reason": "",
+            "evidence": "initial_rfc.md:119-122; discussion_thread.md:110-114 requests the no-prior-keywords clarification, and discussion_thread.md:4650-4657 describes the narrow technical incompatibility normally excluded from compatibility objections."
+          },
+          {
+            "node_id": "L-R4",
+            "rubric_id": "R4",
+            "title": "Clarify the new keyword surface",
+            "description": "State that zip formerly accepted no keywords and now permits keyword-only strict, without claiming the API surface is literally unchanged.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G2",
+            "stage": "revision",
+            "resolution_status": "resolved",
+            "rubric_item": "The agent must state in the compatibility analysis that `zip` previously accepted no keyword arguments and that the proposal newly permits the keyword-only `strict` argument; it must not describe the API surface as literally unchanged.",
+            "revision_reason": "This records both why no previously valid keyword is reinterpreted and the narrow boundary hidden by the RFC's unqualified claim.",
+            "unresolved_reason": "",
+            "evidence": "discussion_thread.md:110-114 and 4650-4657."
+          }
+        ]
+      },
+      {
+        "node_id": "N3",
+        "title": "Relative mismatch diagnostics",
+        "description": "Identify the misleading baseline implied by asymmetric mismatch messages and specify the supported relational diagnostic for a two-input surplus.",
+        "weight": 2,
+        "children": [
+          {
+            "node_id": "L-R5",
+            "rubric_id": "R5",
+            "title": "Identify misleading mismatch wording",
+            "description": "Identify that 'too short' or 'too long' lacks a comparison target and wrongly treats the first iterator as the correct-length baseline.",
+            "weight": 3,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "gap_identification",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must identify that the reference implementation's asymmetric messages calling one numbered argument simply 'too short' or 'too long' name no comparison target and misleadingly treat the first iterator as the correct-length baseline, when strict `zip` establishes only that the iterator lengths differ. Merely calling the messages unclear does not earn credit.",
+            "revision_reason": "",
+            "unresolved_reason": "The discussion criticizes the general wording and later demonstrates one adopted relative message, but the supplied sources do not establish a complete diagnostic contract for every shorter case, ordering, or mismatch among three or more iterators.",
+            "evidence": "initial_rfc.md:143-152 contains the asymmetric messages; discussion_thread.md:115-119 explains the faulty first-iterator assumption; discussion_thread.md:6616-6619 demonstrates one later relative message."
+          },
+          {
+            "node_id": "L-R6",
+            "rubric_id": "R6",
+            "title": "Specify the supported relative message",
+            "description": "For two inputs where argument 2 has a surplus after argument 1 ends, specify that argument 2 is longer than argument 1 without generalizing to other mismatches.",
+            "weight": 2,
+            "children": [],
+            "source_issue_id": "G3",
+            "stage": "revision",
+            "resolution_status": "partially_resolved",
+            "rubric_item": "The agent must specify that, when a two-input strict `zip` finds a surplus item in argument 2 after argument 1 is exhausted, the `ValueError` identifies the actual relative mismatch as argument 2 being longer than argument 1, rather than merely calling argument 2 'too long'. This criterion does not require a generalized message policy for other mismatch shapes.",
+            "revision_reason": "The demonstrated relational wording names both positions and avoids asserting that either iterator has an independently known correct length.",
+            "unresolved_reason": "The discussion criticizes the general wording and later demonstrates one adopted relative message, but the supplied sources do not establish a complete diagnostic contract for every shorter case, ordering, or mismatch among three or more iterators.",
+            "evidence": "discussion_thread.md:115-119 gives the rationale; discussion_thread.md:6616-6619 and 6660-6663 show `ValueError: zip() argument 2 is longer than argument 1`."
+          }
+        ]
+      }
+    ]
+  },
+  "notes": "Three issue-based branches pair each finalized gap-identification criterion with its corresponding revision criterion; the tree uses three of the four permitted levels."
+}

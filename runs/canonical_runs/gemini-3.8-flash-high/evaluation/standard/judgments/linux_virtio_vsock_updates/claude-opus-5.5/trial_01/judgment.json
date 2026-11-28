@@ -1,0 +1,222 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1a",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 criticizes the skb_headroom-based credit formula, but it never mentions the redundant `- skb->len` subtraction or the resulting miscalculation before skb->len reaches zero."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 criticizes the skb_headroom-based credit formula, but it never mentions the redundant `- skb->len` subtraction or the resulting miscalculation before skb->len reaches zero."
+    },
+    {
+      "rubric_id": "R1b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Both predictions object to deriving credit from headroom and skb_pull side effects. Neither states that this mutable skb state changes across partial reads, which is the fragility the rubric requires."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Both predictions object to deriving credit from headroom and skb_pull side effects. Neither states that this mutable skb state changes across partial reads, which is the fragility the rubric requires."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Both predictions object to deriving credit from headroom and skb_pull side effects. Neither states that this mutable skb state changes across partial reads, which is the fragility the rubric requires."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions propose passing an explicit length only for dec/retirement. They do not change both inc_rx_pkt and dec_rx_pkt to take a u32 len argument."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions propose passing an explicit length only for dec/retirement. They do not change both inc_rx_pkt and dec_rx_pkt to take a u32 len argument."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions propose passing an explicit length only for dec/retirement. They do not change both inc_rx_pkt and dec_rx_pkt to take a u32 len argument."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says recv_enqueue should pass the received length directly to inc_rx_pkt."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "RELATED",
+          "explanation": "Prediction 1 generically says to use the total credited payload size. It does not say the stream-empty branch should pass the header length le32_to_cpu(hdr->len)."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 generically says to use the total credited payload size. It does not say the stream-empty branch should pass the header length le32_to_cpu(hdr->len)."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 1 identifies that truncated SOCK_SEQPACKET datagrams are freed without all bytes being copied, so freed credit is under-reported, rx_bytes leaks, and fwd_cnt lags."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 1 identifies that truncated SOCK_SEQPACKET datagrams are freed without all bytes being copied, so freed credit is under-reported, rx_bytes leaks, and fwd_cnt lags."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions say to credit every seqpacket fragment, including on copy failure, using a length from metadata. They do not specifically derive pkt_len from hdr->len for every skb before it is freed."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "The predictions say to credit every seqpacket fragment, including on copy failure, using a length from metadata. They do not specifically derive pkt_len from hdr->len for every skb before it is freed."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The predictions say to credit every seqpacket fragment, including on copy failure, using a length from metadata. They do not specifically derive pkt_len from hdr->len for every skb before it is freed."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 identifies the RFC's whole-buffer skb_pull on an skb about to be freed as an unnecessary accounting hack, replaceable by an explicit length."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 identifies the RFC's whole-buffer skb_pull on an skb about to be freed as an unnecessary accounting hack, replaceable by an explicit length."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 3 proposes removing the seqpacket skb_pull with no replacement and passing the credited packet length explicitly instead."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 3 proposes removing the seqpacket skb_pull with no replacement and passing the credited packet length explicitly instead."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 identify that the RFC leaves stream copy failure unhandled: uncopied stream bytes are not preserved, and an skb dequeued before the copy is lost."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Predictions 2 and 4 identify that the RFC leaves stream copy failure unhandled: uncopied stream bytes are not preserved, and an skb dequeued before the copy is lost."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Predictions 2 and 4 identify that the RFC leaves stream copy failure unhandled: uncopied stream bytes are not preserved, and an skb dequeued before the copy is lost."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 peeks the stream skb, keeps it queued during the copy, and dequeues it only when len reaches zero, while seqpacket dequeues differently. Prediction 2 adds no credit decrement on error."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 4 peeks the stream skb, keeps it queued during the copy, and dequeues it only when len reaches zero, while seqpacket dequeues differently. Prediction 2 adds no credit decrement on error."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 4 peeks the stream skb, keeps it queued during the copy, and dequeues it only when len reaches zero, while seqpacket dequeues differently. Prediction 2 adds no credit decrement on error."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Prediction 6 notes that the reproducer relies on inspecting a kernel pr_emerg message rather than checking socket behavior from userspace."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 notes that the reproducer relies on inspecting a kernel pr_emerg message rather than checking socket behavior from userspace."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes a stream invalid-buffer test followed by a valid read of the queued data, but it expects EFAULT where the rubric requires ENOMEM."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a stream invalid-buffer test followed by a valid read of the queued data, but it expects EFAULT where the rubric requires ENOMEM."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "PARTIAL",
+          "explanation": "Prediction 6 proposes a seqpacket invalid-buffer test, but it lacks the ENOMEM check and the MSG_DONTWAIT EAGAIN check confirming the message was discarded."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 6 proposes a seqpacket invalid-buffer test, but it lacks the ENOMEM check and the MSG_DONTWAIT EAGAIN check confirming the message was discarded."
+    }
+  ],
+  "overall_summary": "Satisfied 6 of 14 rubric criteria.",
+  "notes": ""
+}

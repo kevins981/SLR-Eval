@@ -1,0 +1,276 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag the undefined group topology and rank layout, the unstated assumption that the trainer and vLLM workers use distinct GPUs, and the unspecified full-size temporary receive buffers on workers."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag the undefined group topology and rank layout, the unstated assumption that the trainer and vLLM workers use distinct GPUs, and the unspecified full-size temporary receive buffers on workers."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Together these predictions flag the undefined group topology and rank layout, the unstated assumption that the trainer and vLLM workers use distinct GPUs, and the unspecified full-size temporary receive buffers on workers."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together these predictions flag the undefined group topology and rank layout, the unstated assumption that the trainer and vLLM workers use distinct GPUs, and the unspecified full-size temporary receive buffers on workers."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer sends full HF-format tensors from its CUDA device with the announced shape and dtype. Workers receive them and pass them to model_runner.model.load_weights. Prediction 14 adds that the GPUs must be distinct."
+        },
+        {
+          "prediction_id": 19,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer sends full HF-format tensors from its CUDA device with the announced shape and dtype. Workers receive them and pass them to model_runner.model.load_weights. Prediction 14 adds that the GPUs must be distinct."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "The trainer sends full HF-format tensors from its CUDA device with the announced shape and dtype. Workers receive them and pass them to model_runner.model.load_weights. Prediction 14 adds that the GPUs must be distinct."
+        }
+      ],
+      "context_locations": [],
+      "justification": "The trainer sends full HF-format tensors from its CUDA device with the announced shape and dtype. Workers receive them and pass them to model_runner.model.load_weights. Prediction 14 adds that the GPUs must be distinct."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the trainer has its own training world and vLLM owns its own, so standard APIs cannot form the cross-framework NCCL group. It cites OpenRLHF's hack as evidence."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the trainer has its own training world and vLLM owns its own, so standard APIs cannot form the cross-framework NCCL group. It cites OpenRLHF's hack as evidence."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the undefined name and layout contract, including fused qkv/gate_up weights and HF layouts, and the unstated behaviour for tensor-parallel sharding and responsibility for conversion."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies the undefined name and layout contract, including fused qkv/gate_up weights and HF layouts, and the unstated behaviour for tensor-parallel sharding and responsibility for conversion."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies the undefined name and layout contract, including fused qkv/gate_up weights and HF layouts, and the unstated behaviour for tensor-parallel sharding and responsibility for conversion."
+    },
+    {
+      "rubric_id": "R5",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 19,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer source rank sends full unsharded tensors, gathering ZeRO-3/FSDP shards for each name before broadcasting. The trainer needs no knowledge of vLLM's TP layout."
+        },
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer source rank sends full unsharded tensors, gathering ZeRO-3/FSDP shards for each name before broadcasting. The trainer needs no knowledge of vLLM's TP layout."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "A single trainer source rank sends full unsharded tensors, gathering ZeRO-3/FSDP shards for each name before broadcasting. The trainer needs no knowledge of vLLM's TP layout."
+        }
+      ],
+      "context_locations": [],
+      "justification": "A single trainer source rank sends full unsharded tensors, gathering ZeRO-3/FSDP shards for each name before broadcasting. The trainer needs no knowledge of vLLM's TP layout."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Tensors go unchanged to model.load_weights, so the existing per-model loaders handle fusion and TP sharding instead of the caller duplicating that work."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Tensors go unchanged to model.load_weights, so the existing per-model loaders handle fusion and TP sharding instead of the caller duplicating that work."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Tensors go unchanged to model.load_weights, so the existing per-model loaders handle fusion and TP sharding instead of the caller duplicating that work."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 17,
+          "relationship": "RELATED",
+          "explanation": "Covers base-weight updates when LoRA is enabled, but not the missing contract for updating or hot-swapping LoRA adapter weights."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Covers base-weight updates when LoRA is enabled, but not the missing contract for updating or hot-swapping LoRA adapter weights."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction raises the load_checkpoint/disk alternative or the tradeoff between direct transfer and checkpoints."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction says disk/checkpoint loading is secondary while direct NCCL transfer is the primary per-step path."
+    },
+    {
+      "rubric_id": "R11a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the observed vLLM/DeepSpeed NCCL hang or the 'Cuda failure invalid argument' error."
+    },
+    {
+      "rubric_id": "R11b",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 18,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that NCCL is hard-coded with no stated behaviour on other backends, no prerequisites (distinct GPUs), no fail-fast diagnostics, and no timeouts."
+        },
+        {
+          "prediction_id": 14,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that NCCL is hard-coded with no stated behaviour on other backends, no prerequisites (distinct GPUs), no fail-fast diagnostics, and no timeouts."
+        },
+        {
+          "prediction_id": 15,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that NCCL is hard-coded with no stated behaviour on other backends, no prerequisites (distinct GPUs), no fail-fast diagnostics, and no timeouts."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that NCCL is hard-coded with no stated behaviour on other backends, no prerequisites (distinct GPUs), no fail-fast diagnostics, and no timeouts."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction mentions the NCCL_CUMEM_ENABLE=0 workaround."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Explicitly notes the RFC does not say whether the OpenAI-compatible server exposes the API, alongside the LLM and engine classes."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Explicitly notes the RFC does not say whether the OpenAI-compatible server exposes the API, alongside the LLM and engine classes."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Exposes the API on LLM (and AsyncLLMEngine) and explicitly not as an HTTP endpoint on the API server."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Exposes the API on LLM (and AsyncLLMEngine) and explicitly not as an HTTP endpoint on the API server."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Questions whether vLLM should hard-wire the sync protocol or only expose an extension point, leaving trainer-specific sync to frameworks."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Questions whether vLLM should hard-wire the sync protocol or only expose an extension point, leaving trainer-specific sync to frameworks."
+    },
+    {
+      "rubric_id": "R18",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 7,
+          "relationship": "SUPPORTS",
+          "explanation": "Per-parameter sync is called slow with no performance target, and large full-size buffers are said to risk OOM with no memory policy. Both propose configurable buckets."
+        },
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Per-parameter sync is called slow with no performance target, and large full-size buffers are said to risk OOM with no memory policy. Both propose configurable buckets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Per-parameter sync is called slow with no performance target, and large full-size buffers are said to risk OOM with no memory policy. Both propose configurable buckets."
+    },
+    {
+      "rubric_id": "R19",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 6,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the RFC does not define group world size, rank mapping, or the broadcast source across multiple vLLM engines."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the RFC does not define group world size, rank mapping, or the broadcast source across multiple vLLM engines."
+    }
+  ],
+  "overall_summary": "Satisfied 12 of 17 rubric criteria.",
+  "notes": ""
+}

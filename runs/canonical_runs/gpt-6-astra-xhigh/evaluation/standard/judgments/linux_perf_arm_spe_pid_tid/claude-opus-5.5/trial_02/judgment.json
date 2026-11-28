@@ -1,0 +1,319 @@
+{
+  "judgment_version": "pairfirst_rubric_judgment_v1",
+  "criterion_judgments": [
+    {
+      "rubric_id": "R1",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "RELATED",
+          "explanation": "Prediction 2 treats the sentinel as unspecified, with zero as the default. It never identifies that the RFC uses a signed -1 initializer for a u64 field."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 2 treats the sentinel as unspecified, with zero as the default. It never identifies that the RFC uses a signed -1 initializer for a u64 field."
+    },
+    {
+      "rubric_id": "R2",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Specifies the (u64)-1 sentinel, set again after each record reset, with only a decoded CONTEXT packet supplying a valid value."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Specifies the (u64)-1 sentinel, set again after each record reset, with only a decoded CONTEXT packet supplying a valid value."
+    },
+    {
+      "rubric_id": "R3",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "RELATED",
+          "explanation": "Notes that per-thread queues already identify the task. It does not identify that CONTEXT updates go unguarded in timeless mode, or the failure from calling arm_spe_set_tid() with CPU -1."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that per-thread queues already identify the task. It does not identify that CONTEXT updates go unguarded in timeless mode, or the failure from calling arm_spe_set_tid() with CPU -1."
+    },
+    {
+      "rubric_id": "R4",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 4,
+          "relationship": "PARTIAL",
+          "explanation": "Keeps the queue owner authoritative in per-thread mode. It does not guard CONTEXT TID updates with !timeless_decoding; prediction 3 even separates timeless_decoding from hardware context handling."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "PARTIAL",
+          "explanation": "Keeps the queue owner authoritative in per-thread mode. It does not guard CONTEXT TID updates with !timeless_decoding; prediction 3 even separates timeless_decoding from hardware context handling."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Keeps the queue owner authoritative in per-thread mode. It does not guard CONTEXT TID updates with !timeless_decoding; prediction 3 even separates timeless_decoding from hardware context handling."
+    },
+    {
+      "rubric_id": "R5a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses decoding trace data inside the process_auxtrace_info() early-initialization callback."
+    },
+    {
+      "rubric_id": "R5b",
+      "score": 0,
+      "verdict_category": "RELATED_BUT_NOT_SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 3,
+          "relationship": "RELATED",
+          "explanation": "Warns against choosing hardware mode once for the whole trace, but frames the risk as absent packets rather than a first-record probe missing later CONTEXT packets."
+        },
+        {
+          "prediction_id": 5,
+          "relationship": "RELATED",
+          "explanation": "Warns against choosing hardware mode once for the whole trace, but frames the risk as absent packets rather than a first-record probe missing later CONTEXT packets."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Warns against choosing hardware mode once for the whole trace, but frames the risk as absent packets rather than a first-record probe missing later CONTEXT packets."
+    },
+    {
+      "rubric_id": "R6",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction removes the arm_spe__update_queues() pre-scan, the arm_spe_is_ctx_pkt_enabled() helper, or the up-front flag assignment."
+    },
+    {
+      "rubric_id": "R7",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 5,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they bind each record's valid context TID right before synthesizing that record, using the invalid-sentinel check."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they bind each record's valid context TID right before synthesizing that record, using the invalid-sentinel check."
+        },
+        {
+          "prediction_id": 2,
+          "relationship": "SUPPORTS",
+          "explanation": "Together they bind each record's valid context TID right before synthesizing that record, using the invalid-sentinel check."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Together they bind each record's valid context TID right before synthesizing that record, using the invalid-sentinel check."
+    },
+    {
+      "rubric_id": "R8",
+      "score": 0,
+      "verdict_category": "CONTRADICTED",
+      "prediction_references": [
+        {
+          "prediction_id": 10,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 10 says detecting CONTEXT packets must not disable switch processing, and prediction 3 falls back per record. This conflicts with a sticky flag that suppresses switch updates."
+        },
+        {
+          "prediction_id": 3,
+          "relationship": "CONTRADICTS",
+          "explanation": "Prediction 10 says detecting CONTEXT packets must not disable switch processing, and prediction 3 falls back per record. This conflicts with a sticky flag that suppresses switch updates."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Prediction 10 says detecting CONTEXT packets must not disable switch processing, and prediction 3 falls back per record. This conflicts with a sticky flag that suppresses switch updates."
+    },
+    {
+      "rubric_id": "R9",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the missing-CONTEXT warning would fire spuriously for per-thread recording, whose queue already identifies the task."
+        },
+        {
+          "prediction_id": 4,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that the missing-CONTEXT warning would fire spuriously for per-thread recording, whose queue already identifies the task."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that the missing-CONTEXT warning would fire spuriously for per-thread recording, whose queue already identifies the task."
+    },
+    {
+      "rubric_id": "R10",
+      "score": 0,
+      "verdict_category": "PARTIAL_OR_INCOMPLETE",
+      "prediction_references": [
+        {
+          "prediction_id": 13,
+          "relationship": "PARTIAL",
+          "explanation": "Limits the warning to the per-CPU fallback case. It does not place it after arm_spe_process_queues on the non-timeless flush path, gated on use_ctx_pkt_for_pid."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Limits the warning to the per-CPU fallback case. It does not place it after arm_spe_process_queues on the non-timeless flush path, gated on use_ctx_pkt_for_pid."
+    },
+    {
+      "rubric_id": "R11",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that unconditionally setting context_switch bypasses the --no-switch-events opt-out."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that unconditionally setting context_switch bypasses the --no-switch-events opt-out."
+    },
+    {
+      "rubric_id": "R12",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Enables switch recording for per-CPU SPE only when the user has not selected --no-switch-events."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Enables switch recording for per-CPU SPE only when the user has not selected --no-switch-events."
+    },
+    {
+      "rubric_id": "R13",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Notes that the RFC does not update the perf-record --switch-events documentation for the new Arm SPE automatic enablement."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Notes that the RFC does not update the perf-record --switch-events documentation for the new Arm SPE automatic enablement."
+    },
+    {
+      "rubric_id": "R14",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 12,
+          "relationship": "SUPPORTS",
+          "explanation": "Adds Arm SPE to the automatic-recording cases in the --switch-events text, while keeping --no-switch-events as the suppression path."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Adds Arm SPE to the automatic-recording cases in the --switch-events text, while keeping --no-switch-events as the suppression path."
+    },
+    {
+      "rubric_id": "R15",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Identifies that using the TID-only payload as both PID and TID associates samples with the wrong process."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Identifies that using the TID-only payload as both PID and TID associates samples with the wrong process."
+    },
+    {
+      "rubric_id": "R16",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Passes an unknown PID rather than copying the TID when creating threads from hardware context, which matches PID -1 semantics."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Passes an unknown PID rather than copying the TID when creating threads from hardware context, which matches PID -1 semantics."
+    },
+    {
+      "rubric_id": "R17",
+      "score": 1,
+      "verdict_category": "SATISFIED",
+      "prediction_references": [
+        {
+          "prediction_id": 8,
+          "relationship": "SUPPORTS",
+          "explanation": "Switch records install the actual next_prev_pid/next_prev_tid, while only hardware-only context uses an unknown PID."
+        },
+        {
+          "prediction_id": 10,
+          "relationship": "SUPPORTS",
+          "explanation": "Switch records install the actual next_prev_pid/next_prev_tid, while only hardware-only context uses an unknown PID."
+        },
+        {
+          "prediction_id": 1,
+          "relationship": "SUPPORTS",
+          "explanation": "Switch records install the actual next_prev_pid/next_prev_tid, while only hardware-only context uses an unknown PID."
+        }
+      ],
+      "context_locations": [],
+      "justification": "Switch records install the actual next_prev_pid/next_prev_tid, while only hardware-only context uses an unknown PID."
+    },
+    {
+      "rubric_id": "R18a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the commit authorship of the context-switch patch."
+    },
+    {
+      "rubric_id": "R18b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction addresses the Signed-off-by attribution on the context-ID patch."
+    },
+    {
+      "rubric_id": "R19a",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction requires From: Namhyung Kim authorship."
+    },
+    {
+      "rubric_id": "R19b",
+      "score": 0,
+      "verdict_category": "NO_RELEVANT_PREDICTION",
+      "prediction_references": [],
+      "context_locations": [],
+      "justification": "No prediction revises the context-ID patch's sign-off, review, or ack metadata."
+    }
+  ],
+  "overall_summary": "Satisfied 10 of 22 rubric criteria.",
+  "notes": ""
+}
